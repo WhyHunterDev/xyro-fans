@@ -1,6 +1,6 @@
-# Arma el instalador de Xyro Fans para Windows y lo publica en el release fijo «xyro-fans».
+# Arma el instalador de Xyro Streams (antes Xyro Fans) para Windows y lo publica en el release fijo «xyro-fans».
 # De ahí se descarga desde creators.xyrostudio.net/fans/descargar y la app se actualiza sola.
-name: Xyro Fans para Windows
+name: Xyro Streams para Windows
 on:
   workflow_dispatch:
   push:
@@ -28,7 +28,10 @@ jobs:
           R="${{ github.repository }}"
           if ! gh release view xyro-fans --repo "$R" >/dev/null 2>&1; then
             gh release create xyro-fans --repo "$R" --target "${{ github.sha }}" --latest=false \
-              --title "Xyro Fans para Windows" --notes "Instalador de Xyro Fans. Descarga: XyroFans-Setup.exe"
+              --title "Xyro Streams para Windows" --notes "Instalador de Xyro Streams. Descarga: XyroStreams-Setup.exe"
           fi
-          gh release upload xyro-fans dist/XyroFans-Setup.exe dist/XyroFans-Setup.exe.blockmap dist/latest.yml --repo "$R" --clobber
-          gh release edit xyro-fans --repo "$R" --notes "Xyro Fans $V para Windows (build ${{ github.run_number }}). Descarga: XyroFans-Setup.exe"
+          # Copia con el nombre viejo para que los enlaces antiguos sigan bajando la versión nueva.
+          cp dist/XyroStreams-Setup.exe dist/XyroFans-Setup.exe
+          gh release upload xyro-fans dist/XyroStreams-Setup.exe dist/XyroStreams-Setup.exe.blockmap dist/XyroFans-Setup.exe dist/latest.yml --repo "$R" --clobber
+          gh release edit xyro-fans --repo "$R" --title "Xyro Streams para Windows"
+          gh release edit xyro-fans --repo "$R" --notes "Xyro Streams $V para Windows (build ${{ github.run_number }}). Descarga: XyroStreams-Setup.exe"
