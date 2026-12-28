@@ -47,7 +47,8 @@ export class TikTok extends Conector {
       if (/rate|429|limit/i.test(msg)) throw new Error("TikTok pidió esperar un poco");
       throw new Error(msg.slice(0, 120));
     }
-    this.estado("conectado", `@${this.canal}`);
+    this.live = true; // TikTok solo conecta cuando hay live
+    this.estado("conectado", `Live de @${this.canal}`);
   }
   async cerrar() {
     const c = this.c;

@@ -33,6 +33,12 @@ export class Api {
   yo() {
     return this.req("/api/fans/app/yo");
   }
+  canal(plataforma, usuario) {
+    return this.req("/api/fans/app/canal", { method: "POST", body: { plataforma, usuario } });
+  }
+  accion(accion, datos = {}) {
+    return this.req("/api/fans/app/accion", { method: "POST", body: { accion, datos } });
+  }
   eventos(eventos) {
     return this.req("/api/fans/eventos", { method: "POST", body: { eventos } });
   }

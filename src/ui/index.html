@@ -101,12 +101,14 @@
     </div>
     <nav>
       <button data-tab="comunidad" class="on">🏠 Comunidad</button>
+      <button data-tab="gestionar">🛠 Gestionar</button>
       <button data-tab="vivo">🔴 En vivo <span id="dot-vivo" class="dot"></span></button>
       <button data-tab="overlays">🎬 Overlays OBS</button>
+      <button data-tab="actualizaciones">🔄 Actualizaciones <span id="dot-upd" class="dot"></span></button>
       <button data-tab="ajustes">⚙️ Ajustes</button>
     </nav>
     <div id="upd" class="upd" hidden></div>
-    <p class="muted chico ver">v<span id="ver"></span></p>
+    <button id="b-ver" class="ver-chip" type="button" title="Actualizaciones"><span>v<span id="ver"></span></span><span class="ver-ico" aria-hidden="true">↻</span></button>
   </aside>
 
   <main>
@@ -116,6 +118,15 @@
         <h2>Tu comunidad</h2>
         <button id="b-ver-web" class="btn sec" type="button">Ver en la web ↗</button>
       </header>
+      <div class="rapidos">
+        <button type="button" data-ir="gestionar" data-sec="g-publicar"><span>📣</span>Publicar</button>
+        <button type="button" data-ir="gestionar" data-sec="g-encuesta"><span>📊</span>Encuesta</button>
+        <button type="button" data-ir="gestionar" data-sec="g-metas"><span>🎯</span>Nueva meta</button>
+        <button type="button" data-ir="gestionar" data-sec="g-perfil"><span>✏️</span>Editar perfil</button>
+        <button type="button" data-ir="gestionar" data-sec="g-fans"><span>🛡️</span>Moderar fans</button>
+        <button type="button" data-ir="overlays"><span>🎬</span>Overlays</button>
+      </div>
+      <div id="c-metas" class="metas-lista"></div>
       <div class="stats">
         <div class="stat"><p class="n" id="s-fans">0</p><p class="muted">fans</p></div>
         <div class="stat"><p class="n" id="s-nuevos">0</p><p class="muted">nuevos hoy</p></div>
@@ -145,6 +156,79 @@
       </div>
     </div>
 
+    <!-- Gestionar -->
+    <div class="tab" id="t-gestionar" hidden>
+      <header class="cab"><h2>Gestionar</h2><p class="muted">Lo que hagas aquí lo ven tus fans en la web al toque.</p></header>
+      <div class="seg grande" id="seg-g">
+        <button data-g="g-publicar" class="on">📣 Publicar</button>
+        <button data-g="g-metas">🎯 Metas</button>
+        <button data-g="g-fans">🛡️ Fans</button>
+        <button data-g="g-perfil">✏️ Perfil</button>
+      </div>
+
+      <section class="gsec" id="g-publicar">
+        <div class="card">
+          <div class="card-cab"><h3>Nueva publicación</h3><span class="muted chico" id="p-cuenta">0/2000</span></div>
+          <textarea id="p-texto" maxlength="2000" rows="4" placeholder="Cuéntale algo a tu comunidad: horario del live, un sorteo, un agradecimiento…"></textarea>
+          <div id="g-encuesta" class="encuesta-ed">
+            <label class="sw"><input type="checkbox" id="p-con-encuesta"> Agregar encuesta</label>
+            <div id="p-opciones" class="opciones" hidden>
+              <input maxlength="60" placeholder="Opción 1"><input maxlength="60" placeholder="Opción 2">
+              <input maxlength="60" placeholder="Opción 3 (opcional)"><input maxlength="60" placeholder="Opción 4 (opcional)">
+            </div>
+          </div>
+          <div class="ideas">
+            <span class="muted chico">Ideas:</span>
+            <button type="button" class="chip-btn" data-idea="🔴 Hoy hay live a las 8 pm. ¡Escribe tu código en el chat para sumar puntos!">Aviso de live</button>
+            <button type="button" class="chip-btn" data-idea="🙏 Gracias a todos por el apoyo de hoy. El top 3 recibe un saludo en el próximo live.">Agradecer</button>
+            <button type="button" class="chip-btn" data-idea="🎁 Sorteo para la comunidad: el fan con más puntos esta semana gana un premio.">Sorteo</button>
+            <button type="button" class="chip-btn" data-idea="¿Qué jugamos en el próximo live?" data-encuesta="1">¿Qué jugamos?</button>
+          </div>
+          <div class="fila fin"><p class="error" id="p-error"></p><button id="b-publicar" class="btn" type="button">Publicar</button></div>
+        </div>
+        <div class="card">
+          <div class="card-cab"><h3>Tus publicaciones</h3></div>
+          <ul id="l-pubs" class="pubs"></ul>
+        </div>
+      </section>
+
+      <section class="gsec" id="g-metas" hidden>
+        <div class="card">
+          <div class="card-cab"><h3>Nueva meta para la comunidad</h3></div>
+          <p class="muted chico">Entre todos suman puntos para llegar a la meta. Sale en la web y en el overlay «Meta de la comunidad».</p>
+          <div class="form-grid">
+            <label>Título<input id="m-titulo" maxlength="80" placeholder="Llegar a 5,000 puntos esta semana"></label>
+            <label>Premio<input id="m-premio" maxlength="120" placeholder="Live especial de 4 horas"></label>
+            <label>Puntos a juntar<input id="m-objetivo" type="number" min="50" step="50" value="5000"></label>
+            <label>Dura<select id="m-dias"><option value="1">1 día</option><option value="3">3 días</option><option value="7" selected>1 semana</option><option value="14">2 semanas</option><option value="30">1 mes</option></select></label>
+          </div>
+          <div class="fila fin"><p class="error" id="m-error"></p><button id="b-meta" class="btn" type="button">Crear meta</button></div>
+        </div>
+        <div id="l-metas" class="metas-lista"></div>
+      </section>
+
+      <section class="gsec" id="g-fans" hidden>
+        <div class="card">
+          <div class="card-cab"><h3>Fans de tu comunidad</h3><input id="f-buscar" class="buscar" placeholder="Buscar fan…" spellcheck="false"></div>
+          <p class="muted chico">Si alguien hace trampa o molesta, bloquéalo: deja de sumar puntos y no sale en los tops.</p>
+          <ul id="l-fans" class="fans-lista"></ul>
+        </div>
+      </section>
+
+      <section class="gsec" id="g-perfil" hidden>
+        <div class="card">
+          <div class="card-cab"><h3>Perfil de la comunidad</h3></div>
+          <div class="form-grid">
+            <label class="ancho">Nombre<input id="pf-nombre" maxlength="60"></label>
+            <label class="ancho">Frase<input id="pf-frase" maxlength="160" placeholder="La comunidad más activa de los lives"></label>
+            <label class="ancho">Horario de lives<input id="pf-horario" maxlength="120" placeholder="Lunes a viernes, 8 pm (hora de Lima)"></label>
+          </div>
+          <div class="canales-ver" id="pf-canales"></div>
+          <div class="fila fin"><p class="error" id="pf-error"></p><button id="b-perfil" class="btn" type="button">Guardar cambios</button></div>
+        </div>
+      </section>
+    </div>
+
     <!-- En vivo -->
     <div class="tab" id="t-vivo" hidden>
       <header class="cab"><h2>En vivo</h2><p class="muted">Conecta tus lives y tus fans suman puntos solos.</p></header>
@@ -153,16 +237,37 @@
           <div class="plat-cab"><span class="ico tiktok">♪</span><b>TikTok</b><span class="estado"></span></div>
           <div class="fila"><span class="pre">@</span><input placeholder="tu_usuario" spellcheck="false"><button class="btn mini">Conectar</button></div>
           <p class="det muted chico"></p>
+          <div class="verif" hidden>
+            <p class="chico">Para probar que <b class="v-usuario"></b> es tuyo, pon este código en tu biografía:</p>
+            <div class="v-codigo"><code></code><button class="btn mini sec v-copiar" type="button">Copiar</button></div>
+            <div class="fila"><button class="btn mini sec v-perfil" type="button">Abrir mi perfil ↗</button><button class="btn mini v-ok" type="button">Ya lo puse, verificar</button></div>
+            <p class="muted chico">Cuando quede verificado puedes quitarlo de tu biografía.</p>
+            <p class="error v-error"></p>
+          </div>
         </div>
         <div class="plat" data-p="twitch">
           <div class="plat-cab"><span class="ico twitch">◆</span><b>Twitch</b><span class="estado"></span></div>
           <div class="fila"><span class="pre">/</span><input placeholder="tu_canal" spellcheck="false"><button class="btn mini">Conectar</button></div>
           <p class="det muted chico"></p>
+          <div class="verif" hidden>
+            <p class="chico">Para probar que <b class="v-usuario"></b> es tuyo, pon este código en tu biografía:</p>
+            <div class="v-codigo"><code></code><button class="btn mini sec v-copiar" type="button">Copiar</button></div>
+            <div class="fila"><button class="btn mini sec v-perfil" type="button">Abrir mi perfil ↗</button><button class="btn mini v-ok" type="button">Ya lo puse, verificar</button></div>
+            <p class="muted chico">Cuando quede verificado puedes quitarlo de tu biografía.</p>
+            <p class="error v-error"></p>
+          </div>
         </div>
         <div class="plat" data-p="kick">
           <div class="plat-cab"><span class="ico kick">K</span><b>Kick</b><span class="estado"></span></div>
           <div class="fila"><span class="pre">/</span><input placeholder="tu_canal" spellcheck="false"><button class="btn mini">Conectar</button></div>
           <p class="det muted chico"></p>
+          <div class="verif" hidden>
+            <p class="chico">Para probar que <b class="v-usuario"></b> es tuyo, pon este código en tu biografía:</p>
+            <div class="v-codigo"><code></code><button class="btn mini sec v-copiar" type="button">Copiar</button></div>
+            <div class="fila"><button class="btn mini sec v-perfil" type="button">Abrir mi perfil ↗</button><button class="btn mini v-ok" type="button">Ya lo puse, verificar</button></div>
+            <p class="muted chico">Cuando quede verificado puedes quitarlo de tu biografía.</p>
+            <p class="error v-error"></p>
+          </div>
         </div>
       </div>
       <div class="tip">💡 Para sumar puntos, cada fan escribe <b>una vez</b> en tu chat su código de 4 dígitos (lo ve en su perfil de tu comunidad). Desde ahí la app lo reconoce solo.</div>
@@ -187,16 +292,68 @@
     </div>
 
     <!-- Ajustes -->
+    <div class="tab" id="t-actualizaciones" hidden>
+      <header class="cab"><h2>Actualizaciones</h2></header>
+      <div class="card upd-card">
+        <div class="upd-fila">
+          <img src="logo.svg" alt="" class="upd-logo">
+          <div class="upd-info">
+            <p class="upd-ver">Xyro Fans <b>v<span id="u-ver"></span></b></p>
+            <p id="u-estado" class="muted"></p>
+            <div id="u-barra" class="barra" hidden><i></i></div>
+          </div>
+          <button id="b-buscar-upd" class="btn" type="button">Buscar actualizaciones</button>
+        </div>
+        <p class="muted chico">La app busca sola cada pocas horas y se instala al reiniciar. Si sale una versión nueva, aquí la puedes instalar al toque.</p>
+      </div>
+      <h3 class="sub-titulo">Qué hay de nuevo</h3>
+      <div id="u-novedades" class="novedades"></div>
+    </div>
+
     <div class="tab" id="t-ajustes" hidden>
       <header class="cab"><h2>Ajustes</h2></header>
-      <div class="card ajustes">
-        <label class="sw"><input type="checkbox" id="a-auto"> Conectar mis lives solo al abrir la app</label>
-        <div>
-          <p class="muted chico">Servidor de Xyro Fans</p>
-          <div class="fila"><input id="a-servidor" spellcheck="false"><button id="b-servidor" class="btn mini sec">Guardar</button></div>
+      <div class="ajustes-grid">
+        <div class="card ajuste-card">
+          <h3>👤 Cuenta</h3>
+          <div class="cuenta-fila"><span id="aj-foto" class="avatar"></span><div><p id="aj-nombre" class="com-nombre"></p><p id="aj-slug" class="muted chico"></p></div></div>
+          <div class="fila"><button id="aj-web" class="btn mini sec" type="button">Ver mi comunidad ↗</button><button id="aj-copiar" class="btn mini sec" type="button">Copiar enlace</button></div>
+          <button id="b-desvincular" class="btn peligro" type="button">Cerrar sesión en esta PC</button>
+          <p class="muted chico">Al cerrar sesión se borran de esta PC tus canales y la actividad. Tu comunidad sigue igual en la web.</p>
         </div>
-        <button id="b-desvincular" class="btn peligro" type="button">Desvincular esta PC</button>
+        <div class="card ajuste-card">
+          <h3>🚀 Al iniciar</h3>
+          <label class="sw"><input type="checkbox" id="a-auto"> Conectar mis lives solo al abrir la app</label>
+          <label class="sw"><input type="checkbox" data-pref="iniciarWindows"> Abrir Xyro Fans al prender la PC</label>
+          <label class="sw"><input type="checkbox" data-pref="iniciarOculto"> Abrirla minimizada</label>
+        </div>
+        <div class="card ajuste-card">
+          <h3>🔔 Alertas en OBS</h3>
+          <label class="sw"><input type="checkbox" data-pref="sonido"> Sonido en las alertas</label>
+          <label class="rango">Volumen <input type="range" min="0" max="100" step="5" data-pref="volumen"><b data-ver="volumen"></b></label>
+          <label class="rango">Duración <input type="range" min="3" max="15" step="1" data-pref="duracion"><b data-ver="duracion"></b></label>
+          <label class="sw"><input type="checkbox" data-pref="alertaChat"> Mostrar alerta cuando un fan comenta</label>
+          <button id="aj-probar" class="btn mini sec" type="button">Probar una alerta</button>
+        </div>
+        <div class="card ajuste-card">
+          <h3>🎨 Color de tus overlays</h3>
+          <div class="colores" id="aj-colores">
+            <button type="button" data-c="#a855f7" title="Morado"></button>
+            <button type="button" data-c="#ec4899" title="Rosa"></button>
+            <button type="button" data-c="#3b82f6" title="Azul"></button>
+            <button type="button" data-c="#22c55e" title="Verde"></button>
+            <button type="button" data-c="#f59e0b" title="Dorado"></button>
+            <button type="button" data-c="#ef4444" title="Rojo"></button>
+            <label class="color-libre" title="Otro color"><input type="color" id="aj-color"></label>
+          </div>
+          <p class="muted chico">Se aplica al toque en OBS a los tops, alertas, metas y el cartel del código.</p>
+        </div>
+        <div class="card ajuste-card">
+          <h3>🧰 Ayuda</h3>
+          <div class="fila"><button id="aj-discord" class="btn mini sec" type="button">Soporte en Discord ↗</button><button id="aj-datos" class="btn mini sec" type="button">Carpeta de datos</button></div>
+          <button id="aj-upd" class="btn mini sec" type="button">🔄 Actualizaciones · v<span id="aj-ver"></span></button>
+        </div>
       </div>
+    </div>
     </div>
   </main>
 </section>

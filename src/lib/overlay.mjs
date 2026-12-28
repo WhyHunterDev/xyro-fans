@@ -12,11 +12,16 @@ export class OverlayServer {
     this.dir = dir;
     this.clientes = new Set();
     this.datos = {};
+    this.estilo = {};
     this.puerto = null;
   }
   publicar(tipo, payload) {
     const msg = `data: ${JSON.stringify({ ...payload, canal: tipo })}\n\n`;
     for (const res of this.clientes) res.write(msg);
+  }
+  setEstilo(e) {
+    this.estilo = e || {};
+    this.publicar("estilo", this.estilo);
   }
   setDatos(d) {
     this.datos = d;
@@ -60,12 +65,13 @@ export class OverlayServer {
     }
     if (url.pathname === "/datos") {
       res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
-      return res.end(JSON.stringify(this.datos));
+      return res.end(JSON.stringify({ ...this.datos, estilo: this.estilo }));
     }
     const mapa = {
       "/overlay/top": "top.html",
       "/overlay/alertas": "alertas.html",
       "/overlay/codigo": "codigo.html",
+      "/overlay/meta": "meta.html",
       "/overlay/comun.css": "comun.css",
       "/overlay/comun.js": "comun.js",
     };

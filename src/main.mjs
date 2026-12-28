@@ -2,6 +2,7 @@
 import { app, BrowserWindow, ipcMain, shell, clipboard, safeStorage, net, Menu, dialog, nativeImage } from "electron";
 import { randomBytes } from "node:crypto";
 import os from "node:os";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import updaterPkg from "electron-updater";
@@ -10,6 +11,7 @@ import { Api } from "./lib/api.mjs";
 import { Motor } from "./lib/motor.mjs";
 import { OverlayServer } from "./lib/overlay.mjs";
 import { Cuenta, SLUG_RE } from "./lib/cuenta.mjs";
+import { PERFIL, URL_PERFIL, normal, nuevoCodigo, perfilKick, perfilTwitch } from "./lib/perfiles.mjs";
 import { TikTok } from "./conectores/tiktok.mjs";
 import { Twitch } from "./conectores/twitch.mjs";
 import { Kick } from "./conectores/kick.mjs";
@@ -25,41 +27,80 @@ let config, api, overlay;
 const motor = new Motor();
 let datos = null; // última respuesta de /api/fans/app/yo
 let actualizacion = null;
+let panel = null; // comunidad, canales verificados, publicaciones, metas y miembros (fans_app_accion 'panel')
+
+// Preferencias de la app (Ajustes)
+const PREFS_BASE = { iniciarWindows: false, iniciarOculto: false, sonido: true, volumen: 60, acento: "#a855f7", duracion: 6, alertaChat: true };
+const prefs = () => ({ ...PREFS_BASE, ...(config.get("prefs") || {}) });
+const estiloOverlay = () => {
+  const p = prefs();
+  return { acento: p.acento, sonido: p.sonido, volumen: p.volumen, duracion: p.duracion, alertaChat: p.alertaChat };
+};
 
 const enviarUI = (canal, payload) => {
   if (win && !win.isDestroyed()) win.webContents.send(canal, payload);
 };
 
-// ---------- Kick: buscar el id del chat ----------
-async function buscarCanalKick(slug) {
-  const url = `https://kick.com/api/v2/channels/${encodeURIComponent(slug)}`;
-  const leer = (j) => ({ chatroomId: j?.chatroom?.id, channelId: j?.id, live: !!j?.livestream });
+// ---------- Leer webs públicas (perfiles, estado del live) ----------
+// Primero con la red de Electron; si Cloudflare pide navegador real, con una ventana oculta.
+async function leerWeb(url, { method = "GET", headers = {}, body, json = false, navegador = false } = {}) {
+  const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36";
   try {
-    const r = await net.fetch(url, { headers: { accept: "application/json" } });
-    if (r.ok) return leer(await r.json());
-  } catch {
-    /* sigue con la ventana oculta */
-  }
-  // Cloudflare a veces pide un navegador real: se abre la API en una ventana oculta.
-  const w = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true } });
-  try {
-    await w.loadURL(url);
-    for (let i = 0; i < 10; i++) {
-      const txt = await w.webContents.executeJavaScript("document.body ? document.body.innerText : ''");
-      try {
-        return leer(JSON.parse(txt));
-      } catch {
-        await new Promise((r) => setTimeout(r, 1000));
-      }
+    const r = await net.fetch(url, { method, body, headers: { "user-agent": UA, accept: json ? "application/json" : "text/html,*/*", ...headers } });
+    if (r.ok) {
+      const txt = await r.text();
+      if (!json) return txt;
+      return JSON.parse(txt);
     }
-    throw new Error("Kick no dejó leer el canal");
+    if (!navegador) throw new Error(`HTTP ${r.status}`);
+  } catch (e) {
+    if (!navegador) throw e;
+  }
+  const w = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, javascript: true } });
+  try {
+    await w.loadURL(url, { userAgent: UA });
+    for (let i = 0; i < 12; i++) {
+      const txt = await w.webContents.executeJavaScript(json ? "document.body ? document.body.innerText : ''" : "document.documentElement.outerHTML");
+      if (!json && txt.length > 2000) return txt;
+      if (json) {
+        try {
+          return JSON.parse(txt);
+        } catch {
+          /* aún cargando */
+        }
+      }
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    throw new Error("La página no respondió");
   } finally {
     w.destroy();
   }
 }
 
+async function buscarCanalKick(slug) {
+  const p = await perfilKick(leerWeb, slug);
+  if (!p.existe) throw new Error("No encontré ese canal de Kick");
+  return p;
+}
+
+// Kick da la clave vigente de su chat (Pusher) en este endpoint público.
+async function pedirPusherKick() {
+  const j = await leerWeb("https://web.kick.com/api/v1/realtime/connection", {
+    method: "POST",
+    json: true,
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ accepted_providers: ["pusher"] }),
+  });
+  const d = j?.data || j || {};
+  const key = d.app_key || d.pusher?.app_key;
+  const cluster = d.cluster || d.pusher?.cluster;
+  return key && cluster ? { key, cluster } : null;
+}
+
+const liveTwitch = async (canal) => (await perfilTwitch(leerWeb, canal)).live;
+
 // ---------- Conectores ----------
-const conectores = { tiktok: new TikTok(), twitch: new Twitch(), kick: new Kick(buscarCanalKick) };
+const conectores = { tiktok: new TikTok(), twitch: new Twitch(liveTwitch), kick: new Kick(buscarCanalKick, pedirPusherKick) };
 for (const c of Object.values(conectores)) {
   c.on("estado", (e) => enviarUI("conector", e));
   c.on("evento", (e) => {
@@ -68,7 +109,7 @@ for (const c of Object.values(conectores)) {
     if (e.tipo === "gift" || e.tipo === "sub" || e.tipo === "follow") overlay?.publicar("evento", e);
   });
 }
-const algunoConectado = () => Object.values(conectores).some((c) => c.ultimoEstado?.estado === "conectado");
+const algunoEnVivo = () => Object.values(conectores).some((c) => c.ultimoEstado?.estado === "conectado" && c.live);
 
 // ---------- Envío de eventos al servidor ----------
 let enviando = false;
@@ -98,11 +139,23 @@ async function vaciarCola() {
   }
 }
 
+async function refrescarPanel() {
+  if (!config.token) return null;
+  try {
+    panel = await api.accion("panel");
+    overlay.publicar("panel", { metas: panel.metas || [] });
+    enviarUI("panel", panel);
+  } catch {
+    /* sin internet: queda el anterior */
+  }
+  return panel;
+}
+
 async function refrescarDatos() {
   if (!config.token) return null;
   try {
     datos = await api.yo();
-    overlay.setDatos({ ...datos, servidor: config.servidor });
+    overlay.setDatos({ ...datos, metas: panel?.metas || [], servidor: config.servidor });
     enviarUI("datos", datos);
   } catch (e) {
     if (e.status === 401) {
@@ -120,7 +173,10 @@ function estadoApp() {
     comunidad: config.get("comunidad"),
     servidor: config.servidor,
     canales: config.get("canales", {}),
+    verificados: verificados(),
     autoConectar: config.get("autoConectar", true),
+    prefs: prefs(),
+    panel,
     overlay: overlay?.puerto ? `http://127.0.0.1:${overlay.puerto}` : null,
     conectores: Object.fromEntries(Object.entries(conectores).map(([k, c]) => [k, c.ultimoEstado ?? { estado: "apagado" }])),
     contadores: { ...motor.contadores, cola: motor.cola.length },
@@ -134,16 +190,40 @@ let loginPendiente = null; // { estado, vence }
 let cuenta = null; // Cuenta con el token de acceso (solo mientras crea la comunidad)
 let fotoPendiente = null; // Buffer JPEG elegido por el creador
 
+// Borra todo lo de la comunidad anterior (canales, verificados, actividad) para que otra cuenta no lo vea.
+async function limpiarComunidad() {
+  await Promise.all(Object.values(conectores).map((c) => c.desconectar()));
+  for (const k of ["canales", "verificados", "codigosVerif", "comunidad"]) config.set(k, null);
+  motor.cola.length = 0;
+  for (const k of Object.keys(motor.contadores)) motor.contadores[k] = 0;
+  datos = null;
+  panel = null;
+  overlay?.setDatos({});
+}
+
+// Los canales que la base ya tiene verificados para ESTA comunidad.
+function aplicarCanalesServidor() {
+  const lista = panel?.canales || [];
+  const canales = {};
+  const ver = {};
+  for (const k of lista) {
+    canales[k.plataforma] = k.usuario;
+    ver[k.plataforma] = k.usuario;
+  }
+  config.set("canales", { ...config.get("canales", {}), ...canales });
+  config.set("verificados", ver);
+}
+
 async function vincularCodigo(codigo) {
   const equipo = `${os.hostname()}`.slice(0, 60);
   const r = await api.vincular(String(codigo || ""), equipo);
+  const antes = config.get("comunidad");
+  if (!antes || antes.id !== r.comunidad?.id) await limpiarComunidad();
   config.token = r.token;
   config.set("comunidad", r.comunidad);
+  await refrescarPanel();
+  aplicarCanalesServidor();
   await refrescarDatos();
-  const redes = datos?.comunidad?.redes || {};
-  const canales = config.get("canales", {});
-  for (const p of ["tiktok", "twitch", "kick"]) if (!canales[p] && redes[p]) canales[p] = redes[p];
-  config.set("canales", canales);
   return estadoApp();
 }
 
@@ -237,32 +317,98 @@ function registrarIpcCuenta() {
   });
 }
 
+// ---------- Verificar que el canal es del creador ----------
+// El creador pone un código en su biografía; la app lo lee del perfil público y la base
+// guarda que ese canal es de su comunidad (un canal no puede estar en dos comunidades).
+const NOMBRE_PLAT = { tiktok: "TikTok", twitch: "Twitch", kick: "Kick" };
+const verificados = () => config.get("verificados", {});
+const esVerificado = (p, canal) => !!canal && verificados()[p] === normal(canal);
+
+function codigoPara(p, canal) {
+  const pend = config.get("codigosVerif", {});
+  const u = normal(canal);
+  if (pend[p]?.usuario !== u) {
+    pend[p] = { usuario: u, codigo: nuevoCodigo() };
+    config.set("codigosVerif", pend);
+  }
+  return pend[p].codigo;
+}
+
+async function conectarCanal(p, canal) {
+  const c = conectores[p];
+  if (!c) return { ok: false };
+  const u = normal(canal);
+  const canales = config.get("canales", {});
+  canales[p] = u;
+  config.set("canales", canales);
+  if (!esVerificado(p, u)) return { verificar: true, codigo: codigoPara(p, u), perfil: URL_PERFIL[p](u), plataforma: NOMBRE_PLAT[p], usuario: u };
+  await c.conectar(u);
+  return { ok: true };
+}
+
+async function verificarCanal(p, canal) {
+  const u = normal(canal);
+  const codigo = codigoPara(p, u);
+  let perfil;
+  try {
+    perfil = await PERFIL[p](leerWeb, u);
+  } catch {
+    throw new Error(`No pude abrir tu perfil de ${NOMBRE_PLAT[p]}. Revisa tu internet e intenta otra vez.`);
+  }
+  if (perfil.existe === false) throw new Error(`No encontré «${u}» en ${NOMBRE_PLAT[p]}. Revisa que esté bien escrito.`);
+  if (!String(perfil.bio || "").toUpperCase().includes(codigo)) {
+    throw new Error(
+      p === "tiktok"
+        ? `Aún no veo ${codigo} en tu biografía. TikTok tarda en mostrar el cambio: espera 1 o 2 minutos y vuelve a tocar Verificar.`
+        : `Aún no veo ${codigo} en tu biografía. Guarda el cambio y vuelve a tocar Verificar.`,
+    );
+  }
+  const r = await api.canal(p, u);
+  if (r.estado === "ocupado") throw new Error(`Ese canal de ${NOMBRE_PLAT[p]} ya está verificado en otra comunidad.`);
+  config.set("verificados", { ...verificados(), [p]: u });
+  const pend = config.get("codigosVerif", {});
+  delete pend[p];
+  config.set("codigosVerif", pend);
+  await conectores[p].conectar(u);
+  return estadoApp();
+}
+
 // ---------- IPC ----------
 function registrarIpc() {
   ipcMain.handle("estado", () => estadoApp());
   ipcMain.handle("vincular", (_e, codigo) => vincularCodigo(codigo));
   ipcMain.handle("desvincular", async () => {
-    await Promise.all(Object.values(conectores).map((c) => c.desconectar()));
+    await vaciarCola().catch(() => {});
+    await limpiarComunidad();
     config.token = null;
-    config.set("comunidad", null);
-    datos = null;
+    return estadoApp();
+  });
+  ipcMain.handle("accion", async (_e, accion, d) => {
+    const r = await api.accion(String(accion), d && typeof d === "object" ? d : {});
+    if (r.ok === false) throw new Error(r.motivo || "No se pudo.");
+    await refrescarPanel();
+    if (accion === "perfil") await refrescarDatos();
+    return estadoApp();
+  });
+  ipcMain.handle("refrescarPanel", async () => {
+    await refrescarPanel();
     return estadoApp();
   });
   ipcMain.handle("refrescar", () => refrescarDatos());
-  ipcMain.handle("conectar", async (_e, plataforma, canal) => {
-    const c = conectores[plataforma];
-    if (!c) return;
-    const canales = config.get("canales", {});
-    canales[plataforma] = canal;
-    config.set("canales", canales);
-    await c.conectar(canal);
-  });
+  ipcMain.handle("conectar", (_e, plataforma, canal) => conectarCanal(plataforma, canal));
+  ipcMain.handle("verificar", (_e, plataforma, canal) => verificarCanal(plataforma, canal));
   ipcMain.handle("desconectar", async (_e, plataforma) => conectores[plataforma]?.desconectar());
   ipcMain.handle("ajuste", (_e, k, v) => {
     if (k === "autoConectar") config.set("autoConectar", !!v);
-    if (k === "servidor") {
-      const s = String(v || "").trim();
-      config.set("servidor", /^https?:\/\/[^\s]+$/i.test(s) ? s : null);
+    if (k in PREFS_BASE) {
+      const p = prefs();
+      if (typeof PREFS_BASE[k] === "boolean") p[k] = !!v;
+      else if (k === "acento") p[k] = /^#[0-9a-f]{6}$/i.test(v) ? String(v).toLowerCase() : p[k];
+      else if (k === "volumen") p[k] = Math.max(0, Math.min(100, Number(v) || 0));
+      else if (k === "duracion") p[k] = Math.max(3, Math.min(15, Number(v) || 6));
+      config.set("prefs", p);
+      if (k === "iniciarWindows" || k === "iniciarOculto") aplicarInicio();
+      overlay.setEstilo(estiloOverlay());
     }
     return estadoApp();
   });
@@ -271,11 +417,19 @@ function registrarIpc() {
   });
   ipcMain.handle("copiar", (_e, txt) => clipboard.writeText(String(txt)));
   ipcMain.handle("instalar", () => autoUpdater.quitAndInstall());
+  ipcMain.handle("abrirDatos", () => shell.openPath(app.getPath("userData")));
   ipcMain.handle("probarAlerta", () => {
     const h = { tipo: "regalo_live", plataforma: "tiktok", usuario: "fan_de_prueba", puntos: 50, fan: { alias: "Fan de prueba", nivel: 7 } };
     overlay.publicar("puntos", h);
     enviarUI("puntos", h);
   });
+}
+
+// ---------- Iniciar con Windows ----------
+function aplicarInicio() {
+  if (!app.isPackaged || process.platform !== "win32") return;
+  const p = prefs();
+  app.setLoginItemSettings({ openAtLogin: p.iniciarWindows, args: p.iniciarOculto ? ["--oculto"] : [] });
 }
 
 // ---------- Ventana ----------
@@ -297,6 +451,7 @@ function crearVentana() {
     },
   });
   win.loadFile(path.join(__dirname, "ui", "index.html"));
+  if (process.argv.includes("--oculto")) win.once("ready-to-show", () => win.minimize());
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https:\/\//i.test(url)) shell.openExternal(url);
     return { action: "deny" };
@@ -304,18 +459,43 @@ function crearVentana() {
   win.webContents.on("will-navigate", (e) => e.preventDefault());
 }
 
+// Estados: buscando · al_dia · descargando (con %) · lista · error · desarrollo
 function actualizaciones() {
+  const avisar = (a) => {
+    actualizacion = { ...a, revisado: Date.now() };
+    enviarUI("estado", estadoApp());
+  };
+  ipcMain.handle("buscarActualizacion", async () => {
+    if (!app.isPackaged) {
+      avisar({ estado: "desarrollo" });
+      return estadoApp();
+    }
+    if (actualizacion?.estado === "descargando" || actualizacion?.estado === "lista") return estadoApp();
+    avisar({ estado: "buscando" });
+    await autoUpdater.checkForUpdates().catch((e) => avisar({ estado: "error", detalle: String(e?.message || e).slice(0, 140) }));
+    return estadoApp();
+  });
+  ipcMain.handle("novedades", () => {
+    try {
+      return JSON.parse(fs.readFileSync(path.join(__dirname, "novedades.json"), "utf8"));
+    } catch {
+      return [];
+    }
+  });
   if (!app.isPackaged) return;
   autoUpdater.autoDownload = true;
-  autoUpdater.on("update-available", (i) => {
-    actualizacion = { estado: "descargando", version: i.version };
-    enviarUI("estado", estadoApp());
+  autoUpdater.on("checking-for-update", () => avisar({ estado: "buscando" }));
+  autoUpdater.on("update-not-available", () => avisar({ estado: "al_dia" }));
+  autoUpdater.on("update-available", (i) => avisar({ estado: "descargando", version: i.version, pct: 0 }));
+  autoUpdater.on("download-progress", (p) => {
+    const pct = Math.floor(p.percent || 0);
+    if (actualizacion?.pct !== pct) avisar({ estado: "descargando", version: actualizacion?.version, pct });
   });
-  autoUpdater.on("update-downloaded", (i) => {
-    actualizacion = { estado: "lista", version: i.version };
-    enviarUI("estado", estadoApp());
+  autoUpdater.on("update-downloaded", (i) => avisar({ estado: "lista", version: i.version }));
+  autoUpdater.on("error", (e) => {
+    if (actualizacion?.estado === "buscando" || actualizacion?.estado === "descargando")
+      avisar({ estado: "error", detalle: "No se pudo buscar la actualización. Revisa tu internet." });
   });
-  autoUpdater.on("error", () => {});
   autoUpdater.checkForUpdates().catch(() => {});
   setInterval(() => autoUpdater.checkForUpdates().catch(() => {}), 3 * 3600_000);
 }
@@ -350,21 +530,26 @@ app.whenReady().then(async () => {
   overlay = new OverlayServer(path.join(__dirname, "overlays"));
   await overlay.iniciar();
   overlay.onLogin = alVolverLogin;
+  overlay.setEstilo(estiloOverlay());
+  aplicarInicio();
   registrarIpc();
   registrarIpcCuenta();
   crearVentana();
   actualizaciones();
+  await refrescarPanel();
+  if (panel) aplicarCanalesServidor();
   await refrescarDatos();
   if (config.token && config.get("autoConectar", true)) {
     const canales = config.get("canales", {});
-    for (const [p, canal] of Object.entries(canales)) if (canal && conectores[p]) conectores[p].conectar(canal);
+    for (const [p, canal] of Object.entries(canales)) if (esVerificado(p, canal) && conectores[p]) conectores[p].conectar(canal);
   }
   if (!app.isPackaged && process.env.XYRO_FANS_SIMULAR) simular();
   setInterval(vaciarCola, 4000);
   setInterval(() => {
-    if (algunoConectado()) motor.tickMinuto();
+    if (algunoEnVivo()) motor.tickMinuto();
   }, 60_000);
   setInterval(refrescarDatos, 30_000);
+  setInterval(refrescarPanel, 90_000);
 });
 
 app.on("window-all-closed", async () => {

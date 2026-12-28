@@ -63,11 +63,12 @@ function pintar() {
   for (const p of ["tiktok", "twitch", "kick"]) {
     const box = $(`.plat[data-p="${p}"]`);
     const inp = $("input", box);
-    if (!inp.value && E.canales?.[p]) inp.value = E.canales[p];
+    if (document.activeElement !== inp) inp.value = E.canales?.[p] || "";
     pintarConector({ estado: "apagado", ...(E.conectores?.[p] || {}), plataforma: p });
   }
   $("#a-auto").checked = !!E.autoConectar;
-  $("#a-servidor").value = E.servidor;
+  pintarAjustes(c);
+  if (E.panel) pintarPanel(E.panel);
   pintarOverlays();
   pintarContadores(E.contadores);
   pintarUpd();
@@ -75,17 +76,33 @@ function pintar() {
 }
 
 function pintarUpd() {
-  const u = E.actualizacion;
+  const u = E.actualizacion || {};
+  const lista = u.estado === "lista";
+  $("#u-ver").textContent = E.version;
+  $("#b-ver").classList.toggle("hay", lista || u.estado === "descargando");
+  $("#dot-upd").classList.toggle("live", lista);
+  const txt = {
+    buscando: "Buscando actualizaciones…",
+    al_dia: "✓ Tienes la última versión.",
+    descargando: `Descargando la versión ${u.version || ""}… ${u.pct ?? 0}%`,
+    lista: `✨ La versión ${u.version} está lista. Reinicia para instalarla.`,
+    error: u.detalle || "No se pudo buscar la actualización.",
+    desarrollo: "Modo desarrollo: las actualizaciones solo funcionan en la app instalada.",
+  };
+  $("#u-estado").textContent = txt[u.estado] || "La app revisa sola si hay una versión nueva.";
+  $("#u-barra").hidden = u.estado !== "descargando";
+  $("#u-barra i").style.width = `${u.pct ?? 0}%`;
+  const b = $("#b-buscar-upd");
+  b.textContent = lista ? "Reiniciar e instalar" : u.estado === "buscando" ? "Buscando…" : "Buscar actualizaciones";
+  b.disabled = u.estado === "buscando" || u.estado === "descargando";
   const box = $("#upd");
-  box.hidden = !u;
-  if (!u) return;
-  box.replaceChildren();
-  if (u.estado === "lista") {
-    box.append(el("span", "", `✨ Versión ${u.version} lista`));
-    const b = el("button", "btn mini", "Reiniciar y actualizar");
-    b.onclick = () => X.instalar();
-    box.append(b);
-  } else box.append(el("span", "", `⬇️ Descargando versión ${u.version}…`));
+  box.hidden = !lista;
+  if (lista) {
+    box.replaceChildren(el("span", "", `✨ Versión ${u.version} lista`));
+    const bi = el("button", "btn mini", "Reiniciar y actualizar");
+    bi.onclick = () => X.instalar();
+    box.append(bi);
+  }
 }
 
 function pintarDatos(d) {
@@ -132,17 +149,19 @@ function pintarConector(e) {
   const box = $(`.plat[data-p="${e.plataforma}"]`);
   if (!box) return;
   const est = $(".estado", box);
-  const nombres = { conectado: "En vivo", conectando: "Conectando…", esperando: "Esperando", apagado: "Apagado", error: "Error" };
-  est.textContent = nombres[e.estado] || e.estado;
-  est.className = `estado ${e.estado}`;
-  box.classList.toggle("conectado", e.estado === "conectado");
+  const envivo = e.estado === "conectado" && e.live;
+  const nombres = { conectado: "Conectado · sin live", conectando: "Conectando…", esperando: "Esperando live", apagado: "Apagado", error: "Error" };
+  est.textContent = envivo ? "En vivo" : nombres[e.estado] || e.estado;
+  est.className = `estado ${envivo ? "envivo" : e.estado}`;
+  box.classList.toggle("conectado", e.estado === "conectado" && !envivo);
+  box.classList.toggle("envivo", envivo);
   $(".det", box).textContent = e.detalle || "";
-  const btn = $("button", box);
+  const btn = $(".fila button", box);
   const on = e.estado !== "apagado";
   btn.textContent = on ? "Desconectar" : "Conectar";
   btn.classList.toggle("sec", on);
   if (E?.conectores) E.conectores[e.plataforma] = e;
-  const live = Object.values(E?.conectores || {}).some((c) => c.estado === "conectado");
+  const live = Object.values(E?.conectores || {}).some((c) => c.estado === "conectado" && c.live);
   $("#dot-vivo").classList.toggle("live", live);
 }
 
@@ -163,6 +182,7 @@ const OVERLAYS = [
   { t: "🏆 Top de fans (horizontal)", q: "/overlay/top?periodo=hoy&tipo=activos&forma=horizontal", d: "Barra abajo, para Twitch y Kick. 1280×160." },
   { t: "🔔 Alertas de fans", q: "/overlay/alertas", d: "Puntos, regalos, subs y fans que se vinculan. 800×300." },
   { t: "🔗 Cartel «escribe tu código»", q: "/overlay/codigo", d: "Enseña a tus fans a vincularse. 600×200." },
+  { t: "🎯 Meta de la comunidad", q: "/overlay/meta", d: "Barra con el avance de tu meta activa. 700×140." },
 ];
 function pintarOverlays() {
   const box = $("#ovs");
@@ -384,6 +404,7 @@ $$("nav button").forEach((b) =>
   b.addEventListener("click", () => {
     $$("nav button").forEach((x) => x.classList.toggle("on", x === b));
     $$(".tab").forEach((t) => (t.hidden = t.id !== `t-${b.dataset.tab}`));
+    if (b.dataset.tab === "actualizaciones") pintarNovedades();
   }),
 );
 $$("#seg-top button").forEach((b) =>
@@ -396,26 +417,315 @@ $$("#seg-top button").forEach((b) =>
 $$(".plat").forEach((box) => {
   const p = box.dataset.p;
   const inp = $("input", box);
+  const verif = $(".verif", box);
+  let pend = null;
+  const mostrarVerif = (r) => {
+    pend = r;
+    verif.hidden = !r;
+    if (!r) return;
+    $(".v-usuario", verif).textContent = `${p === "tiktok" ? "@" : ""}${r.usuario}`;
+    $("code", verif).textContent = r.codigo;
+    $(".v-error", verif).textContent = "";
+  };
   const go = async () => {
     const on = (E.conectores?.[p]?.estado || "apagado") !== "apagado";
-    if (on) await X.desconectar(p);
-    else if (inp.value.trim()) await X.conectar(p, inp.value.trim());
-    else inp.focus();
+    if (on) return X.desconectar(p);
+    if (!inp.value.trim()) return inp.focus();
+    try {
+      const r = await X.conectar(p, inp.value.trim());
+      mostrarVerif(r?.verificar ? r : null);
+    } catch (e) {
+      toast(errTxt(e));
+    }
   };
-  $("button", box).addEventListener("click", go);
+  $(".fila button", box).addEventListener("click", go);
   inp.addEventListener("keydown", (e) => e.key === "Enter" && go());
+  inp.addEventListener("input", () => mostrarVerif(null));
+  $(".v-copiar", verif).onclick = () => pend && X.copiar(pend.codigo).then(() => toast("Código copiado."));
+  $(".v-perfil", verif).onclick = () => pend && X.abrir(pend.perfil);
+  $(".v-ok", verif).onclick = async (ev) => {
+    if (!pend) return;
+    const b = ev.currentTarget;
+    b.disabled = true;
+    b.textContent = "Revisando…";
+    $(".v-error", verif).textContent = "";
+    try {
+      E = await X.verificar(p, pend.usuario);
+      mostrarVerif(null);
+      toast("✓ Canal verificado. Ya puedes quitar el código de tu biografía.");
+      pintar();
+    } catch (e) {
+      $(".v-error", verif).textContent = errTxt(e);
+    } finally {
+      b.disabled = false;
+      b.textContent = "Ya lo puse, verificar";
+    }
+  };
 });
+
+// ---------- Actualizaciones ----------
+$("#b-ver").onclick = () => irA("actualizaciones");
+$("#b-buscar-upd").onclick = async () => {
+  const u = E.actualizacion;
+  if (u?.estado === "lista") return X.instalar();
+  E = await X.buscarActualizacion();
+  pintarUpd();
+};
+let novedadesCargadas = false;
+async function pintarNovedades() {
+  if (novedadesCargadas) return;
+  novedadesCargadas = true;
+  const lista = await X.novedades();
+  const box = $("#u-novedades");
+  box.replaceChildren();
+  for (const n of lista) {
+    const c = el("div", "nov");
+    const cab = el("div", "nov-cab");
+    cab.append(el("span", "nov-ver", `v${n.version}`), el("b", "", n.titulo || ""), el("span", "muted chico", n.fecha || ""));
+    if (n.version === E.version) cab.append(el("span", "nov-tag", "Tu versión"));
+    const ul = el("ul");
+    for (const t of n.cambios || []) ul.append(el("li", "", t));
+    c.append(cab, ul);
+    box.append(c);
+  }
+}
 $("#b-probar").onclick = () => X.probarAlerta().then(() => toast("Alerta enviada al overlay."));
 $("#a-auto").onchange = (e) => X.ajuste("autoConectar", e.target.checked);
-$("#b-servidor").onclick = async () => {
-  E = await X.ajuste("servidor", $("#a-servidor").value);
-  toast("Servidor guardado.");
-  pintar();
-};
-$("#b-desvincular").onclick = async () => {
+$("#b-desvincular").onclick = async (ev) => {
+  const b = ev.currentTarget;
+  if (b.dataset.seguro !== "1") {
+    b.dataset.seguro = "1";
+    b.textContent = "Toca otra vez para cerrar sesión";
+    setTimeout(() => {
+      b.dataset.seguro = "";
+      b.textContent = "Cerrar sesión en esta PC";
+    }, 4000);
+    return;
+  }
+  b.dataset.seguro = "";
+  b.textContent = "Cerrar sesión en esta PC";
   E = await X.desvincular();
+  $$(".plat input").forEach((i) => (i.value = ""));
+  $$("#l-feed, #l-puntos").forEach((l) => l.replaceChildren(el("li", "vacio", "Conecta un live para ver la actividad aquí.")));
   pintar();
 };
+
+// ---------- Ir a una pestaña ----------
+function irA(tab, sec) {
+  const b = $(`nav button[data-tab="${tab}"]`);
+  if (b) b.click();
+  if (sec) {
+    const g = sec === "g-encuesta" ? "g-publicar" : sec;
+    $(`#seg-g button[data-g="${g}"]`)?.click();
+    if (sec === "g-encuesta") {
+      $("#p-con-encuesta").checked = true;
+      $("#p-opciones").hidden = false;
+      $("#p-texto").focus();
+    }
+    if (sec === "g-publicar") $("#p-texto").focus();
+  }
+}
+$$("[data-ir]").forEach((b) => (b.onclick = () => irA(b.dataset.ir, b.dataset.sec)));
+
+// ---------- Gestionar ----------
+async function accion(btn, nombre, datos, errSel, okMsg) {
+  if (btn) btn.disabled = true;
+  if (errSel) $(errSel).textContent = "";
+  try {
+    E = await X.accion(nombre, datos);
+    if (E.panel) pintarPanel(E.panel);
+    if (okMsg) toast(okMsg);
+    return true;
+  } catch (e) {
+    if (errSel) $(errSel).textContent = errTxt(e);
+    else toast(errTxt(e));
+    return false;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+$$("#seg-g button").forEach((b) =>
+  b.addEventListener("click", () => {
+    $$("#seg-g button").forEach((x) => x.classList.toggle("on", x === b));
+    $$(".gsec").forEach((s) => (s.hidden = s.id !== b.dataset.g));
+  }),
+);
+$("#p-texto").addEventListener("input", (e) => ($("#p-cuenta").textContent = `${e.target.value.length}/2000`));
+$("#p-con-encuesta").onchange = (e) => ($("#p-opciones").hidden = !e.target.checked);
+$$("[data-idea]").forEach(
+  (b) =>
+    (b.onclick = () => {
+      $("#p-texto").value = b.dataset.idea;
+      $("#p-cuenta").textContent = `${b.dataset.idea.length}/2000`;
+      if (b.dataset.encuesta) {
+        $("#p-con-encuesta").checked = true;
+        $("#p-opciones").hidden = false;
+        $("#p-opciones input").focus();
+      }
+    }),
+);
+$("#b-publicar").onclick = async (ev) => {
+  const texto = $("#p-texto").value.trim();
+  if (!texto) return ($("#p-error").textContent = "Escribe algo para tu comunidad.");
+  let encuesta = null;
+  if ($("#p-con-encuesta").checked) {
+    encuesta = $$("#p-opciones input").map((i) => i.value.trim()).filter(Boolean);
+    if (encuesta.length < 2) return ($("#p-error").textContent = "La encuesta necesita al menos 2 opciones.");
+  }
+  if (await accion(ev.currentTarget, "publicar", { texto, encuesta }, "#p-error", "¡Publicado! Tus fans ya lo ven.")) {
+    $("#p-texto").value = "";
+    $("#p-cuenta").textContent = "0/2000";
+    $$("#p-opciones input").forEach((i) => (i.value = ""));
+    $("#p-con-encuesta").checked = false;
+    $("#p-opciones").hidden = true;
+  }
+};
+$("#b-meta").onclick = async (ev) => {
+  const titulo = $("#m-titulo").value.trim();
+  const objetivo = Number($("#m-objetivo").value);
+  if (titulo.length < 3) return ($("#m-error").textContent = "Ponle un título a la meta.");
+  if (!(objetivo >= 50)) return ($("#m-error").textContent = "La meta debe ser de 50 puntos o más.");
+  const d = { titulo, recompensa: $("#m-premio").value.trim(), objetivo, dias: Number($("#m-dias").value) };
+  if (await accion(ev.currentTarget, "meta", d, "#m-error", "Meta creada 🎯")) {
+    $("#m-titulo").value = "";
+    $("#m-premio").value = "";
+  }
+};
+$("#b-perfil").onclick = (ev) =>
+  accion(
+    ev.currentTarget,
+    "perfil",
+    { nombre: $("#pf-nombre").value.trim(), frase: $("#pf-frase").value.trim(), horario_live: $("#pf-horario").value.trim() },
+    "#pf-error",
+    "Perfil guardado.",
+  );
+$("#f-buscar").addEventListener("input", () => E.panel && pintarFans(E.panel.miembros));
+
+function tarjetaMeta(m, borrable) {
+  const c = el("div", "meta-card");
+  const pct = Math.min(100, Math.round((Number(m.progreso || 0) / Math.max(1, m.objetivo)) * 100));
+  const fin = new Date(m.hasta).getTime() < Date.now();
+  const cab = el("div", "meta-cab");
+  cab.append(el("b", "", `🎯 ${m.titulo}`), el("span", "muted chico", fin ? "Terminó" : `Termina ${hasta(m.hasta)}`));
+  const barra = el("div", "barra meta-barra" + (pct >= 100 ? " llena" : ""));
+  const i = el("i");
+  i.style.width = `${pct}%`;
+  barra.append(i);
+  const pie = el("div", "meta-pie");
+  pie.append(el("span", "", `${fmt(m.progreso)} / ${fmt(m.objetivo)} puntos · ${pct}%`), el("span", "muted", `${fmt(m.aportantes)} fans aportando`));
+  c.append(cab, barra, pie);
+  if (m.recompensa) c.append(el("p", "chico premio", `🎁 ${m.recompensa}`));
+  if (borrable) {
+    const b = el("button", "btn mini sec borrar", "Quitar");
+    b.onclick = () => accion(b, "borrar_meta", { id: m.id }, null, "Meta quitada.");
+    c.append(b);
+  }
+  return c;
+}
+function hasta(iso) {
+  const d = (new Date(iso).getTime() - Date.now()) / 86400000;
+  if (d < 1) return "hoy";
+  if (d < 2) return "mañana";
+  return `en ${Math.ceil(d)} días`;
+}
+function pintarFans(lista) {
+  const ul = $("#l-fans");
+  ul.replaceChildren();
+  const q = $("#f-buscar").value.trim().toLowerCase();
+  const fans = (lista || []).filter((f) => !q || String(f.alias || "").toLowerCase().includes(q) || String(f.numero) === q);
+  if (!fans.length) return ul.append(el("li", "vacio", q ? "Ningún fan con ese nombre." : "Aún no hay fans. Comparte tu comunidad en tus lives."));
+  for (const f of fans) {
+    const li = el("li", f.bloqueado ? "bloq" : "");
+    const info = el("div", "f-info");
+    info.append(el("b", "", f.alias || "Fan"), el("span", "muted chico", `Fan #${f.numero} · Nivel ${f.nivel} · ${fmt(f.puntos)} pts`));
+    const b = el("button", "btn mini " + (f.bloqueado ? "sec" : "peligro-sua"), f.bloqueado ? "Desbloquear" : "Bloquear");
+    b.onclick = () =>
+      accion(b, "bloquear", { fan_id: f.fan_id, bloqueado: !f.bloqueado }, null, f.bloqueado ? "Fan desbloqueado." : "Fan bloqueado.");
+    li.append(avatar(f.alias), info, b);
+    ul.append(li);
+  }
+}
+let perfilCargado = null;
+function pintarPanel(P) {
+  // Publicaciones
+  const ul = $("#l-pubs");
+  ul.replaceChildren();
+  if (!P.publicaciones?.length) ul.append(el("li", "vacio", "Aún no publicas nada. ¡Tu primera publicación sale en la web de tu comunidad!"));
+  for (const x of P.publicaciones || []) {
+    const li = el("li");
+    const top = el("div", "pub-cab");
+    top.append(el("span", "muted chico", hace(x.creado_en)));
+    const b = el("button", "btn mini sec", "Borrar");
+    b.onclick = () => accion(b, "borrar_pub", { id: x.id }, null, "Publicación borrada.");
+    top.append(b);
+    li.append(top, el("p", "pub-txt", x.texto || ""));
+    if (x.encuesta?.length) {
+      const enc = el("div", "pub-enc");
+      for (const o of x.encuesta) enc.append(el("span", "", o));
+      li.append(enc);
+    }
+    ul.append(li);
+  }
+  // Metas
+  for (const sel of ["#l-metas", "#c-metas"]) {
+    const box = $(sel);
+    box.replaceChildren();
+    const metas = P.metas || [];
+    if (!metas.length && sel === "#l-metas") box.append(el("p", "muted vacio-caja", "No hay metas activas. Crea una y motiva a tu comunidad."));
+    for (const m of sel === "#c-metas" ? metas.filter((m) => new Date(m.hasta) > Date.now()).slice(0, 1) : metas) box.append(tarjetaMeta(m, sel === "#l-metas"));
+  }
+  pintarFans(P.miembros);
+  // Perfil (solo la primera vez o si cambió en el servidor, para no borrar lo que escribe)
+  const c = P.comunidad || {};
+  const firma = JSON.stringify([c.nombre, c.frase, c.horario_live]);
+  if (perfilCargado !== firma && !$("#t-gestionar").contains(document.activeElement)) {
+    perfilCargado = firma;
+    $("#pf-nombre").value = c.nombre || "";
+    $("#pf-frase").value = c.frase || "";
+    $("#pf-horario").value = c.horario_live || "";
+  }
+  const cv = $("#pf-canales");
+  cv.replaceChildren(el("p", "muted chico", "Canales verificados:"));
+  const N = { tiktok: "TikTok", twitch: "Twitch", kick: "Kick" };
+  if (!P.canales?.length) cv.append(el("span", "chip-ver no", "Ninguno aún · verifícalos en En vivo"));
+  for (const k of P.canales || []) cv.append(el("span", `chip-ver ${k.plataforma}`, `✓ ${N[k.plataforma] || k.plataforma} · ${k.usuario}`));
+}
+
+// ---------- Ajustes ----------
+function pintarAjustes(c) {
+  $("#aj-nombre").textContent = c.nombre || "Mi comunidad";
+  $("#aj-slug").textContent = c.slug ? `/fans/${c.slug}` : "";
+  $("#aj-foto").replaceWith(Object.assign(avatar(c.nombre, c.foto_url), { id: "aj-foto" }));
+  $("#aj-ver").textContent = E.version;
+  const P = E.prefs || {};
+  $$("[data-pref]").forEach((i) => {
+    if (document.activeElement === i) return;
+    if (i.type === "checkbox") i.checked = !!P[i.dataset.pref];
+    else i.value = P[i.dataset.pref];
+  });
+  $$("[data-ver]").forEach((b) => (b.textContent = b.dataset.ver === "volumen" ? `${P.volumen}%` : `${P.duracion} s`));
+  $$("#aj-colores [data-c]").forEach((b) => b.classList.toggle("on", b.dataset.c === P.acento));
+  $("#aj-color").value = P.acento || "#a855f7";
+}
+$$("[data-pref]").forEach((i) =>
+  i.addEventListener(i.type === "range" ? "input" : "change", async () => {
+    E = await X.ajuste(i.dataset.pref, i.type === "checkbox" ? i.checked : i.value);
+    pintarAjustes(E.datos?.comunidad || E.comunidad || {});
+  }),
+);
+const ponerColor = async (c) => {
+  E = await X.ajuste("acento", c);
+  pintarAjustes(E.datos?.comunidad || E.comunidad || {});
+  toast("Color aplicado a tus overlays.");
+};
+$$("#aj-colores [data-c]").forEach((b) => (b.onclick = () => ponerColor(b.dataset.c)));
+$("#aj-color").addEventListener("change", (e) => ponerColor(e.target.value));
+$("#aj-web").onclick = () => X.abrir(webUrl());
+$("#aj-copiar").onclick = () => X.copiar(webUrl()).then(() => toast("Enlace copiado. Compártelo en tus redes."));
+$("#aj-probar").onclick = () => X.probarAlerta().then(() => toast("Alerta enviada al overlay."));
+$("#aj-discord").onclick = () => X.abrir("https://discord.gg/R39CwRC2bP");
+$("#aj-datos").onclick = () => X.abrirDatos();
+$("#aj-upd").onclick = () => irA("actualizaciones");
 
 // ---------- Eventos del proceso principal ----------
 X.on.estado((e) => {
@@ -427,6 +737,10 @@ X.on.datos((d) => {
   pintarDatos(d);
 });
 X.on.conector(pintarConector);
+X.on.panel((P) => {
+  E.panel = P;
+  pintarPanel(P);
+});
 X.on.contadores(pintarContadores);
 X.on.aviso(toast);
 X.on.feed((f) => {
@@ -450,3 +764,5 @@ X.on.puntos((h) => {
   pintar();
   ["#l-feed", "#l-puntos"].forEach((s) => $(s).append(el("li", "vacio", "Conecta un live para ver la actividad aquí.")));
 })();
+// La CSP no deja estilos en línea: el color de cada botón se pone aquí.
+$$("#aj-colores [data-c]").forEach((b) => b.style.setProperty("--c", b.dataset.c));

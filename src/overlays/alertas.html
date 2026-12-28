@@ -26,16 +26,19 @@ function alerta(nombre, t2, pts, oro) {
   tx.append(XF.el("span", "t1", nombre), XF.el("span", "t2", t2));
   d.append(XF.av(nombre), tx);
   if (pts) d.append(XF.el("span", "pts", "+" + pts));
+  const dur = Math.max(3, Math.min(15, Number(XF.estilo.duracion) || 6));
+  d.style.animation = `entra .5s cubic-bezier(.2,.8,.2,1),sale .4s ease ${dur - 0.4}s forwards`;
   zona.append(d);
+  XF.sonar(oro);
   while (zona.children.length > 4) zona.firstElementChild.remove();
-  setTimeout(() => d.remove(), 6200);
+  setTimeout(() => d.remove(), dur * 1000 + 200);
 }
 XF.escuchar((m) => {
   if (m.canal === "puntos") {
     if (m.codigo) return alerta(m.fan?.alias || m.usuario, `🔗 se unió desde ${m.plataforma} · Nivel ${m.fan?.nivel || 1}`, m.puntos, true);
     // solo lo importante: regalos, subs, follows y comentarios con puntos (máx 1 cada 2 s)
     if (m.tipo === "vista_live" || m.tipo === "like_live") return;
-    if (m.tipo === "comentario_live" && Date.now() - ultimo < 2000) return;
+    if (m.tipo === "comentario_live" && (XF.estilo.alertaChat === false || Date.now() - ultimo < 2000)) return;
     ultimo = Date.now();
     alerta(m.fan?.alias || m.usuario, `${TXT[m.tipo] || ""} · Nivel ${m.fan?.nivel || 1}`, m.puntos, m.tipo === "regalo_live" || m.tipo === "sub");
   }

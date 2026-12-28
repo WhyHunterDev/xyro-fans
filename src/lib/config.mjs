@@ -25,7 +25,7 @@ export class Config {
     fs.writeFileSync(this.file, JSON.stringify(this.data, null, 2));
   }
   get servidor() {
-    return (process.env.XYRO_FANS_SERVIDOR || this.get("servidor") || SERVIDOR_POR_DEFECTO).replace(/\/+$/, "");
+    return (process.env.XYRO_FANS_SERVIDOR || SERVIDOR_POR_DEFECTO).replace(/\/+$/, "");
   }
   get token() {
     const t = this.get("token");

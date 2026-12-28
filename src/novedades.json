@@ -1,0 +1,36 @@
+[
+  {
+    "version": "0.3.0",
+    "fecha": "2026-12-28",
+    "titulo": "Conexión segura y actualizaciones",
+    "cambios": [
+      "Nuevo «Gestionar»: publica, crea encuestas y metas, modera a tus fans y edita el perfil de tu comunidad desde la app.",
+      "Accesos rápidos en Comunidad y la meta activa a la vista.",
+      "Nuevo overlay «Meta de la comunidad» para OBS.",
+      "Ajustes nuevos: abrir al prender la PC, sonido y duración de alertas, color de tus overlays, soporte.",
+      "Cada cuenta ve solo sus datos: al cerrar sesión o entrar con otra cuenta se borran los canales de la anterior.",
+      "Para conectar un canal ahora pruebas que es tuyo con un código en tu biografía.",
+      "Twitch y Kick solo dicen «En vivo» cuando de verdad estás transmitiendo.",
+      "Kick vuelve a conectar (cambió la clave de su chat).",
+      "Nueva sección «Actualizaciones» con la versión, buscar e instalar, y qué hay de nuevo."
+    ]
+  },
+  {
+    "version": "0.2.0",
+    "fecha": "2026-12-28",
+    "titulo": "Crea tu comunidad desde la app",
+    "cambios": [
+      "Entras con Google desde la app.",
+      "Creas tu comunidad en 3 pasos: nombre con enlace automático, foto y listo.",
+      "La app se vincula sola, sin códigos."
+    ]
+  },
+  {
+    "version": "0.1.0",
+    "fecha": "2026-12-28",
+    "titulo": "Primera versión",
+    "cambios": [
+      "Lee tus lives de TikTok, Twitch y Kick, arma los tops de tus fans y los muestra en OBS."
+    ]
+  }
+]

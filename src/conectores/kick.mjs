@@ -4,19 +4,27 @@
 import WebSocket from "ws";
 import { Conector } from "./base.mjs";
 
-const PUSHER = "wss://ws-us2.pusher.com/app/32cbd69e4b950bf97679?protocol=7&client=js&version=8.4.0&flash=false";
+// Kick cambió la clave de Pusher en oct-2026 (la vieja 32cbd69e… da error 4001). La app pide
+// la vigente a Kick al conectar y, si no responde, usa esta.
+export const PUSHER_RESPALDO = { key: "34bf7a0ff419a2a775b9", cluster: "us2" };
+const pusherUrl = ({ key, cluster }) => `wss://ws-${cluster}.pusher.com/app/${key}?protocol=7&client=js&version=8.4.0&flash=false`;
 
 export class Kick extends Conector {
-  /** @param {(slug:string)=>Promise<{chatroomId:number, channelId:number}>} buscarCanal */
-  constructor(buscarCanal) {
+  /**
+   * @param {(slug:string)=>Promise<{chatroomId:number, channelId:number, live:boolean}>} buscarCanal
+   * @param {()=>Promise<{key:string, cluster:string}|null>} [pedirPusher]
+   */
+  constructor(buscarCanal, pedirPusher) {
     super("kick");
     this.buscarCanal = buscarCanal;
+    this.pedirPusher = pedirPusher;
   }
   async abrir() {
-    const { chatroomId, channelId } = await this.buscarCanal(this.canal.toLowerCase());
+    const { chatroomId, channelId, live } = await this.buscarCanal(this.canal.toLowerCase());
     if (!chatroomId) throw new Error("No encontré ese canal de Kick");
+    const pusher = (await this.pedirPusher?.().catch(() => null)) || PUSHER_RESPALDO;
     await new Promise((resolve, reject) => {
-      const ws = new WebSocket(PUSHER);
+      const ws = new WebSocket(pusherUrl(pusher));
       this.ws = ws;
       let listo = false;
       ws.on("message", (buf) => {
@@ -35,9 +43,14 @@ export class Kick extends Conector {
           case "pusher_internal:subscription_succeeded":
             if (!listo) {
               listo = true;
-              this.estado("conectado", this.canal);
+              this.live = !!live;
+              this.estado("conectado", `Chat de ${this.canal}`);
+              this.vigilarLive(async () => (await this.buscarCanal(this.canal.toLowerCase())).live, 120_000);
               resolve();
             }
+            break;
+          case "pusher:error":
+            if (!listo) reject(new Error(`Kick rechazó la conexión (${data?.code || "?"})`));
             break;
           case "pusher:ping":
             ws.send(JSON.stringify({ event: "pusher:pong", data: {} }));
@@ -66,10 +79,10 @@ export class Kick extends Conector {
             break;
           }
           case "App\\Events\\StreamerIsLive":
-            this.emit("live", true);
+            this.setLive(true);
             break;
           case "App\\Events\\StopStreamBroadcast":
-            this.emit("live", false);
+            this.setLive(false);
             break;
         }
       });

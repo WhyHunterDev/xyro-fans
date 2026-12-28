@@ -9,10 +9,32 @@ export class Conector extends EventEmitter {
     this.activo = false;
     this.intentos = 0;
     this.timer = null;
+    this.live = false; // ¿está transmitiendo de verdad? (estar en el chat no es estar en vivo)
   }
   estado(estado, detalle = "") {
-    this.ultimoEstado = { plataforma: this.plataforma, canal: this.canal, estado, detalle };
+    if (estado !== "conectado") this.live = false;
+    this.ultimoEstado = { plataforma: this.plataforma, canal: this.canal, estado, detalle, live: this.live };
     this.emit("estado", this.ultimoEstado);
+  }
+  setLive(v) {
+    v = !!v;
+    if (v === this.live) return;
+    this.live = v;
+    if (this.ultimoEstado) this.estado(this.ultimoEstado.estado, this.ultimoEstado.detalle);
+  }
+  // Revisa cada cierto tiempo si el canal está en vivo (lo usan Twitch y Kick).
+  vigilarLive(fn, cadaMs) {
+    clearInterval(this.liveTimer);
+    const tick = async () => {
+      if (!this.activo || this.ultimoEstado?.estado !== "conectado") return;
+      try {
+        this.setLive(await fn());
+      } catch {
+        /* se vuelve a intentar en el siguiente tick */
+      }
+    };
+    tick();
+    this.liveTimer = setInterval(tick, cadaMs);
   }
   evento(e) {
     this.emit("evento", { plataforma: this.plataforma, ...e });
@@ -48,6 +70,7 @@ export class Conector extends EventEmitter {
   async desconectar() {
     this.activo = false;
     clearTimeout(this.timer);
+    clearInterval(this.liveTimer);
     try {
       await this.cerrar();
     } catch {

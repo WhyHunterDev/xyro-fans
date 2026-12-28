@@ -34,8 +34,10 @@ export function parseIrc(line) {
 const SUBS = new Set(["sub", "resub", "subgift", "submysterygift", "giftpaidupgrade", "primepaidupgrade"]);
 
 export class Twitch extends Conector {
-  constructor() {
+  /** @param {(canal:string)=>Promise<boolean>} [consultarLive] */
+  constructor(consultarLive) {
     super("twitch");
+    this.consultarLive = consultarLive;
   }
   abrir() {
     return new Promise((resolve, reject) => {
@@ -55,7 +57,8 @@ export class Twitch extends Conector {
           if (m.command === "PING") ws.send(`PONG :${m.text}`);
           else if (m.command === "JOIN" && !listo) {
             listo = true;
-            this.estado("conectado", `#${this.canal}`);
+            this.estado("conectado", `Chat de #${this.canal}`);
+            if (this.consultarLive) this.vigilarLive(() => this.consultarLive(this.canal), 60_000);
             resolve();
           } else if (m.command === "PRIVMSG") {
             const usuario = m.tags.login || m.nick;
