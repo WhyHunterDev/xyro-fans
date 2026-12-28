@@ -36,6 +36,7 @@
       arte.append(img);
     } else arte.append(el("span", "vacia", "🖼"));
     c.append(arte, el("div", "brillo"), mk("div", "pie", el("b", "", k.nombre || "Sin nombre"), el("span", "", RN[k.rareza] || "Común")));
+    if (k.club) c.append(el("span", "vt-club", "Xyro Club"));
     return c;
   }
 
@@ -50,14 +51,18 @@
     const g = $("#vt-grid");
     const nueva = boton("vt-nueva", el("span", "mas", "＋"), el("span", "", "Nueva carta"));
     nueva.onclick = () => editar(null);
-    const items = (V?.cartas || []).map((k) => {
+    const propias = (V?.cartas || []).filter((k) => !k.club);
+    const club = (V?.cartas || []).filter((k) => k.club);
+    const item = (k) => {
       const b = boton("vt-item" + (ed?.id === k.id ? " on" : "") + (k.activa ? "" : " off"), carta(k, true));
       const quedan = k.stock == null ? "Sin límite" : `${k.sacadas}/${k.stock} sacadas`;
       b.append(el("span", "vt-meta", k.activa ? quedan : "Oculta"));
       b.onclick = () => editar(k);
       return b;
-    });
-    g.replaceChildren(nueva, ...items);
+    };
+    g.replaceChildren(nueva, ...propias.map(item));
+    $("#vt-grid-club").replaceChildren(...club.map(item));
+    $("#vt-grupo-club").hidden = !club.length;
   }
 
   function pintarCfg() {
@@ -72,7 +77,12 @@
     $("#vt-ed-t").textContent = ed.id ? "Editar carta" : "Nueva carta";
     $("#vt-ed-carta").replaceWith(Object.assign(carta(ed), { id: "vt-ed-carta" }));
     $$("#vt-rar button").forEach((b) => b.classList.toggle("on", b.dataset.r === ed.rareza));
-    $("#vt-borrar").hidden = !ed.id;
+    $("#vt-borrar").hidden = !ed.id || !!ed.club;
+    const club = !!ed.club;
+    $("#vt-club-nota").hidden = !club;
+    ["#vt-img", "#vt-nombre", "#vt-desc", "#vt-stock", "#vt-activa", "#vt-guardar"].forEach((s) => ($(s).disabled = club));
+    $$("#vt-rar button").forEach((b) => (b.disabled = club));
+    if (club) $("#vt-ed-t").textContent = "Carta de Xyro Club";
   }
   function editar(k) {
     ed = k ? { ...k } : { id: null, nombre: "", descripcion: "", imagen: "", rareza: "comun", stock: null, activa: true, sacadas: 0 };

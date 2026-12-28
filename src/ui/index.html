@@ -179,7 +179,7 @@
         <div class="rapidos">
           <button type="button" data-ir="gestionar" data-sec="g-publicar"><span>📣</span>Publicar</button>
           <button type="button" data-ir="gestionar" data-sec="g-votaciones"><span>📊</span>Votación</button>
-          <button type="button" data-ir="misiones"><span>🎯</span>Misión en vivo</button>
+          <button type="button" data-ir="misiones"><span>🎯</span>Misiones</button>
           <button type="button" id="b-invitar"><span>💌</span>Invitar fans</button>
         </div>
       </div>
@@ -245,28 +245,14 @@
 
     <!-- Misiones de comunidad -->
     <div class="tab" id="t-misiones" hidden>
-      <header class="cab"><h2>Misión en vivo</h2><p class="muted">Tu gente suma junta en el live, gana fragmentos y tu comunidad sube en recomendados.</p></header>
+      <header class="cab"><h2>Misiones</h2><p class="muted">Las pone Xyro Club, iguales para todas las comunidades. Avanzan solas cuando estás en vivo.</p></header>
       <div class="mi-cuerpo">
-        <div class="card" id="mi-elegir">
-          <h3>1. ¿Qué hará tu comunidad?</h3>
-          <div class="mi-tipos" id="mi-tipos"></div>
-          <h3>2. ¿Qué tan grande?</h3>
-          <div class="mi-niveles" id="mi-niveles"></div>
-          <div class="mi-fin">
-            <div class="seg grande" id="mi-horas" role="group" aria-label="Duración"><button type="button" data-h="1">1 hora</button><button type="button" data-h="2">2 horas</button><button type="button" data-h="4">4 horas</button></div>
-            <button id="mi-activar" class="btn grande" type="button">Activar misión</button>
-          </div>
-          <p class="muted chico" id="mi-nota"></p>
-          <button id="mi-invitar" class="btn mini sec mi-inv" type="button" hidden>Copiar invitación</button>
-        </div>
-        <div class="card mi-viva" id="mi-viva" hidden>
-          <div class="mi-v-cab"><span class="mi-ico" id="mi-v-ico"></span><div><h3 id="mi-v-t"></h3><p class="muted chico" id="mi-v-r"></p></div></div>
-          <p class="mi-v-n" id="mi-v-n"></p>
-          <div class="mi-barra"><i id="mi-v-b"></i></div>
-          <p class="muted" id="mi-v-f"></p>
-          <p class="mi-sin" id="mi-v-sin" hidden></p>
-          <ol class="mi-top" id="mi-v-top"></ol>
-          <div class="fila"><button id="mi-avisar" class="btn mini" type="button">Copiar aviso para el chat</button><button id="mi-terminar" class="btn mini sec" type="button">Terminar misión</button></div>
+        <div class="mi-listas">
+          <div id="mi-eventos" class="mi-lista"></div>
+          <div class="mi-hoy"><h3>Misiones de hoy</h3><span class="muted chico" id="mi-reloj"></span></div>
+          <div id="mi-dia" class="mi-lista"></div>
+          <p class="mi-sin" id="mi-sin" hidden></p>
+          <div class="fila"><button id="mi-avisar" class="btn mini" type="button">Copiar aviso para el chat</button><span class="muted chico" id="mi-nota"></span></div>
         </div>
         <div class="mi-lado">
           <div class="card">
@@ -278,11 +264,11 @@
             <ul class="mi-activos" id="mi-activos"></ul>
           </div>
           <div class="card">
-            <h3>Muéstrala en tu live</h3>
-            <p class="muted chico">La barra aparece sola en OBS cuando activas una misión y celebra al cumplirla.</p>
+            <h3>Muéstralas en tu live</h3>
+            <p class="muted chico">La barra de OBS va pasando por las misiones y celebra cuando cumplen una.</p>
             <button id="mi-obs" class="btn sec" type="button">Copiar enlace para OBS</button>
           </div>
-          <p class="muted chico">Suman los fans con su cuenta de TikTok, Twitch o Kick conectada. Cada uno aporta hasta un tercio de la meta, así que se cumple entre 3 o más.</p>
+          <p class="muted chico">Suman los fans con su cuenta de TikTok, Twitch o Kick conectada. La meta crece con tus fans activos, así que cuesta lo mismo por persona en una comunidad chica o grande. Se cumple entre 3 o más.</p>
         </div>
       </div>
       <p class="error" id="mi-error" role="alert"></p>
@@ -545,10 +531,12 @@
         <div class="al-lista">
           <div class="vt-stats" id="vt-stats"></div>
           <div class="al-grupo"><p class="al-grupo-t">Tus cartas</p><div class="vt-grid" id="vt-grid"></div></div>
+          <div class="al-grupo" id="vt-grupo-club" hidden><p class="al-grupo-t">Cartas de Xyro Club · salen en todas las comunidades</p><div class="vt-grid" id="vt-grid-club"></div></div>
           <div class="al-grupo"><p class="al-grupo-t">Cómo funciona</p>
             <div class="card vt-como">
               <p>💜 Los fans ganan puntos en tu comunidad (chat del live, comentarios, regalos). Abrir un sobre gasta puntos, pero <b>no les baja el nivel ni el ranking</b>.</p>
               <p>🎲 Cada sobre trae 1 carta. Probabilidad: Común 60 % · Rara 28 % · Épica 10 % · Legendaria 2 %. Si una rareza no tiene cartas, se reparte entre las demás.</p>
+              <p>🃏 Tus sobres ya traen 12 cartas de Xyro Club (Xyrito, regalos y trofeos). Tus cartas propias se suman a esas.</p>
               <p>🔢 Con stock, cada carta sale numerada (#3 de 50) y se agota. Sin stock, sale siempre.</p>
               <p>📺 Cuando alguien saca una rara o mejor, sale en tu live con la alerta «Carta Vault» (la configuras en <a href="#" id="vt-ir-alertas">Alertas</a>).</p>
             </div></div>
@@ -557,6 +545,7 @@
           <div class="card vt-ed" id="vt-ed">
             <div class="card-cab"><h3 id="vt-ed-t">Nueva carta</h3></div>
             <div class="vt-ed-prev"><div class="vt-carta" id="vt-ed-carta"></div></div>
+            <p class="muted chico vt-club-nota" id="vt-club-nota" hidden>Esta carta la hizo Xyro Club y sale en los sobres de todas las comunidades. No se cambia; tus cartas propias se suman a estas.</p>
             <button id="vt-img" class="btn mini sec" type="button">🖼 Elegir imagen</button>
             <label class="campo"><span>Nombre</span><input id="vt-nombre" maxlength="40" placeholder="Dragón dorado"></label>
             <label class="campo"><span>Descripción (opcional)</span><input id="vt-desc" maxlength="120" placeholder="Solo para los más fieles"></label>

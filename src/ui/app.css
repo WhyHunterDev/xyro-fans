@@ -717,29 +717,33 @@ body>svg{position:absolute} /* el estilo en línea lo bloquea la CSP y dejaba un
 /* Misiones de comunidad */
 .mi-cuerpo{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
 .mi-lado{display:grid;gap:14px}
-.mi-tipos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.mi-tipo,.mi-nivel{display:grid;justify-items:start;align-content:start;gap:5px;padding:14px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,var(--s2),#171021);text-align:left;transition:transform .15s cubic-bezier(.2,.8,.2,1),border-color .2s,box-shadow .2s}
-.mi-tipo:hover,.mi-nivel:hover{transform:translateY(-2px);border-color:#a855f766}
-.mi-tipo.on,.mi-nivel.on{border-color:var(--neon);box-shadow:0 0 0 1px var(--neon),0 12px 30px -12px #a855f799}
+.mi-listas,.mi-lista{display:grid;gap:12px;align-content:start}
+.mi-lista:empty{display:none}
+.mi-hoy{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.mi-m{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:16px 18px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(160deg,var(--s2),#171021)}
+.mi-m>.mi-ico{grid-row:1/3}.mi-m h4{margin:0;font-size:16px}.mi-m .mi-barra,.mi-m .mi-pie{grid-column:1/-1}
+.mi-m .mi-que{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mi-pie{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}
+.mi-pie b{font-variant-numeric:tabular-nums}
+.mi-gana{display:grid;justify-items:end;gap:2px;grid-row:1/3;grid-column:3}
+.mi-m.ev{border-color:#fbbf2466;background:radial-gradient(70% 120% at 0 0,#fbbf2426,transparent),radial-gradient(70% 120% at 100% 100%,#ec489933,transparent),var(--s1)}
+.mi-m.ev h4{font-size:19px}.mi-m.ok{border-color:#34d39966}.mi-m.ok .mi-barra i{background:linear-gradient(180deg,#fff6,transparent 50%),#34d399}
+.mi-ev{font-size:12px;font-weight:700;color:#fcd34d}
+.mi-caras{display:flex;align-items:center;gap:8px}
 .mi-ico{font-size:30px;line-height:1.1;filter:drop-shadow(0 6px 10px #a855f766)}
-.mi-plats{display:flex;gap:6px;margin-top:auto;padding-top:4px}.mi-lg{width:15px;height:15px}
-.mi-niveles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.mi-meta{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.mi-plats{display:flex;gap:6px}.mi-lg{width:15px;height:15px}
 .mi-gemas{display:flex}.mi-gemas svg{width:17px;height:19px}
-.mi-fin{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.mi-inv{justify-self:start}
-.mi-viva{background:radial-gradient(70% 90% at 0 0,#7c3aed44,transparent),radial-gradient(70% 90% at 100% 100%,#ec489933,transparent),var(--s1);padding:22px;gap:14px}
-.mi-v-cab{display:flex;align-items:center;gap:14px}.mi-v-cab h3{font-size:20px}.mi-v-cab .mi-ico{font-size:44px;animation:mi-flota 3s ease-in-out infinite}
-@keyframes mi-flota{50%{transform:translateY(-5px) rotate(5deg)}}
-.mi-v-n{font-size:30px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .mi-barra{height:18px;border-radius:99px;background:#0008;box-shadow:inset 0 2px 5px #000,0 0 0 1px #ffffff14;overflow:hidden}
 .mi-barra i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(180deg,#fff6,transparent 50%),linear-gradient(90deg,#22d3ee,#7c5cff 55%,#ff4d8d);transition:width .9s cubic-bezier(.2,.8,.2,1)}
 .mi-sin{padding:10px 14px;border-radius:12px;background:#f59e0b1f;color:#fcd34d;font-size:13px}
-.mi-top{list-style:none;margin:0;padding:0;display:grid;gap:6px}.mi-top li{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:#ffffff0a}
-.mi-pos{width:16px;text-align:center;color:var(--muted);font-weight:700}.mi-n{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
 .mi-fn{margin-left:auto}
 .mi-frag{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.mi-frag span{display:grid;place-items:center;padding:6px 0;border-radius:12px;background:#0006}
 .mi-frag svg{width:26px;height:29px;filter:grayscale(1) brightness(.45);transition:filter .4s}.mi-frag .si svg{filter:drop-shadow(0 0 8px #22d3ee99)}
 .mi-activos{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}
-@media (max-width:1100px){.mi-cuerpo{grid-template-columns:1fr}.mi-tipos{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (prefers-reduced-motion:reduce){.mi-v-cab .mi-ico{animation:none}}
+@media (max-width:1100px){.mi-cuerpo{grid-template-columns:1fr}}
+
+/* Cartas de Xyro Club (por defecto, no editables) */
+.vt-carta .vt-club{position:absolute;top:8px;left:8px;padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.2);font-size:9px;font-weight:800;letter-spacing:.06em;color:#fff}
+.vt-carta.chica .vt-club{top:6px;left:6px;font-size:7px;padding:1px 5px}
+.vt-club-nota{padding:8px 10px;border-radius:10px;background:#a855f714;border:1px solid #a855f740;color:#e9d5ff}
+.vt-ed input:disabled,.vt-ed button:disabled{opacity:.5;cursor:default}

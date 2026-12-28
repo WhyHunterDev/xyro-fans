@@ -501,35 +501,34 @@ function publicarDatos() {
 
 // ---------- Misiones de comunidad ----------
 const mision = new Mision();
-let misiones = null; // { mision, fragmentos, impulsos, metas, … } de la base
+let misiones = null; // { misiones, fragmentos, impulsos, … } de la base
 let misionEn = 0;
 let misionOcupada = false;
 function ponerMisiones(r) {
   misiones = { ...r, sinCuenta: mision.sinCuenta.size };
   delete misiones.resultados;
-  mision.poner(r.mision);
+  mision.poner(r.misiones);
   misionEn = Date.now();
   overlay.datos = { ...overlay.datos, misiones };
   overlay.publicar("mision", { estado: misiones });
   enviarUI("mision", misiones);
 }
-// Cada 6 s manda lo juntado; sin misión activa solo mira cada minuto cómo va.
+// Cada 6 s manda lo juntado; si no hay nada, mira cada minuto cómo va.
 async function vaciarMision() {
   if (misionOcupada || !config.token) return;
   const lote = mision.tomar();
-  if (!lote.length && Date.now() - misionEn < (mision.activa ? 20_000 : 60_000)) return;
+  if (!lote.length && Date.now() - misionEn < 60_000) return;
   misionOcupada = true;
-  const id = mision.activa?.id;
   try {
-    const r = await api.mision(lote.length ? "aportar" : "leer", lote.length ? { mision: id, aportes: lote } : {});
+    const r = await api.mision(lote.length ? "aportar" : "leer", lote.length ? { aportes: lote } : {});
     if (config.token) {
       mision.respuesta(lote, r.resultados);
       ponerMisiones(r);
-      if (r.recien_cumplida) enviarUI("aviso", `🎉 ¡Misión cumplida! Tu comunidad ganó ${r.mision.fragmentos} ${r.mision.fragmentos === 1 ? "fragmento" : "fragmentos"}.`);
+      for (const n of r.nuevas || []) enviarUI("aviso", `🎉 ¡Misión cumplida! Tu comunidad ganó ${n.fragmentos} ${n.fragmentos === 1 ? "fragmento" : "fragmentos"}.`);
     }
   } catch (e) {
     misionEn = Date.now() - 45_000; // sin internet: reintenta en unos 15 s
-    if (e.status !== 401 && mision.activa?.id === id) mision.devolver(lote);
+    if (e.status !== 401) mision.devolver(lote);
   } finally {
     misionOcupada = false;
   }
@@ -867,7 +866,7 @@ function registrarIpc() {
   });
   ipcMain.handle("mision", async (_e, accion, d) => {
     const a = String(accion);
-    if (!["leer", "iniciar", "terminar", "impulso"].includes(a)) throw new Error("Acción desconocida");
+    if (!["leer", "impulso"].includes(a)) throw new Error("Acción desconocida");
     const r = await api.mision(a, d && typeof d === "object" ? d : {});
     if (r.ok === false) throw new Error(r.motivo || "No se pudo.");
     ponerMisiones(r);

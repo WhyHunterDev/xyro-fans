@@ -36,7 +36,7 @@
 const S = XO.escenario(1000, 260), $ = (i) => document.getElementById(i), fmt = (n) => Number(n).toLocaleString("es-PE");
 const T = { taps: "¡Todos a dar taptaps!", comentarios: "¡Llenen el chat!", regalos: "¡Apoyo en equipo!", minutos: "¡Quédate en el live!" };
 const U = { taps: "taptaps", comentarios: "comentarios", regalos: "en regalos", minutos: "minutos" };
-let M = null, vista = 0, tFin = 0, desfase = 0, P = [];
+let M = null, L = [], tFin = 0, desfase = 0, P = [], turno = 0;
 function chispas(n, oro) { for (let i = 0; i < n && P.length < 140; i++) P.push({ x: 110 + Math.random() * (oro ? 800 : 60), y: 130 + Math.random() * 40, vx: (Math.random() - .5) * 420, vy: -120 - Math.random() * 300, r: 4 + Math.random() * 8, v: 1, c: oro ? ["#ffd76a", "#fff", XO.c1, XO.c2][i % 4] : XO.c1 }); if (!anima) { anima = true; requestAnimationFrame(dib); } }
 let anima = false, ta = 0;
 function dib(ms) {
@@ -47,30 +47,42 @@ function dib(ms) {
   x.globalAlpha = 1;
   if (P.length) requestAnimationFrame(dib); else { anima = false; x.clearRect(0, 0, 1000, 260); }
 }
+// Va pasando por las misiones sin cumplir, una cada 12 s. Al cumplir una se queda 20 s celebrando.
 function poner(e) {
-  const m = e?.mision;
+  const antes = new Map(L.map((m) => [m.id, m]));
   if (e?.ahora) desfase = Date.parse(e.ahora) - Date.now();
-  const recien = m?.cumplida && M && M.id === m.id && !M.cumplida;
-  if (recien) { tFin = Date.now() + 20000; chispas(120, true); setTimeout(() => chispas(80, true), 900); setTimeout(ver, 20100); }
-  if (m && M?.id === m.id && m.progreso > M.progreso && !m.cumplida) { chispas(14); $("gema").classList.remove("golpe"); void $("gema").offsetWidth; $("gema").classList.add("golpe"); }
-  M = m || null;
+  L = e?.misiones || [];
+  const recien = L.find((m) => m.cumplida && antes.get(m.id) && !antes.get(m.id).cumplida);
+  if (recien) { M = recien; tFin = Date.now() + 20000; chispas(120, true); setTimeout(() => chispas(80, true), 900); setTimeout(pasar, 20100); return ver(); }
+  if (tFin > Date.now()) return;
+  const m = L.find((x) => x.id === M?.id && !x.cumplida);
+  if (!m) return pasar();
+  if (m.progreso > M.progreso) { chispas(14); $("gema").classList.remove("golpe"); void $("gema").offsetWidth; $("gema").classList.add("golpe"); }
+  M = m;
   ver();
 }
+function pasar() {
+  if (tFin > Date.now()) return;
+  const v = L.filter((m) => !m.cumplida);
+  M = v.length ? v[turno++ % v.length] : null;
+  ver();
+}
+setInterval(pasar, 12000);
 function ver() {
   const fin = !!M?.cumplida, on = !!M && (!fin || Date.now() < tFin);
   S.classList.toggle("on", on); S.classList.toggle("fin", fin);
   if (!on) return;
-  $("tit").textContent = fin ? "¡Misión cumplida!" : T[M.tipo];
+  $("tit").textContent = fin ? "¡Misión cumplida!" : M.titulo || T[M.tipo];
   $("num").replaceChildren(fmt(M.progreso), XO.el("small", "", ` / ${fmt(M.objetivo)} ${U[M.tipo]}`));
   $("bar").style.transform = `scaleX(${Math.min(1, M.progreso / M.objetivo)})`;
   const q = M.top?.[0];
-  $("quien").textContent = fin ? `La comunidad ganó ${M.fragmentos} ${M.fragmentos === 1 ? "fragmento" : "fragmentos"} 💎` : q ? `Va primero ${q.alias} · ${M.fans} ${M.fans === 1 ? "fan sumando" : "fans sumando"}` : "Conecta tu cuenta en la comunidad y suma";
+  $("quien").textContent = fin ? `La comunidad ganó ${M.fragmentos} ${M.fragmentos === 1 ? "fragmento" : "fragmentos"} 💎` : q ? `Va primero ${q.alias} · ${M.fans} ${M.fans === 1 ? "fan sumando" : "fans sumando"}` : M.evento ? "Evento de Xyro Club para todas las comunidades" : "Conecta tu cuenta en la comunidad y suma";
   reloj();
 }
 function reloj() {
   if (!M || M.cumplida) return ($("reloj").textContent = "");
   const s = Math.max(0, Math.round((Date.parse(M.vence_en) - Date.now() - desfase) / 1000)), h = (s / 3600) | 0, d = (n) => String(n).padStart(2, "0");
-  $("reloj").textContent = `⏱ ${h ? h + ":" + d(((s / 60) | 0) % 60) : (s / 60) | 0}:${d(s % 60)}`;
+  $("reloj").textContent = h >= 48 ? `⏱ ${(h / 24) | 0} días` : `⏱ ${h ? h + ":" + d(((s / 60) | 0) % 60) : (s / 60) | 0}:${d(s % 60)}`;
   if (!s) S.classList.remove("on");
 }
 setInterval(reloj, 1000);
@@ -78,9 +90,9 @@ if (XO.app) {
   XO.datos().then((d) => poner(d?.misiones));
   new EventSource("/eventos").onmessage = (ev) => { try { const m = JSON.parse(ev.data); if (m.canal === "mision") poner(m.estado); } catch {} };
 } else {
-  const demo = { id: "d", tipo: XO.p("tipo", "taps"), objetivo: 3000, progreso: 1240, fragmentos: 2, fans: 18, vence_en: new Date(Date.now() + 5400e3).toISOString(), top: [{ alias: "Luna" }] };
-  if (!T[demo.tipo]) demo.tipo = "taps";
-  poner({ mision: { ...demo } });
-  setInterval(() => { demo.progreso += 220; demo.cumplida = demo.progreso >= 3000; if (demo.progreso > 3900) { demo.id += "x"; demo.progreso = 600; demo.cumplida = false; } poner({ mision: { ...demo, progreso: Math.min(3000, demo.progreso) } }); }, 1800);
+  const base = { fragmentos: 1, fans: 18, vence_en: new Date(Date.now() + 5400e3).toISOString(), top: [{ alias: "Luna" }] };
+  const demo = [{ ...base, id: "a", tipo: "taps", objetivo: 3000, progreso: 1240 }, { ...base, id: "b", tipo: "comentarios", objetivo: 160, progreso: 40 }];
+  poner({ misiones: demo.map((m) => ({ ...m })) });
+  setInterval(() => { for (const m of demo) { if (m.cumplida) { m.id += "x"; m.progreso = 0; m.cumplida = false; } else { m.progreso = Math.min(m.objetivo, m.progreso + m.objetivo * .06); m.progreso = Math.round(m.progreso); m.cumplida = m.progreso >= m.objetivo; } } poner({ misiones: demo.map((m) => ({ ...m })) }); }, 2200);
 }
 </script></body></html>

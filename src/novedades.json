@@ -1,5 +1,17 @@
 [
   {
+    "version": "0.8.1",
+    "fecha": "2026-12-28",
+    "titulo": "Misiones iguales para todas las comunidades",
+    "cambios": [
+      "Las misiones ahora las pone Xyro Club: cada día hay 3, las mismas para todas las comunidades. Avanzan solas cuando estás en vivo; no hay que activar nada.",
+      "Es parejo: la meta crece con tus fans activos, así que cuesta lo mismo por persona en una comunidad chica o grande.",
+      "Eventos generales: retos especiales de Xyro Club para todos a la vez, con más fragmentos.",
+      "La barra de OBS va pasando por las misiones y celebra cuando cumplen una.",
+      "Cartas Vault: 12 cartas de Xyro Club ya vienen listas en tu comunidad. Tú sigues creando las tuyas."
+    ]
+  },
+  {
     "version": "0.8.0",
     "fecha": "2026-12-28",
     "titulo": "Misiones de comunidad en vivo",
