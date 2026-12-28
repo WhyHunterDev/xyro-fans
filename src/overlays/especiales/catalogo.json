@@ -411,6 +411,34 @@
       "desc": "Pétalos de cerezo, luna rosada y oro.",
       "c": "#ffc2df",
       "c2": "#ff5fa2"
+    },
+    {
+      "id": "oro",
+      "nombre": "Obsidiana Dorada",
+      "desc": "Lujo: vidrio negro, oro en relieve y polvo dorado.",
+      "c": "#f3e5ab",
+      "c2": "#d4af37"
+    },
+    {
+      "id": "astral",
+      "nombre": "Eclipse Astral",
+      "desc": "Nebulosa, anillo orbital y estrellas que titilan.",
+      "c": "#ff9e44",
+      "c2": "#a855f7"
+    },
+    {
+      "id": "mecha",
+      "nombre": "Mecha Carbono",
+      "desc": "Fibra de carbono, HUD y chispas de soldadura.",
+      "c": "#ff5500",
+      "c2": "#94a3b8"
+    },
+    {
+      "id": "selva",
+      "nombre": "Selva Bioluminiscente",
+      "desc": "Lianas, hojas y esporas que brillan.",
+      "c": "#10f2b4",
+      "c2": "#a3e635"
     }
   ],
   "piezas": [

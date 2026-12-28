@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.5.5",
+    "fecha": "2026-12-28",
+    "titulo": "4 packs premium nuevos",
+    "cambios": [
+      "Nuevos packs Obsidiana Dorada, Eclipse Astral, Mecha Carbono y Selva Bioluminiscente, cada uno con marco de cámara, chat, alertas y pantallas.",
+      "Ahora son 8 packs completos de una sola temática en «🎬 Overlays OBS»."
+    ]
+  },
+  {
     "version": "0.5.4",
     "fecha": "2026-12-28",
     "titulo": "Packs de overlays por temática",
