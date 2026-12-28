@@ -43,6 +43,9 @@ contextBridge.exposeInMainWorld("xyro", {
   elegirFoto: () => ipcRenderer.invoke("elegirFoto"),
   crearComunidad: (d) => ipcRenderer.invoke("crearComunidad", d),
   elegirCarta: () => ipcRenderer.invoke("elegirCarta"),
+  canalOficial: (p) => ipcRenderer.invoke("canalOficial", p),
+  juego: (a, d) => ipcRenderer.invoke("juego", a, d),
+  guia: (k, v) => ipcRenderer.invoke("guia", k, v),
   vault: (a, d) => ipcRenderer.invoke("vault", a, d),
   on: {
     estado: escuchar("estado"),
@@ -56,5 +59,7 @@ contextBridge.exposeInMainWorld("xyro", {
     panel: escuchar("panel"),
     bot: escuchar("bot"),
     carta: escuchar("carta"),
+    juego: escuchar("juego"),
+    guia: escuchar("guia"),
   },
 });

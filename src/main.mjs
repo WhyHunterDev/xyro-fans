@@ -315,6 +315,44 @@ function moderar(e) {
   } else enviarUI("bot", estadoBot());
   return { regla: r.regla, accion };
 }
+// «Iniciar sesión con TikTok/Twitch/Kick» para conectar el LIVE: la cuenta queda verificada sin código en la bio.
+let canalPendiente = null;
+async function alVolverCanal(d) {
+  if (!canalPendiente || d.s !== canalPendiente.estado || Date.now() > canalPendiente.vence) return false;
+  const p = canalPendiente.p;
+  canalPendiente = null;
+  if (d.error || d.p !== p || !d.u) {
+    enviarUI("aviso", d.error === "cancelado" ? "Cancelaste el inicio de sesión." : `No se pudo iniciar sesión con ${NOMBRE_PLAT[p]}. Inténtalo otra vez.`);
+    return true;
+  }
+  const u = normal(d.u);
+  try {
+    const r = await api.canal(p, u);
+    if (r.estado === "ocupado") {
+      enviarUI("aviso", `Tu cuenta de ${NOMBRE_PLAT[p]} ya está conectada en otra comunidad.`);
+      return true;
+    }
+  } catch {
+    enviarUI("aviso", "No pude guardar tu cuenta. Revisa tu internet e inténtalo otra vez.");
+    return true;
+  }
+  config.set("canales", { ...config.get("canales", {}), [p]: u });
+  config.set("verificados", { ...verificados(), [p]: u });
+  const oficiales = config.get("canalesOficiales", {});
+  config.set("canalesOficiales", { ...oficiales, [p]: u });
+  const pend = config.get("codigosVerif", {});
+  delete pend[p];
+  config.set("codigosVerif", pend);
+  await conectores[p].conectar(u).catch(() => {});
+  if (win) {
+    if (win.isMinimized()) win.restore();
+    win.focus();
+  }
+  enviarUI("estado", estadoApp());
+  enviarUI("aviso", `✓ ${NOMBRE_PLAT[p]} conectado como ${p === "tiktok" ? "@" : ""}${u}.`);
+  return true;
+}
+
 function alVolverBot(d) {
   if (!botPendiente || d.s !== botPendiente.estado || Date.now() > botPendiente.vence) return false;
   const p = botPendiente.p;
@@ -412,6 +450,34 @@ async function revisarVault() {
   }
 }
 
+// ---------- Premios, votaciones y guía de inicio ----------
+let juego = null; // { premios, pedidos, votaciones, entregados }
+let pedidosVistos = null; // ids ya avisados
+async function refrescarJuego() {
+  if (!config.token) return null;
+  try {
+    juego = await api.juego("listar");
+    const ids = (juego.pedidos || []).map((p) => p.id);
+    if (pedidosVistos) {
+      const n = juego.pedidos.filter((p) => !pedidosVistos.has(p.id));
+      if (n.length) enviarUI("aviso", n.length === 1 ? `🎁 ${n[0].alias} pidió «${n[0].titulo}»` : `🎁 ${n.length} fans pidieron premios`);
+    }
+    pedidosVistos = new Set(ids);
+    enviarUI("juego", juego);
+  } catch {
+    /* sin internet: queda el anterior */
+  }
+  return juego;
+}
+const GUIA_BASE = { obs: false, enlace: false, oculta: false };
+const guia = () => ({ ...GUIA_BASE, ...(config.get("guia") || {}) });
+function guiaSet(k, v) {
+  if (!(k in GUIA_BASE)) return;
+  if (guia()[k] === !!v) return;
+  config.set("guia", { ...guia(), [k]: !!v });
+  enviarUI("guia", guia());
+}
+
 async function refrescarPanel() {
   if (!config.token) return null;
   try {
@@ -447,6 +513,7 @@ function estadoApp() {
     servidor: config.servidor,
     canales: config.get("canales", {}),
     verificados: verificados(),
+    oficiales: config.get("canalesOficiales", {}),
     autoConectar: config.get("autoConectar", true),
     prefs: prefs(),
     voz: vozCfg(),
@@ -455,6 +522,8 @@ function estadoApp() {
     bot: estadoBot(),
     escenas: escenas(),
     panel,
+    juego,
+    guia: guia(),
     overlay: overlay?.puerto ? `http://127.0.0.1:${overlay.puerto}` : null,
     conectores: Object.fromEntries(Object.entries(conectores).map(([k, c]) => [k, c.ultimoEstado ?? { estado: "apagado" }])),
     contadores: { ...motor.contadores, cola: motor.cola.length },
@@ -471,11 +540,13 @@ let fotoPendiente = null; // Buffer JPEG elegido por el creador
 // Borra todo lo de la comunidad anterior (canales, verificados, actividad) para que otra cuenta no lo vea.
 async function limpiarComunidad() {
   await Promise.all(Object.values(conectores).map((c) => c.desconectar()));
-  for (const k of ["canales", "verificados", "codigosVerif", "comunidad"]) config.set(k, null);
+  for (const k of ["canales", "verificados", "codigosVerif", "canalesOficiales", "comunidad", "guia"]) config.set(k, null);
   motor.cola.length = 0;
   for (const k of Object.keys(motor.contadores)) motor.contadores[k] = 0;
   datos = null;
   panel = null;
+  juego = null;
+  pedidosVistos = null;
   overlay?.setDatos({});
 }
 
@@ -501,7 +572,7 @@ async function vincularCodigo(codigo) {
   config.set("comunidad", r.comunidad);
   await refrescarPanel();
   aplicarCanalesServidor();
-  await refrescarDatos();
+  await Promise.all([refrescarDatos(), refrescarJuego()]);
   vaultDesde = null;
   vaultListar().catch(() => {});
   return estadoApp();
@@ -702,6 +773,21 @@ function registrarIpc() {
     const lista = await vaultListar();
     return { ...r, lista };
   });
+  ipcMain.handle("juego", async (_e, accion, d) => {
+    const a = String(accion);
+    if (a !== "listar") {
+      if (!["premio_guardar", "premio_borrar", "pedido", "votacion", "votacion_cerrar"].includes(a)) throw new Error("Acción desconocida");
+      const r = await api.juego(a, d && typeof d === "object" ? d : {});
+      if (r.ok === false) throw new Error(r.motivo || "No se pudo.");
+      if (a === "votacion") await refrescarPanel();
+    }
+    await refrescarJuego();
+    return estadoApp();
+  });
+  ipcMain.handle("guia", (_e, k, v) => {
+    guiaSet(String(k), v);
+    return guia();
+  });
   ipcMain.handle("refrescarPanel", async () => {
     await refrescarPanel();
     return estadoApp();
@@ -779,6 +865,14 @@ function registrarIpc() {
       moderador.set(c);
     }
     return estadoBot();
+  });
+  ipcMain.handle("canalOficial", async (_e, p) => {
+    if (!conectores[p]) return false;
+    if (!overlay?.puerto) throw new Error("No se pudo abrir el puerto local (4777–4780). Cierra otras copias de la app.");
+    const estado = randomBytes(24).toString("base64url");
+    canalPendiente = { estado, p, vence: Date.now() + 10 * 60_000 };
+    await shell.openExternal(`${config.servidor}/api/fans/conectar/${p}/canal?puerto=${overlay.puerto}&s=${estado}`);
+    return true;
   });
   ipcMain.handle("botConectar", async (_e, p) => {
     if (p !== "twitch" && p !== "kick") return false;
@@ -944,6 +1038,12 @@ app.whenReady().then(async () => {
   await overlay.iniciar();
   overlay.onLogin = alVolverLogin;
   overlay.onBot = alVolverBot;
+  overlay.onCanal = (d) => {
+    if (!canalPendiente || d.s !== canalPendiente.estado) return false;
+    alVolverCanal(d);
+    return true;
+  };
+  overlay.onObs = () => config.token && guiaSet("obs", true); // OBS abrió un overlay: paso hecho
   moderador.set(config.get("moderacion") || {});
   bot.cargar(config.getSecreto("botCuentas") || {});
   overlay.setEstilo(estiloOverlay());
@@ -952,6 +1052,7 @@ app.whenReady().then(async () => {
   registrarIpcCuenta();
   crearVentana();
   actualizaciones();
+  refrescarJuego();
   await refrescarPanel();
   if (panel) aplicarCanalesServidor();
   await refrescarDatos();
@@ -966,6 +1067,7 @@ app.whenReady().then(async () => {
   }, 60_000);
   setInterval(refrescarDatos, 30_000);
   setInterval(refrescarPanel, 90_000);
+  setInterval(refrescarJuego, 45_000);
   setInterval(revisarVault, 8000);
   setInterval(() => vaultListar().catch(() => {}), 10 * 60_000);
   if (config.token) vaultListar().then(revisarVault).catch(() => {});

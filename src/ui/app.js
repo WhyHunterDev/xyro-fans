@@ -69,6 +69,7 @@ function pintar() {
   $("#a-auto").checked = !!E.autoConectar;
   pintarAjustes(c);
   if (E.panel) pintarPanel(E.panel);
+  window.XyroJuego?.pintar();
   pintarOverlays();
   pintarContadores(E.contadores);
   pintarUpd();
@@ -160,6 +161,11 @@ function pintarConector(e) {
   const on = e.estado !== "apagado";
   btn.textContent = on ? "Desconectar" : "Conectar";
   btn.classList.toggle("sec", on);
+  const ofi = E?.oficiales?.[e.plataforma];
+  const ok = $(".oficial-ok", box);
+  ok.hidden = !ofi;
+  ok.textContent = ofi ? `✓ Cuenta oficial: ${e.plataforma === "tiktok" ? "@" : ""}${ofi}` : "";
+  $(".b-oficial span", box).textContent = ofi ? "Cambiar de cuenta" : `Iniciar sesión con ${{ tiktok: "TikTok", twitch: "Twitch", kick: "Kick" }[e.plataforma]}`;
   if (E?.conectores) E.conectores[e.plataforma] = e;
   const live = Object.values(E?.conectores || {}).some((c) => c.estado === "conectado" && c.live);
   $("#dot-vivo").classList.toggle("live", live);
@@ -413,6 +419,16 @@ $$(".plat").forEach((box) => {
     }
   };
   $(".fila button", box).addEventListener("click", go);
+  $(".b-oficial", box).addEventListener("click", async () => {
+    const on = (E.conectores?.[p]?.estado || "apagado") !== "apagado";
+    if (on) await X.desconectar(p);
+    try {
+      await X.canalOficial(p);
+      toast(`Inicia sesión en la ventana que se abrió. Al terminar vuelves solo aquí.`);
+    } catch (e) {
+      toast(errTxt(e));
+    }
+  });
   inp.addEventListener("keydown", (e) => e.key === "Enter" && go());
   inp.addEventListener("input", () => mostrarVerif(null));
   $(".v-copiar", verif).onclick = () => pend && X.copiar(pend.codigo).then(() => toast("Código copiado."));
@@ -495,13 +511,8 @@ function irA(tab, sec) {
   const b = $(`.lado [data-tab="${tab}"]`);
   if (b) b.click();
   if (sec) {
-    const g = sec === "g-encuesta" ? "g-publicar" : sec;
-    $(`#seg-g button[data-g="${g}"]`)?.click();
-    if (sec === "g-encuesta") {
-      $("#p-con-encuesta").checked = true;
-      $("#p-opciones").hidden = false;
-      $("#p-texto").focus();
-    }
+    $(`#seg-g button[data-g="${sec}"]`)?.click();
+    if (sec === "g-votaciones") $("#vo-texto").focus();
     if (sec === "g-publicar") $("#p-texto").focus();
   }
 }
@@ -531,33 +542,19 @@ $$("#seg-g button").forEach((b) =>
   }),
 );
 $("#p-texto").addEventListener("input", (e) => ($("#p-cuenta").textContent = `${e.target.value.length}/2000`));
-$("#p-con-encuesta").onchange = (e) => ($("#p-opciones").hidden = !e.target.checked);
 $$("[data-idea]").forEach(
   (b) =>
     (b.onclick = () => {
       $("#p-texto").value = b.dataset.idea;
       $("#p-cuenta").textContent = `${b.dataset.idea.length}/2000`;
-      if (b.dataset.encuesta) {
-        $("#p-con-encuesta").checked = true;
-        $("#p-opciones").hidden = false;
-        $("#p-opciones input").focus();
-      }
     }),
 );
 $("#b-publicar").onclick = async (ev) => {
   const texto = $("#p-texto").value.trim();
   if (!texto) return ($("#p-error").textContent = "Escribe algo para tu comunidad.");
-  let encuesta = null;
-  if ($("#p-con-encuesta").checked) {
-    encuesta = $$("#p-opciones input").map((i) => i.value.trim()).filter(Boolean);
-    if (encuesta.length < 2) return ($("#p-error").textContent = "La encuesta necesita al menos 2 opciones.");
-  }
-  if (await accion(ev.currentTarget, "publicar", { texto, encuesta }, "#p-error", "¡Publicado! Tus fans ya lo ven.")) {
+  if (await accion(ev.currentTarget, "publicar", { texto }, "#p-error", "¡Publicado! Tus fans ya lo ven.")) {
     $("#p-texto").value = "";
     $("#p-cuenta").textContent = "0/2000";
-    $$("#p-opciones input").forEach((i) => (i.value = ""));
-    $("#p-con-encuesta").checked = false;
-    $("#p-opciones").hidden = true;
   }
 };
 $("#b-meta").onclick = async (ev) => {

@@ -55,7 +55,9 @@ export class OverlayServer {
     const url = new URL(req.url, "http://127.0.0.1");
     if (url.pathname === "/login") return this.login(req, res);
     if (url.pathname === "/bot") return this.vueltaBot(req, res);
+    if (url.pathname === "/canal") return this.vueltaBot(req, res, "canal");
     if (url.pathname === "/eventos") {
+      if (/\bOBS\//.test(req.headers["user-agent"] || "")) this.onObs?.();
       res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache", connection: "keep-alive" });
       res.write("retry: 2000\n\n");
       this.clientes.add(res);
@@ -144,10 +146,11 @@ export class OverlayServer {
     });
   }
   // Vuelta de «Conectar bot» (Twitch/Kick): la web abre /bot#s=&p=&at=&rt=&exp=&id=&u=
-  vueltaBot(req, res) {
+  // Vuelta de «Iniciar sesión con…» (conectar el LIVE): /canal#s=&p=&u=&id=
+  vueltaBot(req, res, tipo = "bot") {
     if (req.method === "GET") {
       res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer" });
-      return res.end(PAGINA_BOT);
+      return res.end(tipo === "canal" ? PAGINA_CANAL : PAGINA_BOT);
     }
     const origen = req.headers.origin;
     if (req.method !== "POST" || (origen && origen !== `http://127.0.0.1:${this.puerto}`)) {
@@ -164,7 +167,7 @@ export class OverlayServer {
       try {
         const d = JSON.parse(cuerpo);
         const limpio = Object.fromEntries(["s", "p", "at", "rt", "exp", "id", "u", "error"].map((k) => [k, String(d[k] ?? "").slice(0, 4000)]));
-        ok = !!this.onBot?.(limpio);
+        ok = !!(tipo === "canal" ? this.onCanal : this.onBot)?.(limpio);
       } catch {
         ok = false;
       }
@@ -195,3 +198,4 @@ const PAGINA_BOT = PAGINA_LOGIN.replace('fetch("/login"', 'fetch("/bot"')
   .replace('body:JSON.stringify({s:q.get("s"),at:q.get("at")})', "body:JSON.stringify(Object.fromEntries(q))")
   .replace("¡Listo! Ya entraste", "¡Listo! Bot conectado")
   .replace("toca «Entrar con Google» otra vez", "toca «Conectar» otra vez");
+const PAGINA_CANAL = PAGINA_BOT.replace('fetch("/bot"', 'fetch("/canal"').replace("¡Listo! Bot conectado", "¡Listo! Tu LIVE quedó conectado");
