@@ -2,67 +2,204 @@
 <html lang="es"><head><meta charset="utf-8"><title>Alertas · Xyro Streams</title>
 <link rel="stylesheet" href="/overlay/comun.css">
 <style>
-#zona{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:20px}
-.al{display:flex;align-items:center;gap:14px;padding:12px 20px 12px 12px;border-radius:999px;min-width:320px;overflow:hidden}
-.al .av{width:48px;height:48px;font-size:20px;box-shadow:0 0 0 3px rgba(var(--ac-rgb),.6),0 0 20px rgba(var(--ac-rgb),.6)}
-.al.oro .av{box-shadow:0 0 0 3px #facc15,0 0 24px rgba(250,204,21,.7)}
-.al .tx{display:grid;flex:1}
-.al .t1{font-size:19px;font-weight:800}
-.al .t2{font-size:13px;opacity:.85;font-weight:500}
-.al .pts{font-size:24px;font-weight:900;color:#86efac;margin-left:6px;text-shadow:0 0 14px rgba(134,239,172,.6)}
-.al.oro{background:linear-gradient(120deg,rgba(28,25,23,.95),rgba(120,53,15,.95))!important;border:1px solid rgba(250,204,21,.7)!important;box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 34px rgba(250,204,21,.35)!important}
-.chispa{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--ac);pointer-events:none;animation:chispa .9s ease-out forwards}
-.oro .chispa{background:#facc15}
+/* Una alerta a la vez, en cola. Cada evento tiene su estilo (pestaña «Alertas» de la app). */
+#zona{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden}
+.a{position:relative;display:grid;justify-items:center;gap:6px;text-align:center;transform-origin:50% 60%}
+.a.tam-compacta{transform:scale(.74)}
+.a .fx{position:absolute;left:50%;top:62px;width:0;height:0;pointer-events:none}
+.a .cara{position:relative;width:124px;height:124px;display:grid;place-items:center}
+.a .cara .av{width:100%;height:100%;font-size:52px;font-weight:900;box-shadow:0 0 0 4px #fff,0 0 0 8px var(--ac),0 12px 40px rgba(0,0,0,.6)}
+.a .cinta{position:relative;margin-top:-18px;padding:5px 18px;font-size:13px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:8px;box-shadow:0 6px 20px rgba(var(--ac-rgb),.55)}
+.a .nom{font-size:30px;font-weight:900;letter-spacing:-.01em;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 24px rgba(var(--ac-rgb),.8);max-width:min(760px,92vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a .det{font-size:17px;font-weight:700;color:#fff;opacity:.92;text-shadow:0 2px 8px rgba(0,0,0,.8);max-width:min(720px,90vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a .det:empty{display:none}
+
+/* Entrar y salir */
+.a.in{animation:aIn .55s cubic-bezier(.2,1.4,.4,1) both}
+.a.out{animation:aOut .4s ease-in forwards}
+@keyframes aIn{from{opacity:0;transform:translateY(30px) scale(.6)}}
+@keyframes aOut{to{opacity:0;transform:translateY(-20px) scale(.85)}}
+.a.tam-compacta.in{animation-name:aInC}
+@keyframes aInC{from{opacity:0;transform:translateY(30px) scale(.45)}to{transform:scale(.74)}}
+.a.tam-compacta.out{animation-name:aOutC}
+@keyframes aOutC{from{transform:scale(.74)}to{opacity:0;transform:translateY(-20px) scale(.6)}}
+.a-ninguna .a.in,.a-ninguna .a.out{animation-duration:.01s}
+
+/* Busto: rayos de luz detrás */
+.est-busto .fx::before{content:"";position:absolute;width:520px;height:520px;left:-260px;top:-260px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(var(--ac-rgb),.55) 0 8deg,transparent 8deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 30%,transparent 100%);mask:radial-gradient(closest-side,#000 30%,transparent 100%);animation:gira 9s linear infinite}
+.est-busto .fx::after{content:"";position:absolute;width:260px;height:260px;left:-130px;top:-130px;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--ac2-rgb),.55),transparent)}
+@keyframes gira{to{transform:rotate(360deg)}}
+
+/* Moneda: gira como moneda dorada */
+.est-moneda .cara{animation:moneda 1.1s cubic-bezier(.3,.9,.3,1) both}
+.est-moneda .cara .av{box-shadow:0 0 0 5px #fde68a,0 0 0 10px #b45309,0 0 0 13px #fde68a,0 0 40px rgba(250,204,21,.75)}
+.est-moneda .cinta{background:linear-gradient(90deg,#f59e0b,#facc15);color:#3b1d00}
+.est-moneda .fx::before{content:"";position:absolute;width:340px;height:340px;left:-170px;top:-170px;border-radius:50%;background:radial-gradient(closest-side,rgba(250,204,21,.5),transparent)}
+@keyframes moneda{0%{transform:rotateY(0) scale(.4)}70%{transform:rotateY(720deg) scale(1.08)}100%{transform:rotateY(720deg) scale(1)}}
+
+/* Portal: anillo de energía girando */
+.est-portal .fx::before{content:"";position:absolute;width:190px;height:190px;left:-95px;top:-95px;border-radius:50%;background:conic-gradient(var(--ac),var(--ac2),#22d3ee,var(--ac));-webkit-mask:radial-gradient(closest-side,transparent 78%,#000 80%);mask:radial-gradient(closest-side,transparent 78%,#000 80%);animation:gira 1.6s linear infinite}
+.est-portal .fx::after{content:"";position:absolute;width:320px;height:320px;left:-160px;top:-160px;border-radius:50%;background:radial-gradient(closest-side,rgba(34,211,238,.35),transparent)}
+.est-portal .cara .av{box-shadow:0 0 0 4px #fff,0 0 30px rgba(34,211,238,.8)}
+
+/* Corazón: late detrás de la foto */
+.est-corazon .fx::before{content:"";position:absolute;width:230px;height:210px;left:-115px;top:-112px;background:linear-gradient(135deg,#fb7185,#ec4899 55%,#a855f7);-webkit-mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 22"><path d="M12 21.5 1.9 11.7A6 6 0 0 1 12 3.4a6 6 0 0 1 10.1 8.3Z"/></svg>') center/contain no-repeat;mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 22"><path d="M12 21.5 1.9 11.7A6 6 0 0 1 12 3.4a6 6 0 0 1 10.1 8.3Z"/></svg>') center/contain no-repeat;animation:late .9s ease-in-out infinite}
+.est-corazon .fx::after{content:"";position:absolute;width:300px;height:300px;left:-150px;top:-150px;border-radius:50%;background:radial-gradient(closest-side,rgba(236,72,153,.45),transparent)}
+.est-corazon .cara{transform:scale(.82)}
+.est-corazon .cinta{background:linear-gradient(90deg,#fb7185,#ec4899)}
+@keyframes late{50%{transform:scale(1.1)}}
+
+/* Órbita: lucecitas dando vueltas */
+.est-orbita .fx i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 14px 4px var(--ac);animation:orbita 2.4s linear infinite}
+.est-orbita .fx i:nth-child(2){background:var(--ac2);animation-delay:-.8s}
+.est-orbita .fx i:nth-child(3){background:#22d3ee;animation-delay:-1.6s}
+.est-orbita .fx::before{content:"";position:absolute;width:184px;height:184px;left:-92px;top:-92px;border-radius:50%;border:2px dashed rgba(255,255,255,.35)}
+@keyframes orbita{from{transform:rotate(0) translateX(92px)}to{transform:rotate(360deg) translateX(92px)}}
+
+/* Píldora: la clásica, en una línea */
+.est-pildora{grid-template-columns:auto 1fr;align-items:center;justify-items:start;text-align:left;column-gap:14px;row-gap:0;padding:12px 26px 12px 12px;border-radius:999px;min-width:min(340px,90vw);max-width:min(760px,94vw)}
+.est-pildora .cara{grid-row:1/4;width:60px;height:60px}
+.est-pildora .cara .av{font-size:24px;box-shadow:0 0 0 3px rgba(var(--ac-rgb),.7),0 0 20px rgba(var(--ac-rgb),.6)}
+.est-pildora .cinta{grid-column:2;margin:0;padding:0;background:none;box-shadow:none;font-size:11px;color:var(--ac2);letter-spacing:.16em}
+.est-pildora .nom{grid-column:2;font-size:21px;text-shadow:none}
+.est-pildora .det{grid-column:2;font-size:14px;text-shadow:none;opacity:.85}
+
+/* Chispas al entrar */
+.chispa{position:absolute;left:50%;top:62px;width:7px;height:7px;border-radius:50%;background:var(--ac2);pointer-events:none;animation:chispa 1s ease-out forwards}
+.est-moneda .chispa{background:#facc15}
 @keyframes chispa{to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
-@keyframes sale{to{opacity:0;transform:translateY(-12px) scale(.95)}}
 </style></head>
 <body><div id="zona"></div>
 <script src="/overlay/comun.js"></script>
 <script>
+"use strict";
 const zona = document.getElementById("zona");
-const TXT = {
-  comentario_live: "comentó en el live", like_live: "dio likes", regalo_live: "¡apoyó con un regalo!",
-  vista_live: "sigue en el live", follow: "¡nuevo seguidor!", sub: "¡se suscribió!",
+const CINTA = { follow: "Nuevo seguidor", gift: "Regalo", sub: "Nuevo sub", union: "Se unió a tu comunidad", fan: "Fan en el live" };
+const ESTILOS = ["busto", "moneda", "portal", "corazon", "orbita"];
+const BASE = {
+  follow: { on: true, estilo: "busto", tam: "normal", volumen: 80, sonido: "", min: 1 },
+  gift: { on: true, estilo: "moneda", tam: "normal", volumen: 80, sonido: "", min: 1 },
+  sub: { on: true, estilo: "portal", tam: "normal", volumen: 80, sonido: "", min: 1 },
+  union: { on: true, estilo: "orbita", tam: "normal", volumen: 80, sonido: "", min: 1 },
+  fan: { on: false, estilo: "pildora", tam: "compacta", volumen: 40, sonido: "", min: 1 },
 };
-let ultimo = 0;
-function alerta(nombre, t2, pts, oro) {
-  const c = XF.cfg;
-  const dur = Math.max(3, Math.min(15, Number(c.duracion) || 6));
-  const d = XF.el("div", "al panel entra" + (oro ? " oro" : ""));
-  d.style.animation = `${c.animacion === "ninguna" ? "none" : ""}`;
-  const tx = XF.el("div", "tx");
-  tx.append(XF.el("span", "t1", nombre), XF.el("span", "t2", t2));
-  d.append(XF.av(nombre), tx);
-  if (pts) d.append(XF.el("span", "pts", "+" + pts));
-  for (let i = 0; i < 14 && c.animacion !== "ninguna"; i++) {
-    const s = XF.el("i", "chispa");
-    s.style.left = "40px"; s.style.top = "50%";
-    const a = (i / 14) * Math.PI * 2;
-    s.style.setProperty("--dx", `${Math.cos(a) * (60 + Math.random() * 50)}px`);
-    s.style.setProperty("--dy", `${Math.sin(a) * (40 + Math.random() * 30)}px`);
-    s.style.animationDelay = "120ms";
-    d.append(s);
+const cfgDe = (ev) => ({ ...BASE[ev], ...((XF.estilo.alertas || {})[ev] || {}) });
+const cola = [];
+let mostrando = false;
+let ultimoFan = 0;
+let tSale, tFin;
+
+function sonar(c, ev) {
+  const vol = Math.max(0, Math.min(100, Number(c.volumen) || 0)) / 100;
+  if (!vol) return;
+  if (c.sonido && /^\/medios\/[a-z0-9_-]+\.(mp3|wav|ogg)$/i.test(c.sonido)) {
+    const a = new Audio(c.sonido);
+    a.volume = vol;
+    a.play().catch(() => {});
+    return;
   }
-  zona.append(d);
-  setTimeout(() => (d.style.animation = "sale .4s ease forwards"), (dur - 0.4) * 1000);
-  while (zona.children.length > 3) zona.firstElementChild.remove();
-  XF.sonar(oro);
-  setTimeout(() => d.remove(), dur * 1000 + 100);
+  try {
+    const ctx = XF.ctx || (XF.ctx = new AudioContext());
+    const notas = ev === "gift" || ev === "sub" ? [660, 880, 1320, 1760] : ev === "union" ? [523, 784, 1047] : [740, 990];
+    notas.forEach((f, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = i % 2 ? "triangle" : "sine";
+      o.frequency.value = f;
+      const t = ctx.currentTime + i * 0.09;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol * 0.28, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+      o.connect(g).connect(ctx.destination);
+      o.start(t);
+      o.stop(t + 0.5);
+    });
+  } catch {}
 }
+
+function mostrar({ ev, nombre, det, foto, estilo: forzado, tam: tamForzado }) {
+  const c = cfgDe(ev);
+  let estilo = forzado || c.estilo;
+  if (estilo === "sorpresa") estilo = ESTILOS[Math.floor(Math.random() * ESTILOS.length)];
+  if (!ESTILOS.includes(estilo) && estilo !== "pildora") estilo = "busto";
+  let tam = tamForzado || c.tam;
+  if (tam === "sorpresa") tam = Math.random() < 0.5 ? "normal" : "compacta";
+  const dur = tam === "compacta" ? 4000 : 7000;
+  const d = XF.el("div", `a est-${estilo} tam-${tam} in` + (estilo === "pildora" ? " panel" : ""));
+  const fx = XF.el("div", "fx");
+  if (estilo === "orbita") fx.append(XF.el("i"), XF.el("i"), XF.el("i"));
+  const cara = XF.el("div", "cara");
+  cara.append(XF.av(nombre, foto));
+  d.append(fx, cara, XF.el("div", "cinta", CINTA[ev]), XF.el("div", "nom", nombre), XF.el("div", "det", det || ""));
+  if (estilo !== "pildora" && XF.cfg.animacion !== "ninguna") {
+    for (let i = 0; i < 18; i++) {
+      const s = XF.el("i", "chispa");
+      const ang = (i / 18) * Math.PI * 2;
+      s.style.setProperty("--dx", `${Math.cos(ang) * (110 + Math.random() * 90)}px`);
+      s.style.setProperty("--dy", `${Math.sin(ang) * (90 + Math.random() * 60)}px`);
+      s.style.animationDelay = "180ms";
+      d.append(s);
+    }
+  }
+  clearTimeout(tSale);
+  clearTimeout(tFin);
+  zona.replaceChildren(d);
+  sonar(c, ev);
+  tSale = setTimeout(() => d.classList.replace("in", "out"), dur - 400);
+  tFin = setTimeout(() => {
+    d.remove();
+    mostrando = false;
+    siguiente();
+  }, dur);
+}
+function siguiente() {
+  if (mostrando || !cola.length) return;
+  mostrando = true;
+  mostrar(cola.shift());
+}
+function encolar(a) {
+  if (!cfgDe(a.ev).on) return;
+  cola.push(a);
+  while (cola.length > 20) {
+    const i = cola.findIndex((x) => x.ev === "fan");
+    cola.splice(i >= 0 ? i : 0, 1);
+  }
+  siguiente();
+}
+
 XF.escuchar((m) => {
+  if (m.canal === "evento") {
+    const ev = m.tipo;
+    if (!["follow", "gift", "sub"].includes(ev)) return;
+    if (ev === "gift" && (Number(m.cantidad) || 0) < (cfgDe("gift").min || 1)) return;
+    const det = ev === "gift" ? `envió ${m.detalle || "un regalo"}` : ev === "sub" && m.detalle === "super fan" ? "ahora es súper fan" : "";
+    return encolar({ ev, nombre: m.nombre || m.usuario || "Alguien", det });
+  }
   if (m.canal === "puntos") {
-    if (m.codigo) return alerta(m.fan?.alias || m.usuario, `🔗 se unió desde ${m.plataforma} · Nivel ${m.fan?.nivel || 1}`, m.puntos, true);
-    if (m.tipo === "vista_live" || m.tipo === "like_live") return;
-    if (m.tipo === "comentario_live" && (XF.cfg.alertaChat === false || Date.now() - ultimo < 2000)) return;
-    ultimo = Date.now();
-    alerta(m.fan?.alias || m.usuario, `${TXT[m.tipo] || ""} · Nivel ${m.fan?.nivel || 1}`, m.puntos, m.tipo === "regalo_live" || m.tipo === "sub");
+    if (m.codigo) return encolar({ ev: "union", nombre: m.fan?.alias || m.usuario, det: `desde ${m.plataforma} · +${m.puntos || 0} pts` });
+    if (m.tipo === "comentario_live") {
+      if (Date.now() - ultimoFan < 2500) return;
+      ultimoFan = Date.now();
+      return encolar({ ev: "fan", nombre: m.fan?.alias || m.usuario, det: `Nivel ${m.fan?.nivel || 1} · +${m.puntos || 0} pts` });
+    }
+  }
+  // Vista previa de la app: muestra la alerta al toque, aunque esté apagada
+  if (m.canal === "probar" && BASE[m.ev]) {
+    cola.length = 0;
+    mostrando = true;
+    mostrar({ ev: m.ev, nombre: m.nombre || "LunaGamer_23", det: m.det || "", estilo: m.estilo, tam: m.tam });
   }
 });
 if (XF.demo) {
-  const ej = [["Luna", "¡apoyó con un regalo! · Nivel 12", 50, true], ["Diego_GG", "comentó en el live · Nivel 9", 2, false], ["Valeria", "🔗 se unió desde tiktok · Nivel 1", 10, true], ["Mika", "¡nuevo seguidor! · Nivel 5", 10, false]];
+  const ej = [
+    { ev: "follow", nombre: "LunaGamer_23" },
+    { ev: "gift", nombre: "Diego_GG", det: "envió Rosa x30" },
+    { ev: "sub", nombre: "Valeria" },
+    { ev: "union", nombre: "Mika", det: "desde tiktok · +10 pts" },
+  ];
   let i = 0;
-  const go = () => { const e = ej[i++ % ej.length]; alerta(...e); };
+  const go = () => { mostrando = true; mostrar(ej[i++ % ej.length]); };
   setTimeout(go, 300);
-  setInterval(go, 2600);
+  setInterval(go, 7600);
 }
 </script></body></html>

@@ -108,7 +108,57 @@ function limpiarOv(id, cambios) {
   return out;
 }
 const escenas = () => config.get("escenas") || [];
-const estiloOverlay = () => ({ overlays: overlaysCfg(), escenas: escenas() });
+
+// Alertas por evento (pestaña «Alertas»): estilo, tamaño, sonido propio y voz de cada una.
+const AL_EV = ["follow", "gift", "sub", "union", "fan"];
+const AL_ESTILOS = ["busto", "moneda", "portal", "corazon", "orbita", "pildora", "sorpresa"];
+const AL_TAM = ["normal", "compacta", "sorpresa"];
+const AL_MSG = {
+  follow: "{nombre} te empezó a seguir",
+  gift: "{nombre} envió {regalo}. ¡Gracias!",
+  sub: "{nombre} se suscribió. ¡Gracias!",
+  union: "{nombre} se unió a tu comunidad",
+  fan: "{nombre} dice: {mensaje}",
+};
+const AL_BASE = (ev) => ({
+  on: ev !== "fan",
+  estilo: { follow: "busto", gift: "moneda", sub: "portal", union: "orbita", fan: "pildora" }[ev],
+  tam: ev === "fan" ? "compacta" : "normal",
+  volumen: 80,
+  sonido: "",
+  sonidoNombre: "",
+  voz: ev === "gift" || ev === "sub",
+  msg: AL_MSG[ev],
+  min: 1,
+});
+function alertasEv() {
+  const g = config.get("alertasEv") || {};
+  const viejo = (config.get("overlays") || {}).alertas || {};
+  return Object.fromEntries(
+    AL_EV.map((ev) => {
+      const b = AL_BASE(ev);
+      if (ev === "fan" && viejo.alertaChat === true) b.on = true;
+      if (typeof viejo.volumen === "number") b.volumen = viejo.volumen;
+      if (viejo.sonido === false) b.volumen = 0;
+      return [ev, { ...b, ...(g[ev] || {}) }];
+    }),
+  );
+}
+function limpiarAlerta(ev, c = {}) {
+  const b = AL_BASE(ev);
+  const o = {};
+  if ("on" in c) o.on = !!c.on;
+  if ("voz" in c) o.voz = !!c.voz;
+  if (AL_ESTILOS.includes(c.estilo)) o.estilo = c.estilo;
+  if (AL_TAM.includes(c.tam)) o.tam = c.tam;
+  if ("volumen" in c) o.volumen = Math.max(0, Math.min(100, Math.round(Number(c.volumen) || 0)));
+  if ("min" in c) o.min = Math.max(1, Math.min(100000, Math.round(Number(c.min) || 1)));
+  if ("sonido" in c) o.sonido = /^\/medios\/[a-z0-9_-]+\.(mp3|wav|ogg)$/i.test(c.sonido || "") ? c.sonido : "";
+  if ("sonidoNombre" in c) o.sonidoNombre = String(c.sonidoNombre || "").slice(0, 80);
+  if ("msg" in c) o.msg = String(c.msg ?? "").slice(0, 160) || b.msg;
+  return o;
+}
+const estiloOverlay = () => ({ overlays: overlaysCfg(), escenas: escenas(), alertas: alertasEv() });
 
 const TIPOS_CAPA = ["overlay", "texto", "imagen", "icono"];
 function limpiarEscena(e) {
@@ -290,6 +340,7 @@ function estadoApp() {
     prefs: prefs(),
     voz: vozCfg(),
     overlays: overlaysCfg(),
+    alertas: alertasEv(),
     escenas: escenas(),
     panel,
     overlay: overlay?.puerto ? `http://127.0.0.1:${overlay.puerto}` : null,
@@ -574,6 +625,37 @@ function registrarIpc() {
     const img = nativeImage.createFromPath(path.join(dir, nombre));
     const t = img.isEmpty() ? { width: 400, height: 400 } : img.getSize();
     return { src: `/medios/${nombre}`, w: t.width, h: t.height };
+  });
+  ipcMain.handle("alertasCfg", (_e, ev, cambios) => {
+    if (AL_EV.includes(ev) && cambios) {
+      const g = config.get("alertasEv") || {};
+      g[ev] = { ...(g[ev] || {}), ...limpiarAlerta(ev, cambios) };
+      config.set("alertasEv", g);
+      overlay.setEstilo(estiloOverlay());
+    }
+    return estiloOverlay();
+  });
+  ipcMain.handle("elegirSonido", async () => {
+    const r = await dialog.showOpenDialog(win, {
+      title: "Elegir sonido",
+      properties: ["openFile"],
+      filters: [{ name: "Sonidos", extensions: ["mp3", "wav", "ogg"] }],
+    });
+    if (r.canceled || !r.filePaths[0]) return null;
+    const ext = path.extname(r.filePaths[0]).slice(1).toLowerCase();
+    if (!/^(mp3|wav|ogg)$/.test(ext)) throw new Error("Ese archivo no es un sonido (usa MP3, WAV u OGG).");
+    if (fs.statSync(r.filePaths[0]).size > 5 * 1024 * 1024) throw new Error("El sonido pesa más de 5 MB.");
+    const dir = path.join(app.getPath("userData"), "medios");
+    fs.mkdirSync(dir, { recursive: true });
+    const nombre = `${randomBytes(8).toString("hex")}.${ext}`;
+    fs.copyFileSync(r.filePaths[0], path.join(dir, nombre));
+    return { src: `/medios/${nombre}`, nombre: path.basename(r.filePaths[0]).slice(0, 80) };
+  });
+  ipcMain.handle("probarAlertaEv", (_e, ev) => {
+    const n = { usuario: "fan_de_prueba", nombre: "Fan de prueba", plataforma: "tiktok" };
+    if (ev === "union") overlay.publicar("puntos", { ...n, codigo: true, tipo: "vinculo", puntos: 10, fan: { alias: "Fan de prueba", nivel: 1 } });
+    else if (ev === "fan") overlay.publicar("puntos", { ...n, tipo: "comentario_live", texto: "¡Qué buen live!", puntos: 2, fan: { alias: "Fan de prueba", nivel: 7 } });
+    else if (AL_EV.includes(ev)) overlay.publicar("evento", { ...n, tipo: ev, cantidad: 30, detalle: ev === "gift" ? "Rosa x30" : ev === "sub" ? "sub" : undefined });
   });
   ipcMain.handle("abrirDatos", () => shell.openPath(app.getPath("userData")));
   ipcMain.handle("probarAlerta", () => {

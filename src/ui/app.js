@@ -59,7 +59,7 @@ function pintar() {
   const c = E.datos?.comunidad || E.comunidad || {};
   $("#com-nombre").textContent = c.nombre || "Mi comunidad";
   $("#com-slug").textContent = c.slug ? `/fans/${c.slug}` : "";
-  $("#com-foto").replaceWith(Object.assign(avatar(c.nombre, c.foto_url, true), { id: "com-foto" }));
+  $("#com-foto").replaceWith(Object.assign(avatar(c.nombre, c.foto_url), { id: "com-foto" }));
   for (const p of ["tiktok", "twitch", "kick"]) {
     const box = $(`.plat[data-p="${p}"]`);
     const inp = $("input", box);
@@ -163,6 +163,9 @@ function pintarConector(e) {
   if (E?.conectores) E.conectores[e.plataforma] = e;
   const live = Object.values(E?.conectores || {}).some((c) => c.estado === "conectado" && c.live);
   $("#dot-vivo").classList.toggle("live", live);
+  const algun = Object.values(E?.conectores || {}).some((c) => c.estado === "conectado");
+  $("#b-conectar-top").classList.toggle("en-vivo", live);
+  $("#t-live-txt").textContent = live ? "Estás EN VIVO" : algun ? "Conectado, esperando el live" : "Conectar mi LIVE";
 }
 
 function pintarContadores(c) {
@@ -371,9 +374,9 @@ X.on.cuenta((c) => {
 });
 $("#b-ver-web").onclick = () => X.abrir(webUrl());
 
-$$("nav button").forEach((b) =>
+$$(".lado [data-tab]").forEach((b) =>
   b.addEventListener("click", () => {
-    $$("nav button").forEach((x) => x.classList.toggle("on", x === b));
+    $$(".lado [data-tab]").forEach((x) => x.classList.toggle("on", x === b));
     $$(".tab").forEach((t) => (t.hidden = t.id !== `t-${b.dataset.tab}`));
     if (b.dataset.tab === "actualizaciones") pintarNovedades();
   }),
@@ -436,6 +439,13 @@ $$(".plat").forEach((box) => {
 
 // ---------- Actualizaciones ----------
 $("#b-ver").onclick = () => irA("actualizaciones");
+$("#b-conectar-top").onclick = () => irA("vivo");
+$("#com-chip").onclick = () => irA("gestionar", "g-perfil");
+$("#b-plegar").onclick = () => {
+  const m = $("#v-app").classList.toggle("plegado");
+  localStorage.setItem("xs-plegado", m ? "1" : "");
+};
+if (localStorage.getItem("xs-plegado")) $("#v-app").classList.add("plegado");
 $("#b-buscar-upd").onclick = async () => {
   const u = E.actualizacion;
   if (u?.estado === "lista") return X.instalar();
@@ -482,7 +492,7 @@ $("#b-desvincular").onclick = async (ev) => {
 
 // ---------- Ir a una pestaña ----------
 function irA(tab, sec) {
-  const b = $(`nav button[data-tab="${tab}"]`);
+  const b = $(`.lado [data-tab="${tab}"]`);
   if (b) b.click();
   if (sec) {
     const g = sec === "g-encuesta" ? "g-publicar" : sec;

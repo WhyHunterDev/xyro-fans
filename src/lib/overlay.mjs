@@ -69,7 +69,7 @@ export class OverlayServer {
       res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
       return res.end(JSON.stringify({ ...this.datos, estilo: this.estilo }));
     }
-    const med = /^\/medios\/([a-z0-9_-]+\.(png|jpe?g|webp|gif))$/i.exec(url.pathname);
+    const med = /^\/medios\/([a-z0-9_-]+\.(png|jpe?g|webp|gif|mp3|wav|ogg))$/i.exec(url.pathname);
     if (med && this.medios) {
       const f = path.join(this.medios, med[1]);
       if (!fs.existsSync(f)) {
@@ -77,7 +77,8 @@ export class OverlayServer {
         return res.end();
       }
       const ext = med[2].toLowerCase();
-      res.writeHead(200, { "content-type": ext === "png" ? "image/png" : ext === "gif" ? "image/gif" : ext === "webp" ? "image/webp" : "image/jpeg", "cache-control": "max-age=86400" });
+      const TIPO_MED = { png: "image/png", gif: "image/gif", webp: "image/webp", jpg: "image/jpeg", jpeg: "image/jpeg", mp3: "audio/mpeg", wav: "audio/wav", ogg: "audio/ogg" };
+      res.writeHead(200, { "content-type": TIPO_MED[ext], "cache-control": "max-age=86400" });
       return fs.createReadStream(f).pipe(res);
     }
     // Overlays especiales 3D (los mismos de la galería web): /overlay/x/<id> y sus archivos comunes

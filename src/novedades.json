@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.5.6",
+    "fecha": "2026-12-28",
+    "titulo": "Nuevo diseño y alertas por evento",
+    "cambios": [
+      "Menú nuevo por secciones: Fans, En vivo y Overlays, y se puede plegar para ver solo íconos.",
+      "Botón «Conectar mi LIVE» arriba; se pone rojo cuando estás en vivo.",
+      "Nueva sección «Alertas»: cada evento (seguidor, regalo, sub, nuevo fan de tu comunidad y chat de fans) con su propio estilo: Busto, Moneda, Portal, Corazón, Órbita, Píldora o Sorpresa.",
+      "En cada alerta eliges tamaño, volumen, un sonido propio (MP3, WAV u OGG) y un mensaje que se dice en voz alta. Con «Probar» la ves al lado y en OBS."
+    ]
+  },
+  {
     "version": "0.5.5",
     "fecha": "2026-12-28",
     "titulo": "4 packs premium nuevos",
