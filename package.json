@@ -1,7 +1,7 @@
 {
   "name": "xyro-fans",
   "productName": "Xyro Streams",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "Xyro Streams para Windows: tu comunidad, tus tops y tus lives de TikTok, Twitch y Kick en un solo lugar.",
   "author": "XyroStudio",
   "license": "UNLICENSED",
@@ -10,7 +10,8 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test test/*.test.mjs",
-    "dist:win": "electron-builder --win --x64 --publish never"
+    "dist:win": "electron-builder --win --x64 --publish never",
+    "catalogo": "node herramientas/catalogo.mjs"
   },
   "dependencies": {
     "electron-updater": "^6.8.11",

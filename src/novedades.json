@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.5.3",
+    "fecha": "2026-12-28",
+    "titulo": "12 overlays 3D especiales",
+    "cambios": [
+      "En «🎬 Overlays OBS» llegan 12 overlays nuevos en 3D: Empezamos pronto, Vuelvo enseguida, Gracias por ver, fondo animado, marco de cámara, tu nombre, redes, cinta, cuenta regresiva, meta con líquido, lluvia de emojis y moneda.",
+      "Toca «🎨 Personalizar» para cambiar textos y colores con vista previa, y copia el enlace a OBS.",
+      "Dentro de la app usan tus datos: los créditos salen con tus fans reales del día y la meta se llena sola."
+    ]
+  },
+  {
     "version": "0.5.2",
     "fecha": "2026-12-28",
     "titulo": "Chat unificado y bot de voz",

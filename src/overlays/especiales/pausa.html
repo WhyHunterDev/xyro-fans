@@ -1,0 +1,61 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Vuelvo enseguida · Xyro Streams</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="xo.css"><script src="xo.js"></script>
+<style>
+html,body{background:#07040f}
+#s{perspective:1600px}
+.escena{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:140px;transform-style:preserve-3d}
+.cubo-caja{width:340px;height:340px;perspective:1100px;animation:xo-flota 5s ease-in-out infinite}
+.cubo{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:rueda 11s linear infinite}
+@keyframes rueda{from{transform:rotateX(-22deg) rotateY(0)}to{transform:rotateX(-22deg) rotateY(360deg)}}
+.cara{position:absolute;inset:0;border-radius:36px;display:grid;place-items:center;font-size:150px;backface-visibility:visible;background:linear-gradient(145deg,rgba(var(--c1-rgb),.28),rgba(var(--c3-rgb),.22) 50%,rgba(var(--c2-rgb),.3));border:2px solid rgba(255,255,255,.28);box-shadow:inset 0 0 60px rgba(var(--c1-rgb),.35),0 0 40px rgba(var(--c3-rgb),.35)}
+.sombra{position:absolute;left:50%;bottom:-150px;width:300px;height:60px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(var(--c3-rgb),.55),transparent);animation:sombra 5s ease-in-out infinite}
+@keyframes sombra{50%{transform:translateX(-50%) scale(.8);opacity:.6}}
+.textos{display:flex;flex-direction:column;gap:30px;transform-style:preserve-3d;animation:balanceo 8s ease-in-out infinite}
+@keyframes balanceo{0%,100%{transform:rotateY(-16deg)}50%{transform:rotateY(-6deg) rotateX(4deg)}}
+.titulo{font-size:118px;line-height:1.02}
+.sub{font-size:34px;color:#ddd8ff;letter-spacing:.06em;transform:translateZ(40px)}
+.barra{height:14px;width:620px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.08);transform:translateZ(60px)}
+.barra i{display:block;height:100%;width:35%;border-radius:99px;background:linear-gradient(90deg,var(--c1),var(--c3),var(--c2));box-shadow:0 0 22px var(--c1);animation:carga 2.6s ease-in-out infinite}
+@keyframes carga{0%{transform:translateX(-110%)}100%{transform:translateX(300%)}}
+</style></head><body>
+<canvas id="cv" class="full"></canvas>
+<div id="s"><div class="escena"><div class="cubo-caja"><div class="cubo" id="cubo"></div><div class="sombra"></div></div><div class="textos" id="tx"></div></div></div>
+<script>
+XO.escenario(1920, 1080);
+const em = XO.lista("e", "☕|🎮|💜|⚡|🎧|🍕");
+const cubo = document.getElementById("cubo");
+const giros = ["rotateY(0)", "rotateY(90deg)", "rotateY(180deg)", "rotateY(-90deg)", "rotateX(90deg)", "rotateX(-90deg)"];
+giros.forEach((g, i) => {
+  const f = XO.el("div", "cara", em[i % em.length]);
+  f.style.transform = `${g} translateZ(170px)`;
+  cubo.append(f);
+});
+const tx = document.getElementById("tx");
+const lineas = XO.p("t", "VUELVO|ENSEGUIDA").split("|");
+for (const l of lineas.slice(0, 3)) {
+  const t = XO.t3d(l.trim());
+  t.classList.add("titulo");
+  tx.append(t);
+}
+tx.append(XO.el("div", "sub", XO.p("s", "No te vayas, ya regreso")));
+const b = XO.el("div", "barra");
+b.append(XO.el("i"));
+tx.append(b);
+// Orbes de luz que flotan (sin blur animado: degradados radiales)
+const orbes = Array.from({ length: 34 }, (_, i) => ({ x: Math.random(), y: Math.random(), r: 0.01 + Math.random() * 0.05, v: 0.01 + Math.random() * 0.03, c: [XO.c1, XO.c2, XO.c3][i % 3], f: Math.random() * 6 }));
+XO.lienzo(document.getElementById("cv"), (x, w, h, t) => {
+  const g0 = x.createLinearGradient(0, 0, w, h);
+  g0.addColorStop(0, "#0a0618");
+  g0.addColorStop(1, "#05030a");
+  x.fillStyle = g0;
+  x.fillRect(0, 0, w, h);
+  for (const o of orbes) {
+    const px = (o.x + Math.sin(t * 0.2 + o.f) * 0.03) * w, py = ((o.y - t * o.v) % 1 + 1) % 1 * h, r = o.r * Math.min(w, h) * 2;
+    const g = x.createRadialGradient(px, py, 0, px, py, r);
+    g.addColorStop(0, `rgba(${XO.rgb(o.c)},.35)`);
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = g;
+    x.fillRect(px - r, py - r, r * 2, r * 2);
+  }
+});
+</script></body></html>

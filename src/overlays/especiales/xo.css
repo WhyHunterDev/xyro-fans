@@ -1,0 +1,22 @@
+/* Xyro Streams · overlays especiales. Todo en 3D con CSS (sin librerías). */
+:root{--c1:#22d3ee;--c2:#ff4d8d;--c3:#7c5cff;--c1-rgb:34,211,238;--c2-rgb:255,77,141;--c3-rgb:124,92,255;--f:"Bahnschrift","Segoe UI Variable","Segoe UI",system-ui,sans-serif;--fx:"Arial Black","Bahnschrift","Segoe UI",system-ui,sans-serif}
+html,body{margin:0;height:100%;background:transparent;color:#fff;font:600 16px/1.2 var(--f);overflow:hidden;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+/* Escenario: se diseña a un tamaño fijo y se escala a la ventana de OBS */
+#s{position:absolute;left:50%;top:50%;transform-origin:50% 50%;transform:translate(-50%,-50%) scale(var(--k,1))}
+.full{position:absolute;inset:0}
+canvas.full{width:100%;height:100%;display:block}
+/* Texto 3D con grosor real (capas en Z) */
+.t3d{position:relative;display:inline-block;transform-style:preserve-3d;white-space:nowrap;font-family:var(--fx);letter-spacing:.01em}
+.t3d>span{display:block}
+.t3d>.tl{position:absolute;left:0;top:0;width:100%}
+.t3d>.tf{position:relative;background:linear-gradient(100deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%) no-repeat,linear-gradient(180deg,#fff 18%,color-mix(in srgb,var(--c1) 45%,#fff) 58%,var(--c1) 100%);background-size:260% 100%,100% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:xo-brillo 4.5s ease-in-out infinite}
+.t3d>.tb{text-shadow:0 0 38px rgba(var(--c1-rgb),.55),0 30px 50px rgba(0,0,0,.6)}
+@keyframes xo-brillo{0%{background-position:130% 0,0 0}60%,100%{background-position:-60% 0,0 0}}
+.vidrio{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 40%,rgba(10,8,20,.55));border:1px solid rgba(255,255,255,.18);box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.25),0 0 40px rgba(var(--c3-rgb),.25)}
+.borde-vivo{position:relative}
+.borde-vivo::before{content:"";position:absolute;inset:-3px;border-radius:inherit;padding:3px;background:conic-gradient(from var(--ang,0deg),var(--c1),var(--c3),var(--c2),var(--c1));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:xo-giro 4s linear infinite;pointer-events:none}
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes xo-giro{to{--ang:360deg}}
+@keyframes xo-flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes xo-late{0%,100%{opacity:1}50%{opacity:.35}}

@@ -1,0 +1,41 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Lluvia 3D · Xyro Streams</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="xo.css"><script src="xo.js"></script>
+<style>
+body{perspective:900px}
+.g{position:absolute;top:-160px;font-size:var(--t);line-height:1;transform-style:preserve-3d;animation:cae var(--d) linear forwards;will-change:transform}
+.g span{display:block;animation:rueda var(--r) linear infinite;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
+@keyframes cae{to{transform:translate3d(var(--x),calc(100vh + 320px),var(--z))}}
+@keyframes rueda{from{transform:rotate3d(var(--ax),0deg)}to{transform:rotate3d(var(--ax),360deg)}}
+</style></head><body>
+<script>
+// e = emojis separados por | · d = cantidad por segundo · rafaga = segundos entre ráfagas (0 = lluvia continua)
+const em = XO.lista("e", "💜|🔥|⭐|💎|🎉|❤️");
+const porSeg = XO.n("d", 4, 0.5, 20), rafaga = XO.n("rafaga", 0, 0, 600);
+let vivos = 0;
+function gota() {
+  if (vivos > 60) return;
+  vivos++;
+  const g = XO.el("div", "g");
+  const s = XO.el("span", null, em[(Math.random() * em.length) | 0]);
+  g.append(s);
+  const tam = 40 + Math.random() * 70, dur = 4 + Math.random() * 4;
+  g.style.left = Math.random() * 100 + "vw";
+  g.style.setProperty("--t", tam + "px");
+  g.style.setProperty("--d", dur + "s");
+  g.style.setProperty("--x", (Math.random() * 200 - 100) + "px");
+  g.style.setProperty("--z", (Math.random() * 500 - 250) + "px");
+  g.style.setProperty("--r", 1.5 + Math.random() * 3 + "s");
+  g.style.setProperty("--ax", `${Math.random().toFixed(2)},${Math.random().toFixed(2)},${(Math.random() * 0.4).toFixed(2)}`);
+  document.body.append(g);
+  g.addEventListener("animationend", (e) => {
+    if (e.target !== g) return;
+    g.remove();
+    vivos--;
+  });
+}
+if (rafaga > 0) {
+  const lanzar = () => { for (let i = 0; i < 30; i++) setTimeout(gota, i * 70); };
+  lanzar();
+  setInterval(lanzar, rafaga * 1000);
+} else setInterval(gota, 1000 / porSeg);
+</script></body></html>

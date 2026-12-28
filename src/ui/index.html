@@ -345,6 +345,16 @@
     <div class="tab" id="t-overlays" hidden>
       <header class="cab"><h2>Overlays para OBS</h2><p class="muted">Toca uno para cambiar su diseño. En OBS: Fuente → Navegador → pega el enlace.</p></header>
       <div class="ovs" id="ovs"></div>
+      <header class="cab esp-cab"><h2>✨ Overlays 3D especiales</h2><p class="muted">Pantallas de inicio, pausa y final, marco de cámara, metas y más. Toca uno para personalizarlo y copiar su enlace.</p></header>
+      <div class="ovs" id="esp-lista"></div>
+      <div class="ov-editor" id="esp-editor" hidden>
+        <div class="ove-prev"><div class="ove-marco" id="esp-marco"></div></div>
+        <div class="ove-panel">
+          <div class="ove-cab"><div><p class="muted chico">Personalizando</p><h3 id="esp-titulo"></h3></div><button id="esp-cerrar" class="btn mini sec" type="button">Listo</button></div>
+          <div class="ove-campos" id="esp-campos"></div>
+          <div class="fila"><button id="esp-copiar" class="btn mini" type="button">Copiar enlace</button><button id="esp-reset" class="btn mini sec" type="button">Restablecer</button></div>
+        </div>
+      </div>
       <div class="ov-editor" id="ov-editor" hidden>
         <div class="ove-prev"><div class="ove-marco" id="ove-marco"></div></div>
         <div class="ove-panel">
@@ -439,5 +449,7 @@
 <script src="app.js"></script>
 <script src="estudio.js"></script>
 <script src="chat.js"></script>
+<script src="especiales-catalogo.js"></script>
+<script src="especiales.js"></script>
 </body>
 </html>

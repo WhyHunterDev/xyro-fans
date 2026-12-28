@@ -1,0 +1,75 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Cuenta regresiva · Xyro Streams</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="xo.css"><script src="xo.js"></script>
+<style>
+#s{perspective:1000px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+.cab{font-size:46px;transform:rotateX(16deg)}
+.reloj{display:flex;align-items:center;gap:16px;transform-style:preserve-3d;transform:rotateX(16deg);animation:mece 6s ease-in-out infinite}
+@keyframes mece{0%,100%{transform:rotateX(16deg) rotateY(-10deg)}50%{transform:rotateX(10deg) rotateY(10deg)}}
+.carta{position:relative;width:150px;height:200px;perspective:600px;font:900 150px/200px var(--fx);text-align:center;color:#fff}
+.mitad{position:absolute;left:0;right:0;height:50%;overflow:hidden;border-radius:22px;background:linear-gradient(180deg,#2a2340,#141022);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.mitad span{display:block;height:200px;text-shadow:0 0 26px rgba(var(--c1-rgb),.85)}
+.sup{top:0;border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:2px solid #05030c}
+.inf{bottom:0;border-top-left-radius:0;border-top-right-radius:0}
+.inf span{margin-top:-100px}
+.hoja{transform-origin:50% 100%;z-index:2;backface-visibility:hidden}
+.hoja.va{animation:cae .55s cubic-bezier(.4,0,.6,1) forwards}
+@keyframes cae{to{transform:rotateX(-180deg)}}
+.carta::after{content:"";position:absolute;inset:-4px;border-radius:26px;box-shadow:0 0 0 2px rgba(var(--c1-rgb),.5),0 20px 50px rgba(0,0,0,.6),0 0 40px rgba(var(--c3-rgb),.45);pointer-events:none}
+.sep{font:900 120px/1 var(--fx);color:var(--c2);text-shadow:0 0 20px var(--c2);animation:xo-late 1s steps(1) infinite}
+.fin{font-size:90px}
+</style></head><body>
+<div id="s"></div>
+<script>
+const S = XO.escenario(1100, 420);
+const cab = XO.t3d(XO.p("t", "EL SORTEO EMPIEZA EN"), 10, 1.3);
+cab.classList.add("cab");
+const reloj = XO.el("div", "reloj");
+S.append(cab, reloj);
+// m = minutos (o h=20:30 para contar hasta una hora del día)
+let fin = Date.now() + XO.n("m", 10, 0.1, 1440) * 60000;
+const hh = /^(\d{1,2}):(\d{2})$/.exec(XO.p("h"));
+if (hh) {
+  const d = new Date();
+  d.setHours(+hh[1], +hh[2], 0, 0);
+  if (d < new Date()) d.setDate(d.getDate() + 1);
+  fin = d.getTime();
+}
+function carta() {
+  const c = XO.el("div", "carta");
+  c.v = "";
+  c.innerHTML = '<div class="mitad sup"><span></span></div><div class="mitad inf"><span></span></div>';
+  return c;
+}
+const cs = [carta(), carta(), carta(), carta()];
+const horas = fin - Date.now() >= 3600000;
+reloj.append(cs[0], cs[1], XO.el("div", "sep", ":"), cs[2], cs[3]);
+function poner(c, v) {
+  if (c.v === v) return;
+  const viejo = c.v || v;
+  c.v = v;
+  const [sup, inf] = c.querySelectorAll(".mitad");
+  sup.firstChild.textContent = v;
+  const hoja = XO.el("div", "mitad sup hoja");
+  hoja.innerHTML = "<span></span>";
+  hoja.firstChild.textContent = viejo;
+  c.append(hoja);
+  requestAnimationFrame(() => hoja.classList.add("va"));
+  setTimeout(() => {
+    inf.firstChild.textContent = v;
+    hoja.remove();
+  }, 560);
+  if (!inf.firstChild.textContent) inf.firstChild.textContent = viejo;
+}
+const timer = setInterval(() => {
+  const r = Math.max(0, Math.round((fin - Date.now()) / 1000));
+  const a = horas ? Math.floor(r / 3600) : Math.floor(r / 60), b = horas ? Math.floor((r % 3600) / 60) : r % 60;
+  const t = String(Math.min(99, a)).padStart(2, "0") + String(b).padStart(2, "0");
+  cs.forEach((c, i) => poner(c, t[i]));
+  if (r <= 0) {
+    clearInterval(timer);
+    const f = XO.t3d(XO.p("fin", "¡AHORA!"));
+    f.classList.add("fin");
+    setTimeout(() => reloj.replaceChildren(f), 700);
+  }
+}, 250);
+</script></body></html>

@@ -29,6 +29,7 @@ XYRO_FANS_SIMULAR=1 npm start               # eventos falsos para probar sin est
 npm test
 ```
 Overlays locales: `http://127.0.0.1:4777/overlay/top`, `/overlay/alertas`, `/overlay/codigo`.
+Overlays 3D especiales: `/overlay/x/<id>` (fuente única en `src/overlays/especiales/`, catálogo `catalogo.json`; la web los copia a `public/ov` y los muestra en `/fans/overlays`). Si cambias el catálogo: `npm run catalogo`.
 
 ## Instalador
 Se arma en GitHub Actions (`.github/workflows/xyro-fans-windows.yml`, Windows) porque wine no corre en la nube.

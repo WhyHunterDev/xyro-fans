@@ -2,6 +2,7 @@
 //   /overlay/top       tops de la comunidad (vertical u horizontal)
 //   /overlay/alertas   alertas en vivo (puntos, regalos, nuevos vínculos)
 //   /overlay/codigo    cartel "escribe tu código en el chat"
+//   /overlay/x/<id>    overlays especiales 3D (inicio, pausa, final, marco, redes…)
 //   /datos             datos actuales en JSON   ·   /eventos  stream SSE
 import http from "node:http";
 import fs from "node:fs";
@@ -77,6 +78,19 @@ export class OverlayServer {
       }
       const ext = med[2].toLowerCase();
       res.writeHead(200, { "content-type": ext === "png" ? "image/png" : ext === "gif" ? "image/gif" : ext === "webp" ? "image/webp" : "image/jpeg", "cache-control": "max-age=86400" });
+      return fs.createReadStream(f).pipe(res);
+    }
+    // Overlays especiales 3D (los mismos de la galería web): /overlay/x/<id> y sus archivos comunes
+    const esp = /^\/overlay\/x\/([a-z0-9-]+)(\.html|\.js|\.css|\.json)?$/.exec(url.pathname);
+    if (esp) {
+      const ext = esp[2] || ".html";
+      const f = path.join(this.dir, "especiales", esp[1] + ext);
+      if (!fs.existsSync(f)) {
+        res.writeHead(404);
+        return res.end("No existe");
+      }
+      const tipos = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
+      res.writeHead(200, { "content-type": `${tipos[ext]}; charset=utf-8`, "cache-control": "no-store" });
       return fs.createReadStream(f).pipe(res);
     }
     const mapa = {
