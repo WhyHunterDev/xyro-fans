@@ -42,6 +42,8 @@ contextBridge.exposeInMainWorld("xyro", {
   slugLibre: (slug) => ipcRenderer.invoke("slugLibre", slug),
   elegirFoto: () => ipcRenderer.invoke("elegirFoto"),
   crearComunidad: (d) => ipcRenderer.invoke("crearComunidad", d),
+  elegirCarta: () => ipcRenderer.invoke("elegirCarta"),
+  vault: (a, d) => ipcRenderer.invoke("vault", a, d),
   on: {
     estado: escuchar("estado"),
     datos: escuchar("datos"),
@@ -53,5 +55,6 @@ contextBridge.exposeInMainWorld("xyro", {
     cuenta: escuchar("cuenta"),
     panel: escuchar("panel"),
     bot: escuchar("bot"),
+    carta: escuchar("carta"),
   },
 });

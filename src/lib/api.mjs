@@ -39,6 +39,9 @@ export class Api {
   accion(accion, datos = {}) {
     return this.req("/api/fans/app/accion", { method: "POST", body: { accion, datos } });
   }
+  vault(accion, datos = {}) {
+    return this.req("/api/fans/app/vault", { method: "POST", body: { accion, datos } });
+  }
   eventos(eventos) {
     return this.req("/api/fans/eventos", { method: "POST", body: { eventos } });
   }

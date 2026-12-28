@@ -7,7 +7,15 @@
     { ev: "sub", sec: "Suscripciones", titulo: "Nuevo sub", desc: "Subs de Twitch y Kick, y súper fans de TikTok.", ico: "⭐" },
     { ev: "union", sec: "Tu comunidad", titulo: "Se unió a tu comunidad", desc: "Cuando un fan escribe su código en tu chat y entra a tu comunidad.", ico: "💜" },
     { ev: "fan", sec: "Chat", titulo: "Fan en el live", desc: "Cuando un fan de tu comunidad escribe en el chat (máximo una cada 2 segundos).", ico: "💬" },
+    { ev: "carta", sec: "Cartas Vault", titulo: "Carta Vault", desc: "Cuando un fan abre un sobre y saca una carta rara o mejor.", ico: "🃏" },
   ];
+  const RARS = [
+    [1, "Rara o mejor"],
+    [2, "Épica o mejor"],
+    [3, "Solo legendaria"],
+  ];
+  const RNOM = { comun: "común", rara: "rara", epica: "épica", legendaria: "legendaria" };
+  const RIDX = { comun: 0, rara: 1, epica: 2, legendaria: 3 };
   const ESTILOS = [
     ["busto", "Busto"],
     ["moneda", "Moneda"],
@@ -22,7 +30,7 @@
     ["compacta", "Compacta · 4 s"],
     ["sorpresa", "Sorpresa"],
   ];
-  const DET = { gift: "envió Rosa x30", union: "desde tiktok · +10 pts", fan: "Nivel 7 · +2 pts", follow: "", sub: "" };
+  const DET = { gift: "envió Rosa x30", union: "desde tiktok · +10 pts", fan: "Nivel 7 · +2 pts", follow: "", sub: "", carta: "sacó «Dragón dorado» · #1 de 10" };
   let cfg = {}; // ev -> ajustes
   let actual = "follow";
   let frame = null;
@@ -47,7 +55,8 @@
     frame?.contentWindow?.postMessage(msg, "*");
   }
   function probar(ev = actual, extra = {}) {
-    enviar({ canal: "probar", ev, nombre: "LunaGamer_23", det: DET[ev], ...extra });
+    const carta = ev === "carta" ? { rareza: "legendaria", carta: "Dragón dorado" } : {};
+    enviar({ canal: "probar", ev, nombre: "LunaGamer_23", det: DET[ev], ...carta, ...extra });
   }
   function montarVista() {
     if (frame || !E?.overlay) return;
@@ -149,9 +158,21 @@
 
     const cuerpo = el("div", "al-body");
 
-    // Estilo
-    cuerpo.append(el("p", "al-lbl", "Estilo"));
+    // Estilo (la carta tiene su propia animación: se voltea y brilla según la rareza)
     const estilos = el("div", "al-estilos");
+    if (e.ev === "carta") {
+      cuerpo.append(el("p", "al-lbl", "Mostrar desde"));
+      const sr = el("div", "al-seg");
+      for (const [k, n] of RARS) {
+        const b = boton((c.min || 1) === k ? "on" : "", el("span", "", n));
+        b.onclick = () => {
+          sr.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+          guardar(e.ev, { min: k });
+        };
+        sr.append(b);
+      }
+      cuerpo.append(sr, el("p", "muted chico", "La carta aparece volteándose, con el color de su rareza."));
+    } else cuerpo.append(el("p", "al-lbl", "Estilo"));
     for (const [k, n] of ESTILOS) {
       const b = boton("al-est" + (c.estilo === k ? " on" : ""), miniatura(k), el("span", "nm", n));
       b.onclick = () => {
@@ -163,7 +184,7 @@
       };
       estilos.append(b);
     }
-    cuerpo.append(estilos);
+    if (e.ev !== "carta") cuerpo.append(estilos);
 
     // Tamaño y probar
     cuerpo.append(el("p", "al-lbl", "Tamaño"));
@@ -281,7 +302,7 @@
     msg.maxLength = 160;
     msg.value = c.msg;
     msg.placeholder = "{nombre} te empezó a seguir";
-    const ayuda = el("p", "muted chico", e.ev === "gift" ? "Usa {nombre} y {regalo}. Se lee con la voz que elegiste en «Chat y voz»." : e.ev === "fan" ? "Usa {nombre} y {mensaje}. Se lee con la voz que elegiste en «Chat y voz»." : "Usa {nombre}. Se lee con la voz que elegiste en «Chat y voz».");
+    const ayuda = el("p", "muted chico", e.ev === "gift" ? "Usa {nombre} y {regalo}. Se lee con la voz que elegiste en «Chat y voz»." : e.ev === "fan" ? "Usa {nombre} y {mensaje}. Se lee con la voz que elegiste en «Chat y voz»." : e.ev === "carta" ? "Usa {nombre}, {carta} y {rareza}. Se lee con la voz que elegiste en «Chat y voz»." : "Usa {nombre}. Se lee con la voz que elegiste en «Chat y voz».");
     const vcaja = el("div", "al-vcaja");
     vcaja.append(msg, ayuda);
     vcaja.hidden = !c.voz;
@@ -291,7 +312,7 @@
     };
     msg.oninput = () => guardar(e.ev, { msg: msg.value });
     const oir = boton("btn mini sec", el("span", "", "🔊 Escuchar"));
-    oir.onclick = () => window.XyroVoz?.decir(llenar(e.ev, { nombre: "Luna Gamer", regalo: "Rosa x30", mensaje: "¡qué buen live!" }), true);
+    oir.onclick = () => window.XyroVoz?.decir(llenar(e.ev, { nombre: "Luna Gamer", regalo: "Rosa x30", mensaje: "¡qué buen live!", carta: "Dragón dorado", rareza: "legendaria" }), true);
     vcaja.append(oir);
     cuerpo.append(vz, vcaja);
 
@@ -313,6 +334,8 @@
       .replace(/\{nombre\}/g, d.nombre || "alguien")
       .replace(/\{regalo\}/g, String(d.regalo || "un regalo").replace(/ x1$/, "").replace(/ x(\d+)$/, ", $1 veces"))
       .replace(/\{mensaje\}/g, d.mensaje || "")
+      .replace(/\{carta\}/g, d.carta || "una carta")
+      .replace(/\{rareza\}/g, d.rareza || "")
       .slice(0, 220);
   }
   const nombreVoz = (n) => String(n || "alguien").replace(/[_.]+/g, " ").replace(/\d{3,}/g, "").trim() || "alguien";
@@ -343,6 +366,11 @@
       ultimoFan = Date.now();
       decirAlerta("fan", { nombre: h.fan?.alias || h.usuario, mensaje: String(texto).slice(0, 140) });
     }
+  });
+
+  X.on.carta((a) => {
+    if ((RIDX[a.rareza] ?? 0) < (cfg.carta?.min || 1)) return;
+    decirAlerta("carta", { nombre: a.alias, carta: a.carta, rareza: RNOM[a.rareza] || "" });
   });
 
   $("#al-repetir").onclick = () => probar();

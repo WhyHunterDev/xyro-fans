@@ -112,7 +112,7 @@ function limpiarOv(id, cambios) {
 const escenas = () => config.get("escenas") || [];
 
 // Alertas por evento (pestaña «Alertas»): estilo, tamaño, sonido propio y voz de cada una.
-const AL_EV = ["follow", "gift", "sub", "union", "fan"];
+const AL_EV = ["follow", "gift", "sub", "union", "fan", "carta"];
 const AL_ESTILOS = ["busto", "moneda", "portal", "corazon", "orbita", "pildora", "sorpresa"];
 const AL_TAM = ["normal", "compacta", "sorpresa"];
 const AL_MSG = {
@@ -121,15 +121,16 @@ const AL_MSG = {
   sub: "{nombre} se suscribió. ¡Gracias!",
   union: "{nombre} se unió a tu comunidad",
   fan: "{nombre} dice: {mensaje}",
+  carta: "{nombre} sacó la carta {carta}. ¡Es {rareza}!",
 };
 const AL_BASE = (ev) => ({
   on: ev !== "fan",
-  estilo: { follow: "busto", gift: "moneda", sub: "portal", union: "orbita", fan: "pildora" }[ev],
+  estilo: { follow: "busto", gift: "moneda", sub: "portal", union: "orbita", fan: "pildora", carta: "carta" }[ev],
   tam: ev === "fan" ? "compacta" : "normal",
   volumen: 80,
   sonido: "",
   sonidoNombre: "",
-  voz: ev === "gift" || ev === "sub",
+  voz: ev === "gift" || ev === "sub" || ev === "carta",
   msg: AL_MSG[ev],
   min: 1,
 });
@@ -380,6 +381,37 @@ async function vaciarCola() {
   }
 }
 
+// ---------- Cartas Vault ----------
+// Las cartas se guardan en la web; aquí se guardan sus imágenes para la alerta del live.
+const vaultImg = new Map(); // carta_id -> imagen (data URL)
+let vaultDesde = null; // hora del servidor de la última revisión
+let vaultHay = false; // hay cartas y sobres abiertos: vale la pena revisar
+async function vaultListar() {
+  const r = await api.vault("listar");
+  vaultImg.clear();
+  for (const k of r.cartas || []) if (k.imagen) vaultImg.set(k.id, k.imagen);
+  vaultHay = !!r.cfg?.activo && (r.cartas || []).some((k) => k.activa);
+  return r;
+}
+async function revisarVault() {
+  if (!config.token || !vaultHay) return;
+  try {
+    const r = await api.vault("recientes", vaultDesde ? { desde: vaultDesde } : {});
+    const primera = !vaultDesde;
+    vaultDesde = r.ahora || vaultDesde;
+    if (primera) return; // al abrir la app no repite lo de antes
+    for (const v of r.sacadas || []) {
+      if (!vaultImg.has(v.carta_id)) await vaultListar().catch(() => {});
+      const a = { ...v, imagen: vaultImg.get(v.carta_id) || "" };
+      overlay.publicar("carta", a);
+      enviarUI("carta", a);
+      vaultDesde = v.creado_en > vaultDesde ? v.creado_en : vaultDesde;
+    }
+  } catch {
+    /* sin internet: se reintenta */
+  }
+}
+
 async function refrescarPanel() {
   if (!config.token) return null;
   try {
@@ -470,6 +502,8 @@ async function vincularCodigo(codigo) {
   await refrescarPanel();
   aplicarCanalesServidor();
   await refrescarDatos();
+  vaultDesde = null;
+  vaultListar().catch(() => {});
   return estadoApp();
 }
 
@@ -540,6 +574,27 @@ function registrarIpcCuenta() {
     if (lado > 512) img = img.resize({ width: 512, height: 512, quality: "best" });
     fotoPendiente = img.toJPEG(88);
     return "data:image/jpeg;base64," + fotoPendiente.toString("base64");
+  });
+  ipcMain.handle("elegirCarta", async () => {
+    const r = await dialog.showOpenDialog(win, {
+      title: "Imagen de la carta",
+      properties: ["openFile"],
+      filters: [{ name: "Imágenes", extensions: ["jpg", "jpeg", "png", "webp"] }],
+    });
+    if (r.canceled || !r.filePaths[0]) return null;
+    let img = nativeImage.createFromPath(r.filePaths[0]);
+    if (img.isEmpty()) throw new Error("No se pudo leer esa imagen. Prueba con JPG o PNG.");
+    // Recorte de carta (5:7) al centro y 300×420: liviana para la web y la alerta.
+    const { width: w, height: h } = img.getSize();
+    const cw = Math.min(w, Math.floor((h * 5) / 7));
+    const ch = Math.min(h, Math.floor((cw * 7) / 5));
+    img = img.crop({ x: Math.floor((w - cw) / 2), y: Math.floor((h - ch) / 2), width: cw, height: ch });
+    img = img.resize({ width: 300, height: 420, quality: "best" });
+    for (const q of [86, 76, 64, 50, 38]) {
+      const url = "data:image/jpeg;base64," + img.toJPEG(q).toString("base64");
+      if (url.length <= 85000) return url;
+    }
+    throw new Error("La imagen es muy pesada. Prueba con otra.");
   });
   ipcMain.handle("crearComunidad", async (_e, d) => {
     if (!cuenta || !cuenta.valida) throw new Error("Tu sesión venció. Vuelve a entrar con Google.");
@@ -627,6 +682,8 @@ function registrarIpc() {
     await vaciarCola().catch(() => {});
     await limpiarComunidad();
     config.token = null;
+    vaultHay = false;
+    vaultImg.clear();
     return estadoApp();
   });
   ipcMain.handle("accion", async (_e, accion, d) => {
@@ -635,6 +692,15 @@ function registrarIpc() {
     await refrescarPanel();
     if (accion === "perfil") await refrescarDatos();
     return estadoApp();
+  });
+  ipcMain.handle("vault", async (_e, accion, d) => {
+    const a = String(accion);
+    if (a === "listar") return vaultListar();
+    if (!["cfg", "guardar", "borrar"].includes(a)) throw new Error("Acción desconocida");
+    const r = await api.vault(a, d && typeof d === "object" ? d : {});
+    if (r.ok === false) throw new Error(r.motivo || "No se pudo.");
+    const lista = await vaultListar();
+    return { ...r, lista };
   });
   ipcMain.handle("refrescarPanel", async () => {
     await refrescarPanel();
@@ -758,6 +824,7 @@ function registrarIpc() {
   ipcMain.handle("probarAlertaEv", (_e, ev) => {
     const n = { usuario: "fan_de_prueba", nombre: "Fan de prueba", plataforma: "tiktok" };
     if (ev === "union") overlay.publicar("puntos", { ...n, codigo: true, tipo: "vinculo", puntos: 10, fan: { alias: "Fan de prueba", nivel: 1 } });
+    else if (ev === "carta") overlay.publicar("carta", { alias: "Fan de prueba", carta: "Dragón dorado", rareza: "legendaria", numero: 1, stock: 10, imagen: [...vaultImg.values()][0] || "" });
     else if (ev === "fan") overlay.publicar("puntos", { ...n, tipo: "comentario_live", texto: "¡Qué buen live!", puntos: 2, fan: { alias: "Fan de prueba", nivel: 7 } });
     else if (AL_EV.includes(ev)) overlay.publicar("evento", { ...n, tipo: ev, cantidad: 30, detalle: ev === "gift" ? "Rosa x30" : ev === "sub" ? "sub" : undefined });
   });
@@ -899,6 +966,9 @@ app.whenReady().then(async () => {
   }, 60_000);
   setInterval(refrescarDatos, 30_000);
   setInterval(refrescarPanel, 90_000);
+  setInterval(revisarVault, 8000);
+  setInterval(() => vaultListar().catch(() => {}), 10 * 60_000);
+  if (config.token) vaultListar().then(revisarVault).catch(() => {});
 });
 
 app.on("window-all-closed", async () => {

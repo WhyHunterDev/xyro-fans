@@ -68,13 +68,38 @@
 .chispa{position:absolute;left:50%;top:62px;width:7px;height:7px;border-radius:50%;background:var(--ac2);pointer-events:none;animation:chispa 1s ease-out forwards}
 .est-moneda .chispa{background:#facc15}
 @keyframes chispa{to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+
+/* Carta Vault: la carta se voltea y brilla con el color de su rareza */
+.r-comun{--rc:#a1a1aa;--rc2:#52525b;--rc-rgb:161,161,170}
+.r-rara{--rc:#38bdf8;--rc2:#1d4ed8;--rc-rgb:56,189,248}
+.r-epica{--rc:#c084fc;--rc2:#7c3aed;--rc-rgb:192,132,252}
+.r-legendaria{--rc:#fbbf24;--rc2:#ea580c;--rc-rgb:251,191,36}
+.est-carta{--ac:var(--rc);--ac2:var(--rc);--ac-rgb:var(--rc-rgb);--ac2-rgb:var(--rc-rgb)}
+.est-carta .fx{top:110px}
+.est-carta .fx::before{content:"";position:absolute;width:560px;height:560px;left:-280px;top:-280px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(var(--rc-rgb),.5) 0 7deg,transparent 7deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent 100%);mask:radial-gradient(closest-side,#000 25%,transparent 100%);animation:gira 10s linear infinite}
+.est-carta .chispa{top:110px;background:var(--rc)}
+.vc{position:relative;width:158px;height:221px;perspective:900px}
+.vc .gira{position:absolute;inset:0;transform-style:preserve-3d;animation:vcGira 1.2s cubic-bezier(.3,.9,.3,1) both}
+.vc .dorso,.vc .frente{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden}
+.vc .dorso{background:radial-gradient(circle at 50% 40%,#3b0764,#0b0b10 70%);box-shadow:0 0 0 4px #2e1065 inset,0 14px 40px rgba(0,0,0,.6);display:grid;place-items:center;font-size:54px;font-weight:900;color:#a855f7}
+.vc .frente{transform:rotateY(180deg);padding:6px;background:linear-gradient(145deg,var(--rc),var(--rc2));box-shadow:0 0 50px rgba(var(--rc-rgb),.8),0 14px 40px rgba(0,0,0,.6)}
+.vc .arte{position:absolute;inset:6px 6px 40px;border-radius:9px;background:#0d0d10 center/cover no-repeat;display:grid;place-items:center;font-size:44px}
+.vc .pie{position:absolute;left:6px;right:6px;bottom:5px;height:32px;display:grid;align-content:center;text-align:center;line-height:1.1;color:#fff}
+.vc .pie b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.vc .pie span{font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.9}
+.vc .brillo{position:absolute;inset:0;border-radius:14px;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 48%,transparent 60%);transform:translateX(-130%);animation:vcBrillo 2.4s 1.2s ease-in-out infinite}
+@keyframes vcGira{0%{transform:rotateY(0) scale(.5)}60%{transform:rotateY(200deg) scale(1.06)}100%{transform:rotateY(180deg) scale(1)}}
+@keyframes vcBrillo{0%,50%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+.est-carta .cinta{margin-top:10px}
+.a-ninguna .vc .gira{animation:none;transform:rotateY(180deg)}
 </style></head>
 <body><div id="zona"></div>
 <script src="/overlay/comun.js"></script>
 <script>
 "use strict";
 const zona = document.getElementById("zona");
-const CINTA = { follow: "Nuevo seguidor", gift: "Regalo", sub: "Nuevo sub", union: "Se unió a tu comunidad", fan: "Fan en el live" };
+const CINTA = { follow: "Nuevo seguidor", gift: "Regalo", sub: "Nuevo sub", union: "Se unió a tu comunidad", fan: "Fan en el live", carta: "Carta Vault" };
+const RAR = { comun: ["Común", 0], rara: ["Rara", 1], epica: ["Épica", 2], legendaria: ["Legendaria", 3] };
 const ESTILOS = ["busto", "moneda", "portal", "corazon", "orbita"];
 const BASE = {
   follow: { on: true, estilo: "busto", tam: "normal", volumen: 80, sonido: "", min: 1 },
@@ -82,6 +107,7 @@ const BASE = {
   sub: { on: true, estilo: "portal", tam: "normal", volumen: 80, sonido: "", min: 1 },
   union: { on: true, estilo: "orbita", tam: "normal", volumen: 80, sonido: "", min: 1 },
   fan: { on: false, estilo: "pildora", tam: "compacta", volumen: 40, sonido: "", min: 1 },
+  carta: { on: true, estilo: "carta", tam: "normal", volumen: 80, sonido: "", min: 1 },
 };
 const cfgDe = (ev) => ({ ...BASE[ev], ...((XF.estilo.alertas || {})[ev] || {}) });
 const cola = [];
@@ -100,7 +126,7 @@ function sonar(c, ev) {
   }
   try {
     const ctx = XF.ctx || (XF.ctx = new AudioContext());
-    const notas = ev === "gift" || ev === "sub" ? [660, 880, 1320, 1760] : ev === "union" ? [523, 784, 1047] : [740, 990];
+    const notas = ev === "carta" ? [523, 659, 784, 1047, 1319] : ev === "gift" || ev === "sub" ? [660, 880, 1320, 1760] : ev === "union" ? [523, 784, 1047] : [740, 990];
     notas.forEach((f, i) => {
       const o = ctx.createOscillator();
       const g = ctx.createGain();
@@ -117,20 +143,37 @@ function sonar(c, ev) {
   } catch {}
 }
 
-function mostrar({ ev, nombre, det, foto, estilo: forzado, tam: tamForzado }) {
+/** Carta que se voltea: dorso de Xyro → frente con la imagen y el color de su rareza. */
+function cartaVault(m) {
+  const vc = XF.el("div", "vc");
+  const gira = XF.el("div", "gira");
+  const frente = XF.el("div", "frente");
+  const arte = XF.el("div", "arte");
+  if (/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(m.imagen || "") || /^https:\/\/[^"'()\s]+$/.test(m.imagen || "")) arte.style.backgroundImage = `url("${m.imagen}")`;
+  else arte.textContent = "🃏";
+  const pie = XF.el("div", "pie");
+  pie.append(XF.el("b", "", m.carta || "Carta"), XF.el("span", "", (RAR[m.rareza] || RAR.comun)[0]));
+  frente.append(arte, pie, XF.el("div", "brillo"));
+  gira.append(XF.el("div", "dorso", "X"), frente);
+  vc.append(gira);
+  return vc;
+}
+
+function mostrar({ ev, nombre, det, foto, estilo: forzado, tam: tamForzado, carta }) {
   const c = cfgDe(ev);
-  let estilo = forzado || c.estilo;
+  let estilo = ev === "carta" ? "carta" : forzado || c.estilo;
   if (estilo === "sorpresa") estilo = ESTILOS[Math.floor(Math.random() * ESTILOS.length)];
-  if (!ESTILOS.includes(estilo) && estilo !== "pildora") estilo = "busto";
+  if (!ESTILOS.includes(estilo) && estilo !== "pildora" && estilo !== "carta") estilo = "busto";
   let tam = tamForzado || c.tam;
   if (tam === "sorpresa") tam = Math.random() < 0.5 ? "normal" : "compacta";
   const dur = tam === "compacta" ? 4000 : 7000;
-  const d = XF.el("div", `a est-${estilo} tam-${tam} in` + (estilo === "pildora" ? " panel" : ""));
+  const d = XF.el("div", `a est-${estilo} tam-${tam} in` + (estilo === "pildora" ? " panel" : "") + (carta ? ` r-${RAR[carta.rareza] ? carta.rareza : "comun"}` : ""));
   const fx = XF.el("div", "fx");
   if (estilo === "orbita") fx.append(XF.el("i"), XF.el("i"), XF.el("i"));
-  const cara = XF.el("div", "cara");
-  cara.append(XF.av(nombre, foto));
-  d.append(fx, cara, XF.el("div", "cinta", CINTA[ev]), XF.el("div", "nom", nombre), XF.el("div", "det", det || ""));
+  const cara = carta ? cartaVault(carta) : XF.el("div", "cara");
+  if (!carta) cara.append(XF.av(nombre, foto));
+  const cinta = carta ? `Carta ${(RAR[carta.rareza] || RAR.comun)[0]}` : CINTA[ev];
+  d.append(fx, cara, XF.el("div", "cinta", cinta), XF.el("div", "nom", nombre), XF.el("div", "det", det || ""));
   if (estilo !== "pildora" && XF.cfg.animacion !== "ninguna") {
     for (let i = 0; i < 18; i++) {
       const s = XF.el("i", "chispa");
@@ -183,11 +226,18 @@ XF.escuchar((m) => {
       return encolar({ ev: "fan", nombre: m.fan?.alias || m.usuario, det: `Nivel ${m.fan?.nivel || 1} · +${m.puntos || 0} pts` });
     }
   }
+  if (m.canal === "carta") {
+    const r = RAR[m.rareza];
+    if (!r || r[1] < (Number(cfgDe("carta").min) || 1)) return;
+    const det = `sacó «${m.carta || "una carta"}»` + (m.stock ? ` · #${m.numero} de ${m.stock}` : "");
+    return encolar({ ev: "carta", nombre: m.alias || "Un fan", det, carta: m });
+  }
   // Vista previa de la app: muestra la alerta al toque, aunque esté apagada
   if (m.canal === "probar" && BASE[m.ev]) {
     cola.length = 0;
     mostrando = true;
-    mostrar({ ev: m.ev, nombre: m.nombre || "LunaGamer_23", det: m.det || "", estilo: m.estilo, tam: m.tam });
+    const carta = m.ev === "carta" ? { carta: m.carta || "Dragón dorado", rareza: m.rareza || "legendaria", imagen: m.imagen || "" } : null;
+    mostrar({ ev: m.ev, nombre: m.nombre || "LunaGamer_23", det: m.det || "", estilo: m.estilo, tam: m.tam, carta });
   }
 });
 if (XF.demo) {
@@ -196,6 +246,7 @@ if (XF.demo) {
     { ev: "gift", nombre: "Diego_GG", det: "envió Rosa x30" },
     { ev: "sub", nombre: "Valeria" },
     { ev: "union", nombre: "Mika", det: "desde tiktok · +10 pts" },
+    { ev: "carta", nombre: "Diego_GG", det: "sacó «Dragón dorado» · #1 de 10", carta: { carta: "Dragón dorado", rareza: "legendaria" } },
   ];
   let i = 0;
   const go = () => { mostrando = true; mostrar(ej[i++ % ej.length]); };

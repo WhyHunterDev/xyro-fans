@@ -104,6 +104,7 @@
     <symbol id="i-estudio" viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></symbol>
     <symbol id="i-ajustes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
     <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.6"/></symbol>
+    <symbol id="i-carta" viewBox="0 0 24 24"><rect x="5" y="3" width="12" height="17" rx="2.2" transform="rotate(-8 11 11.5)"/><path d="M11.2 8.6l1.3 2.6 2.8.4-2 2 .5 2.8-2.6-1.4-2.5 1.4.5-2.8-2-2 2.7-.4z"/></symbol>
     <symbol id="i-plegar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
     <symbol id="i-musica" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
@@ -118,6 +119,7 @@
       <p class="nav-sec">Fans</p>
       <button data-tab="comunidad" class="on"><svg class="ic"><use href="#i-inicio"/></svg><span>Mi comunidad</span></button>
       <button data-tab="gestionar"><svg class="ic"><use href="#i-gestionar"/></svg><span>Gestionar</span></button>
+      <button data-tab="vault"><svg class="ic"><use href="#i-carta"/></svg><span>Cartas Vault</span></button>
       <p class="nav-sec">En vivo</p>
       <button data-tab="vivo"><svg class="ic"><use href="#i-vivo"/></svg><span>Conexiones</span><span id="dot-vivo" class="dot"></span></button>
       <button data-tab="chat"><svg class="ic"><use href="#i-chat"/></svg><span>Chat y TTS</span><span id="dot-voz" class="dot"></span></button>
@@ -405,6 +407,49 @@
       </div>
     </div>
 
+    <!-- Cartas Vault -->
+    <div class="tab tab-ancha" id="t-vault" hidden>
+      <header class="cab"><h2>Cartas Vault</h2><p class="muted">Diseña cartas coleccionables. Tus fans abren sobres con sus puntos en la web de tu comunidad.</p>
+        <label class="bm-master"><span id="vt-estado">Sobres cerrados</span><span class="ove-sw"><input type="checkbox" id="vt-activo"><i></i></span></label></header>
+      <div class="al-cuerpo">
+        <div class="al-lista">
+          <div class="vt-stats" id="vt-stats"></div>
+          <div class="al-grupo"><p class="al-grupo-t">Tus cartas</p><div class="vt-grid" id="vt-grid"></div></div>
+          <div class="al-grupo"><p class="al-grupo-t">Cómo funciona</p>
+            <div class="card vt-como">
+              <p>💜 Los fans ganan puntos en tu comunidad (chat del live, comentarios, regalos). Abrir un sobre gasta puntos, pero <b>no les baja el nivel ni el ranking</b>.</p>
+              <p>🎲 Cada sobre trae 1 carta. Probabilidad: Común 60 % · Rara 28 % · Épica 10 % · Legendaria 2 %. Si una rareza no tiene cartas, se reparte entre las demás.</p>
+              <p>🔢 Con stock, cada carta sale numerada (#3 de 50) y se agota. Sin stock, sale siempre.</p>
+              <p>📺 Cuando alguien saca una rara o mejor, sale en tu live con la alerta «Carta Vault» (la configuras en <a href="#" id="vt-ir-alertas">Alertas</a>).</p>
+            </div></div>
+        </div>
+        <div class="al-prev vt-lado">
+          <div class="card vt-ed" id="vt-ed">
+            <div class="card-cab"><h3 id="vt-ed-t">Nueva carta</h3></div>
+            <div class="vt-ed-prev"><div class="vt-carta" id="vt-ed-carta"></div></div>
+            <button id="vt-img" class="btn mini sec" type="button">🖼 Elegir imagen</button>
+            <label class="campo"><span>Nombre</span><input id="vt-nombre" maxlength="40" placeholder="Dragón dorado"></label>
+            <label class="campo"><span>Descripción (opcional)</span><input id="vt-desc" maxlength="120" placeholder="Solo para los más fieles"></label>
+            <p class="al-lbl">Rareza</p>
+            <div class="vt-rar" id="vt-rar"></div>
+            <label class="campo"><span>Stock (vacío = sin límite)</span><input id="vt-stock" type="number" min="1" max="100000" placeholder="Sin límite"></label>
+            <label class="al-linea"><span class="ove-sw"><input type="checkbox" id="vt-activa" checked><i></i></span> Puede salir en los sobres</label>
+            <div class="fila"><button id="vt-guardar" class="btn" type="button">Guardar carta</button><button id="vt-borrar" class="btn mini sec" type="button" hidden>Borrar</button></div>
+          </div>
+          <div class="card">
+            <div class="card-cab"><h3>Precio del sobre</h3></div>
+            <label class="vt-precio"><input id="vt-precio" type="number" min="10" max="100000" step="10"> puntos</label>
+            <p class="muted chico">Un fan activo gana unos 20 a 60 puntos por live. Empieza con 100.</p>
+            <button id="vt-web" class="btn mini sec" type="button">Ver los sobres en mi web</button>
+          </div>
+          <div class="card">
+            <div class="card-cab"><h3>Últimas sacadas</h3></div>
+            <ul class="vt-ultimas" id="vt-ultimas"><li class="muted chico">Aquí verás cuando tus fans abran sobres.</li></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Alertas -->
     <div class="tab tab-ancha" id="t-alertas" hidden>
       <header class="cab"><h2>Alertas</h2><p class="muted">Lo que sale en tu directo cuando te siguen, te regalan o se unen a tu comunidad.</p><button id="al-copiar" class="btn mini sec" type="button">Copiar enlace para OBS</button></header>
@@ -535,6 +580,7 @@
 <script src="chat.js"></script>
 <script src="alertas.js"></script>
 <script src="bots.js"></script>
+<script src="vault.js"></script>
 <script src="especiales-catalogo.js"></script>
 <script src="especiales.js"></script>
 </body>

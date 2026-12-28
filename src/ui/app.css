@@ -545,3 +545,54 @@ main{padding:22px 28px 40px}
 .bm-r-e{color:#fca5a5;font-size:12px}
 .ch-m.moderado .ch-t{opacity:.45;text-decoration:line-through}
 .ch-mod{font-size:11px;color:#fcd34d}
+
+/* ---------- 0.5.8 · Cartas Vault ---------- */
+.vt-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.vt-stat{display:grid;gap:2px;padding:14px 16px}
+.vt-stat b{font-size:24px;font-weight:800}
+.vt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px}
+.vt-nueva,.vt-item{display:grid;justify-items:center;align-content:start;gap:8px;padding:10px;border-radius:16px;border:1px solid var(--line);background:var(--s1);transition:transform .15s,border-color .15s}
+.vt-nueva:hover,.vt-item:hover{transform:translateY(-2px);border-color:var(--line2)}
+.vt-item.on{border-color:var(--neon);box-shadow:0 0 0 1px var(--neon) inset}
+.vt-item.off{opacity:.55}
+.vt-nueva{place-content:center;min-height:200px;border-style:dashed;color:var(--muted)}
+.vt-nueva .mas{font-size:34px;line-height:1;color:var(--neon2)}
+.vt-meta{font-size:11px;color:var(--muted)}
+.vt-como{display:grid;gap:8px;font-size:13px;color:#d4d4d8}
+.vt-como a{color:var(--neon2)}
+.vt-lado .card{display:grid;gap:10px}
+.vt-ed-prev{display:grid;place-items:center;padding:8px 0}
+.vt-ed label span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.vt-ed label input:not([type=checkbox]){width:100%}
+.vt-ed .al-linea span{display:inline-block;margin:0}
+.vt-rar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.vt-rar button{display:grid;gap:1px;padding:8px 4px;border-radius:12px;border:1px solid var(--line2);background:var(--s2);font-size:12px}
+.vt-rar button span{font-size:11px;color:var(--muted)}
+.vt-rar button.on{border-color:var(--rc);box-shadow:0 0 14px -2px var(--rc);color:#fff}
+.vt-precio{display:flex;align-items:center;gap:10px;font-weight:600}
+.vt-precio input{width:120px;font-size:18px;font-weight:700}
+.vt-ultimas{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:13px}
+.vt-ultimas li{padding:8px 10px;border-radius:10px;background:var(--s2);border-left:3px solid var(--rc,var(--line2))}
+.vt-ultimas li i{display:block;font-style:normal;font-size:11px;color:var(--rc,var(--muted))}
+
+/* La carta: marco por rareza */
+.r-comun{--rc:#a1a1aa;--rc2:#52525b}
+.r-rara{--rc:#38bdf8;--rc2:#1d4ed8}
+.r-epica{--rc:#c084fc;--rc2:#7c3aed}
+.r-legendaria{--rc:#fbbf24;--rc2:#ea580c}
+.vt-carta{position:relative;width:200px;aspect-ratio:5/7;border-radius:14px;padding:6px;background:linear-gradient(145deg,var(--rc),var(--rc2));box-shadow:0 14px 34px -10px var(--rc),0 0 0 1px rgba(255,255,255,.12) inset;overflow:hidden}
+.vt-carta.chica{width:112px;border-radius:10px;padding:4px}
+.vt-carta .arte{position:absolute;inset:6px 6px 42px;border-radius:9px;background:#0d0d10;display:grid;place-items:center;overflow:hidden}
+.vt-carta.chica .arte{inset:4px 4px 30px;border-radius:7px}
+.vt-carta .arte img{width:100%;height:100%;object-fit:cover}
+.vt-carta .vacia{font-size:34px;opacity:.35}
+.vt-carta .pie{position:absolute;left:6px;right:6px;bottom:6px;height:32px;display:grid;align-content:center;text-align:center;line-height:1.1}
+.vt-carta.chica .pie{left:4px;right:4px;bottom:3px;height:24px}
+.vt-carta .pie b{font-size:13px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt-carta.chica .pie b{font-size:11px}
+.vt-carta .pie span{font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.vt-carta.chica .pie span{font-size:8px}
+.vt-carta .brillo{position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 48%,transparent 60%);transform:translateX(-120%);pointer-events:none}
+.vt-carta.r-epica .brillo,.vt-carta.r-legendaria .brillo{animation:vtBrillo 3.2s ease-in-out infinite}
+@keyframes vtBrillo{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){.vt-carta .brillo{animation:none!important}}

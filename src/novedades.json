@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.5.8",
+    "fecha": "2026-12-28",
+    "titulo": "Cartas Vault",
+    "cambios": [
+      "Nueva sección «Fans › Cartas Vault»: diseña cartas coleccionables con tu imagen, rareza (común, rara, épica o legendaria) y stock.",
+      "Tus fans abren sobres con sus puntos en la web de tu comunidad. Abrir sobres no les baja el nivel ni el ranking.",
+      "Cuando alguien saca una carta rara o mejor, sale en tu live: la carta se voltea y brilla con el color de su rareza.",
+      "Nueva alerta «Carta Vault» en Alertas, con su sonido y voz ({nombre}, {carta}, {rareza})."
+    ]
+  },
+  {
     "version": "0.5.7",
     "fecha": "2026-12-28",
     "titulo": "Bot de moderación",
