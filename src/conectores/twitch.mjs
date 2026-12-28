@@ -38,14 +38,25 @@ export class Twitch extends Conector {
   constructor(consultarLive) {
     super("twitch");
     this.consultarLive = consultarLive;
+    this.presentes = new Set(); // quiénes siguen en el chat (Twitch lo manda con retraso y solo en chats de hasta ~1000)
+  }
+  presencia(linea) {
+    const m = typeof linea === "string" ? parseIrc(linea) : linea;
+    if (m.command === "353") for (const u of m.text.split(" ")) this.entra(u);
+    else if (m.command === "JOIN") this.entra(m.nick);
+    else if (m.command === "PART") this.presentes.delete(m.nick);
+  }
+  entra(u) {
+    if (u && !/^justinfan\d+$/.test(u) && this.presentes.size < 2000) this.presentes.add(u);
   }
   abrir() {
     return new Promise((resolve, reject) => {
       const ws = new WebSocket("wss://irc-ws.chat.twitch.tv:443");
       this.ws = ws;
+      this.presentes.clear();
       let listo = false;
       ws.on("open", () => {
-        ws.send("CAP REQ :twitch.tv/tags twitch.tv/commands");
+        ws.send("CAP REQ :twitch.tv/tags twitch.tv/commands twitch.tv/membership");
         ws.send("PASS SCHMOOPIIE");
         ws.send(`NICK justinfan${Math.floor(10000 + Math.random() * 80000)}`);
         ws.send(`JOIN #${this.canal.toLowerCase()}`);
@@ -54,6 +65,7 @@ export class Twitch extends Conector {
         for (const line of buf.toString().split("\r\n")) {
           if (!line) continue;
           const m = parseIrc(line);
+          this.presencia(m);
           if (m.command === "PING") ws.send(`PONG :${m.text}`);
           else if (m.command === "JOIN" && !listo) {
             listo = true;
@@ -96,6 +108,7 @@ export class Twitch extends Conector {
   async cerrar() {
     const ws = this.ws;
     this.ws = null;
+    this.presentes.clear();
     if (ws) ws.removeAllListeners("close"), ws.close();
   }
 }

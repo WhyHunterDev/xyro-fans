@@ -48,6 +48,9 @@ export class Api {
   xyrito(accion, datos = {}) {
     return this.req("/api/fans/app/xyrito", { method: "POST", body: { accion, datos } });
   }
+  mision(accion, datos = {}) {
+    return this.req("/api/fans/app/mision", { method: "POST", body: { accion, datos } });
+  }
   eventos(eventos) {
     return this.req("/api/fans/eventos", { method: "POST", body: { eventos } });
   }

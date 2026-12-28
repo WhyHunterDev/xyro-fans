@@ -155,6 +155,7 @@
     </div>
     <div class="subnav" data-sub="envivo" hidden>
       <button data-tab="vivo">🔴 Conexiones</button>
+      <button data-tab="misiones">🎯 Misiones<span id="dot-mision" class="dot"></span></button>
       <button data-tab="chat">💬 Chat y voz<span id="dot-voz" class="dot"></span></button>
       <button data-tab="bots">🛡️ Moderación<span id="dot-bot" class="dot"></span></button>
     </div>
@@ -178,6 +179,7 @@
         <div class="rapidos">
           <button type="button" data-ir="gestionar" data-sec="g-publicar"><span>📣</span>Publicar</button>
           <button type="button" data-ir="gestionar" data-sec="g-votaciones"><span>📊</span>Votación</button>
+          <button type="button" data-ir="misiones"><span>🎯</span>Misión en vivo</button>
           <button type="button" id="b-invitar"><span>💌</span>Invitar fans</button>
         </div>
       </div>
@@ -239,6 +241,51 @@
         </div>
       </div>
       <div class="xy-etapas" id="xy-etapas"></div>
+    </div>
+
+    <!-- Misiones de comunidad -->
+    <div class="tab" id="t-misiones" hidden>
+      <header class="cab"><h2>Misión en vivo</h2><p class="muted">Tu gente suma junta en el live, gana fragmentos y tu comunidad sube en recomendados.</p></header>
+      <div class="mi-cuerpo">
+        <div class="card" id="mi-elegir">
+          <h3>1. ¿Qué hará tu comunidad?</h3>
+          <div class="mi-tipos" id="mi-tipos"></div>
+          <h3>2. ¿Qué tan grande?</h3>
+          <div class="mi-niveles" id="mi-niveles"></div>
+          <div class="mi-fin">
+            <div class="seg grande" id="mi-horas" role="group" aria-label="Duración"><button type="button" data-h="1">1 hora</button><button type="button" data-h="2">2 horas</button><button type="button" data-h="4">4 horas</button></div>
+            <button id="mi-activar" class="btn grande" type="button">Activar misión</button>
+          </div>
+          <p class="muted chico" id="mi-nota"></p>
+          <button id="mi-invitar" class="btn mini sec mi-inv" type="button" hidden>Copiar invitación</button>
+        </div>
+        <div class="card mi-viva" id="mi-viva" hidden>
+          <div class="mi-v-cab"><span class="mi-ico" id="mi-v-ico"></span><div><h3 id="mi-v-t"></h3><p class="muted chico" id="mi-v-r"></p></div></div>
+          <p class="mi-v-n" id="mi-v-n"></p>
+          <div class="mi-barra"><i id="mi-v-b"></i></div>
+          <p class="muted" id="mi-v-f"></p>
+          <p class="mi-sin" id="mi-v-sin" hidden></p>
+          <ol class="mi-top" id="mi-v-top"></ol>
+          <div class="fila"><button id="mi-avisar" class="btn mini" type="button">Copiar aviso para el chat</button><button id="mi-terminar" class="btn mini sec" type="button">Terminar misión</button></div>
+        </div>
+        <div class="mi-lado">
+          <div class="card">
+            <div class="card-cab"><h3>💎 Fragmentos</h3><b class="mi-fn" id="mi-frag-n"></b></div>
+            <div class="mi-frag" id="mi-frag"></div>
+            <p class="muted chico" id="mi-frag-t"></p>
+            <button id="mi-impulso" class="btn" type="button">🚀 Usar impulso</button>
+            <p class="muted chico">10 fragmentos dan +10 de Poder por 7 días.</p>
+            <ul class="mi-activos" id="mi-activos"></ul>
+          </div>
+          <div class="card">
+            <h3>Muéstrala en tu live</h3>
+            <p class="muted chico">La barra aparece sola en OBS cuando activas una misión y celebra al cumplirla.</p>
+            <button id="mi-obs" class="btn sec" type="button">Copiar enlace para OBS</button>
+          </div>
+          <p class="muted chico">Suman los fans con su cuenta de TikTok, Twitch o Kick conectada. Cada uno aporta hasta un tercio de la meta, así que se cumple entre 3 o más.</p>
+        </div>
+      </div>
+      <p class="error" id="mi-error" role="alert"></p>
     </div>
 
     <!-- Gestionar -->
@@ -664,6 +711,7 @@
 <script src="vault.js"></script>
 <script src="juego.js"></script>
 <script src="xyrito.js"></script>
+<script src="misiones.js"></script>
 <script src="especiales-catalogo.js"></script>
 <script src="especiales.js"></script>
 </body>

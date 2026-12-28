@@ -9,6 +9,7 @@ import updaterPkg from "electron-updater";
 import { Config } from "./lib/config.mjs";
 import { Api } from "./lib/api.mjs";
 import { Motor } from "./lib/motor.mjs";
+import { Mision } from "./lib/mision.mjs";
 import { Moderador, limpiarMod, rellenar } from "./lib/moderar.mjs";
 import { BotMod } from "./lib/botmod.mjs";
 import { OverlayServer } from "./lib/overlay.mjs";
@@ -383,6 +384,7 @@ for (const c of Object.values(conectores)) {
       }
     }
     motor.entrada(e);
+    mision.entrada(e);
     enviarUI("feed", { ...e, en: Date.now() });
     if (e.tipo === "gift" || e.tipo === "sub" || e.tipo === "follow") overlay?.publicar("evento", e);
     // Chat para los overlays de los packs (solo lo que el overlay muestra)
@@ -494,7 +496,50 @@ async function refrescarPanel() {
 let mascota = null; // { nombre, color, etapa, xp, desde, hasta, hoy }
 let mascotaEn = 0;
 function publicarDatos() {
-  overlay.setDatos({ ...datos, metas: panel?.metas || [], servidor: config.servidor, mascota });
+  overlay.setDatos({ ...datos, metas: panel?.metas || [], servidor: config.servidor, mascota, misiones });
+}
+
+// ---------- Misiones de comunidad ----------
+const mision = new Mision();
+let misiones = null; // { mision, fragmentos, impulsos, metas, … } de la base
+let misionEn = 0;
+let misionOcupada = false;
+function ponerMisiones(r) {
+  misiones = { ...r, sinCuenta: mision.sinCuenta.size };
+  delete misiones.resultados;
+  mision.poner(r.mision);
+  misionEn = Date.now();
+  overlay.datos = { ...overlay.datos, misiones };
+  overlay.publicar("mision", { estado: misiones });
+  enviarUI("mision", misiones);
+}
+// Cada 6 s manda lo juntado; sin misión activa solo mira cada minuto cómo va.
+async function vaciarMision() {
+  if (misionOcupada || !config.token) return;
+  const lote = mision.tomar();
+  if (!lote.length && Date.now() - misionEn < (mision.activa ? 20_000 : 60_000)) return;
+  misionOcupada = true;
+  const id = mision.activa?.id;
+  try {
+    const r = await api.mision(lote.length ? "aportar" : "leer", lote.length ? { mision: id, aportes: lote } : {});
+    if (config.token) {
+      mision.respuesta(lote, r.resultados);
+      ponerMisiones(r);
+      if (r.recien_cumplida) enviarUI("aviso", `🎉 ¡Misión cumplida! Tu comunidad ganó ${r.mision.fragmentos} ${r.mision.fragmentos === 1 ? "fragmento" : "fragmentos"}.`);
+    }
+  } catch (e) {
+    misionEn = Date.now() - 45_000; // sin internet: reintenta en unos 15 s
+    if (e.status !== 401 && mision.activa?.id === id) mision.devolver(lote);
+  } finally {
+    misionOcupada = false;
+  }
+}
+// Quién está viendo: los que hicieron algo en los últimos 5 min y, en Twitch, los que siguen en el chat.
+function presentesMision() {
+  const vivo = (p) => conectores[p].ultimoEstado?.estado === "conectado" && conectores[p].live;
+  const lista = [...motor.activos.keys()].filter((k) => vivo(k.split(":")[0]));
+  if (vivo("twitch")) for (const u of conectores.twitch.presentes) lista.push(`twitch:${u}`);
+  return lista;
 }
 async function refrescarMascota() {
   if (!config.token || Date.now() - mascotaEn < 55_000) return;
@@ -546,6 +591,7 @@ function estadoApp() {
     juego,
     guia: guia(),
     mascota,
+    misiones,
     overlay: overlay?.puerto ? `http://127.0.0.1:${overlay.puerto}` : null,
     conectores: Object.fromEntries(Object.entries(conectores).map(([k, c]) => [k, c.ultimoEstado ?? { estado: "apagado" }])),
     contadores: { ...motor.contadores, cola: motor.cola.length },
@@ -570,6 +616,9 @@ async function limpiarComunidad() {
   juego = null;
   mascota = null;
   mascotaEn = 0;
+  misiones = null;
+  misionEn = 0;
+  mision.poner(null);
   pedidosVistos = null;
   overlay?.setDatos({});
 }
@@ -815,6 +864,14 @@ function registrarIpc() {
     publicarDatos();
     enviarUI("mascota", mascota);
     return mascota;
+  });
+  ipcMain.handle("mision", async (_e, accion, d) => {
+    const a = String(accion);
+    if (!["leer", "iniciar", "terminar", "impulso"].includes(a)) throw new Error("Acción desconocida");
+    const r = await api.mision(a, d && typeof d === "object" ? d : {});
+    if (r.ok === false) throw new Error(r.motivo || "No se pudo.");
+    ponerMisiones(r);
+    return misiones;
   });
   ipcMain.handle("guia", (_e, k, v) => {
     guiaSet(String(k), v);
@@ -1096,7 +1153,10 @@ app.whenReady().then(async () => {
   setInterval(vaciarCola, 4000);
   setInterval(() => {
     if (algunoEnVivo()) motor.tickMinuto();
+    mision.minuto(presentesMision());
   }, 60_000);
+  setInterval(vaciarMision, 6000);
+  vaciarMision();
   setInterval(refrescarDatos, 30_000);
   setInterval(refrescarPanel, 90_000);
   setInterval(refrescarJuego, 45_000);

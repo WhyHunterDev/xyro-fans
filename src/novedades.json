@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.8.0",
+    "fecha": "2026-12-28",
+    "titulo": "Misiones de comunidad en vivo",
+    "cambios": [
+      "Nuevo en «En vivo › Misiones»: activa un reto para toda tu comunidad (taptaps, comentarios, regalos o ver el live). TikTok, Twitch y Kick suman a la misma meta.",
+      "Al cumplirla ganan fragmentos. Con 10 usas un impulso: +10 de Poder por 7 días, y tu comunidad sube en recomendados.",
+      "Barra de la misión para OBS: aparece sola cuando activas una y celebra cuando la cumplen.",
+      "Suman los fans con su cuenta conectada; cada uno aporta hasta un tercio de la meta, para que sea trabajo de equipo."
+    ]
+  },
+  {
     "version": "0.7.0",
     "fecha": "2026-12-28",
     "titulo": "Xyrito, el lobo de tu comunidad, y un menú más simple",
