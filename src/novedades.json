@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.4.0",
+    "fecha": "2026-12-28",
+    "titulo": "Overlays con diseño propio y Estudio de overlays",
+    "cambios": [
+      "Overlays OBS con vista previa animada en vivo.",
+      "Edita cada overlay: estilo (cristal, sólido, neón, degradado, sin fondo), colores, fuente, tamaño, esquinas, fondo y animación.",
+      "Alertas: sonido, volumen, duración y alertas de comentarios en su propio editor.",
+      "Nuevo Estudio de overlays: arma escenas 9:16, 16:9 o 1:1 con capas de overlays, textos, imágenes e íconos, y copia un solo enlace para OBS.",
+      "En el estudio: mover y cambiar tamaño con el mouse, imán al centro y bordes, deshacer y rehacer, duplicar y ocultar o bloquear capas.",
+      "Diseño nuevo de los overlays: top con medallas, alertas con chispas y cartel del código animado."
+    ]
+  },
+  {
     "version": "0.3.1",
     "fecha": "2026-12-28",
     "titulo": "Canales vacíos por defecto",

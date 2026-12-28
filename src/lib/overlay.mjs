@@ -8,8 +8,9 @@ import fs from "node:fs";
 import path from "node:path";
 
 export class OverlayServer {
-  constructor(dir) {
+  constructor(dir, medios) {
     this.dir = dir;
+    this.medios = medios;
     this.clientes = new Set();
     this.datos = {};
     this.estilo = {};
@@ -67,11 +68,23 @@ export class OverlayServer {
       res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
       return res.end(JSON.stringify({ ...this.datos, estilo: this.estilo }));
     }
+    const med = /^\/medios\/([a-z0-9_-]+\.(png|jpe?g|webp|gif))$/i.exec(url.pathname);
+    if (med && this.medios) {
+      const f = path.join(this.medios, med[1]);
+      if (!fs.existsSync(f)) {
+        res.writeHead(404);
+        return res.end();
+      }
+      const ext = med[2].toLowerCase();
+      res.writeHead(200, { "content-type": ext === "png" ? "image/png" : ext === "gif" ? "image/gif" : ext === "webp" ? "image/webp" : "image/jpeg", "cache-control": "max-age=86400" });
+      return fs.createReadStream(f).pipe(res);
+    }
     const mapa = {
       "/overlay/top": "top.html",
       "/overlay/alertas": "alertas.html",
       "/overlay/codigo": "codigo.html",
       "/overlay/meta": "meta.html",
+      "/overlay/escena": "escena.html",
       "/overlay/comun.css": "comun.css",
       "/overlay/comun.js": "comun.js",
     };

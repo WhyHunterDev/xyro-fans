@@ -30,12 +30,85 @@ let actualizacion = null;
 let panel = null; // comunidad, canales verificados, publicaciones, metas y miembros (fans_app_accion 'panel')
 
 // Preferencias de la app (Ajustes)
-const PREFS_BASE = { iniciarWindows: false, iniciarOculto: false, sonido: true, volumen: 60, acento: "#a855f7", duracion: 6, alertaChat: true };
+const PREFS_BASE = { iniciarWindows: false, iniciarOculto: false };
 const prefs = () => ({ ...PREFS_BASE, ...(config.get("prefs") || {}) });
-const estiloOverlay = () => {
-  const p = prefs();
-  return { acento: p.acento, sonido: p.sonido, volumen: p.volumen, duracion: p.duracion, alertaChat: p.alertaChat };
+
+// Diseño de cada overlay (se edita en «Overlays OBS») y escenas del Estudio.
+const OV_IDS = ["top_v", "top_h", "alertas", "codigo", "meta"];
+const OV_BASE = { acento: "#a855f7", acento2: "#ec4899", estilo: "cristal", fuente: "Segoe UI", escala: 100, radio: 22, opacidad: 90, animacion: "suave" };
+const OV_EXTRA = {
+  top_v: { periodo: "hoy", tipo: "activos", max: 5, titulo: "", pie: true },
+  top_h: { periodo: "hoy", tipo: "activos", max: 4, titulo: "", pie: false },
+  alertas: { sonido: true, volumen: 60, duracion: 6, alertaChat: true },
+  codigo: { texto1: "", texto2: "" },
+  meta: { titulo: "" },
 };
+const OV_OPC = {
+  estilo: ["cristal", "solido", "neon", "degradado", "minimo"],
+  animacion: ["suave", "rebote", "deslizar", "ninguna"],
+  fuente: ["Segoe UI", "Bahnschrift", "Arial Black", "Trebuchet MS", "Impact", "Consolas", "Georgia"],
+  periodo: ["hoy", "siempre"],
+  tipo: ["activos", "vistas", "apoyos"],
+};
+const OV_RANGO = { escala: [40, 200], radio: [0, 48], opacidad: [0, 100], max: [1, 10], volumen: [0, 100], duracion: [3, 15] };
+function overlaysCfg() {
+  const g = config.get("overlays") || {};
+  const viejo = config.get("prefs") || {};
+  return Object.fromEntries(
+    OV_IDS.map((id) => {
+      const base = { ...OV_BASE, ...OV_EXTRA[id] };
+      if (viejo.acento) base.acento = viejo.acento;
+      if (id === "alertas") for (const k of ["sonido", "volumen", "duracion", "alertaChat"]) if (k in viejo) base[k] = viejo[k];
+      return [id, { ...base, ...(g[id] || {}) }];
+    }),
+  );
+}
+function limpiarOv(id, cambios) {
+  const base = { ...OV_BASE, ...OV_EXTRA[id] };
+  const out = {};
+  for (const [k, v] of Object.entries(cambios || {})) {
+    if (!(k in base)) continue;
+    if (typeof base[k] === "boolean") out[k] = !!v;
+    else if (k === "acento" || k === "acento2") {
+      if (/^#[0-9a-f]{6}$/i.test(v)) out[k] = String(v).toLowerCase();
+    } else if (OV_OPC[k]) {
+      if (OV_OPC[k].includes(v)) out[k] = v;
+    } else if (OV_RANGO[k]) out[k] = Math.max(OV_RANGO[k][0], Math.min(OV_RANGO[k][1], Math.round(Number(v) || 0)));
+    else if (typeof base[k] === "string") out[k] = String(v ?? "").slice(0, 80);
+  }
+  return out;
+}
+const escenas = () => config.get("escenas") || [];
+const estiloOverlay = () => ({ overlays: overlaysCfg(), escenas: escenas() });
+
+const TIPOS_CAPA = ["overlay", "texto", "imagen", "icono"];
+function limpiarEscena(e) {
+  const num = (v, a, b, d = 0) => Math.max(a, Math.min(b, Math.round(Number(v) || d)));
+  const txt = (v, n) => String(v ?? "").slice(0, n);
+  const formato = ["9:16", "16:9", "1:1"].includes(e?.formato) ? e.formato : "9:16";
+  const capas = (Array.isArray(e?.capas) ? e.capas : []).slice(0, 40).filter((c) => TIPOS_CAPA.includes(c?.tipo)).map((c) => ({
+    id: txt(c.id, 24).replace(/[^a-z0-9_-]/gi, "") || randomBytes(6).toString("hex"),
+    tipo: c.tipo,
+    nombre: txt(c.nombre, 40),
+    x: num(c.x, -4000, 4000), y: num(c.y, -4000, 4000), w: num(c.w, 10, 4000, 100), h: num(c.h, 10, 4000, 100),
+    visible: c.visible !== false, bloqueado: !!c.bloqueado, opacidad: num(c.opacidad, 0, 100, 100),
+    ov: OV_IDS.includes(c.ov) ? c.ov : undefined,
+    texto: c.tipo === "texto" ? txt(c.texto, 300) : undefined,
+    tam: c.tipo === "texto" ? num(c.tam, 8, 400, 64) : undefined,
+    color: /^#[0-9a-f]{6}$/i.test(c.color || "") ? c.color : undefined,
+    fuente: OV_OPC.fuente.includes(c.fuente) ? c.fuente : undefined,
+    negrita: c.negrita === false ? false : undefined,
+    alinear: ["izq", "centro", "der"].includes(c.alinear) ? c.alinear : undefined,
+    sombra: c.sombra === false ? false : undefined,
+    fondo: c.fondo ? true : undefined,
+    anim: ["ninguna", "latido", "flotar", "girar", "brillo"].includes(c.anim) ? c.anim : undefined,
+    src: /^\/medios\/[a-z0-9_-]+\.(png|jpe?g|webp|gif)$/i.test(c.src || "") ? c.src : undefined,
+    radio: c.tipo === "imagen" ? num(c.radio, 0, 400) : undefined,
+    cubrir: c.cubrir ? true : undefined,
+    emoji: c.tipo === "icono" ? txt(c.emoji, 8) : undefined,
+  }));
+  return { id: txt(e?.id, 24).replace(/[^a-z0-9_-]/gi, "") || randomBytes(6).toString("hex"), nombre: txt(e?.nombre, 40) || "Escena", formato, capas };
+}
 
 const enviarUI = (canal, payload) => {
   if (win && !win.isDestroyed()) win.webContents.send(canal, payload);
@@ -176,6 +249,8 @@ function estadoApp() {
     verificados: verificados(),
     autoConectar: config.get("autoConectar", true),
     prefs: prefs(),
+    overlays: overlaysCfg(),
+    escenas: escenas(),
     panel,
     overlay: overlay?.puerto ? `http://127.0.0.1:${overlay.puerto}` : null,
     conectores: Object.fromEntries(Object.entries(conectores).map(([k, c]) => [k, c.ultimoEstado ?? { estado: "apagado" }])),
@@ -402,13 +477,9 @@ function registrarIpc() {
     if (k === "autoConectar") config.set("autoConectar", !!v);
     if (k in PREFS_BASE) {
       const p = prefs();
-      if (typeof PREFS_BASE[k] === "boolean") p[k] = !!v;
-      else if (k === "acento") p[k] = /^#[0-9a-f]{6}$/i.test(v) ? String(v).toLowerCase() : p[k];
-      else if (k === "volumen") p[k] = Math.max(0, Math.min(100, Number(v) || 0));
-      else if (k === "duracion") p[k] = Math.max(3, Math.min(15, Number(v) || 6));
+      p[k] = !!v;
       config.set("prefs", p);
-      if (k === "iniciarWindows" || k === "iniciarOculto") aplicarInicio();
-      overlay.setEstilo(estiloOverlay());
+      aplicarInicio();
     }
     return estadoApp();
   });
@@ -417,6 +488,49 @@ function registrarIpc() {
   });
   ipcMain.handle("copiar", (_e, txt) => clipboard.writeText(String(txt)));
   ipcMain.handle("instalar", () => autoUpdater.quitAndInstall());
+  ipcMain.handle("overlayCfg", (_e, id, cambios, guardar = true) => {
+    if (!OV_IDS.includes(id)) return null;
+    const g = config.get("overlays") || {};
+    g[id] = cambios === null ? {} : { ...(g[id] || {}), ...limpiarOv(id, cambios) };
+    if (guardar) config.set("overlays", g);
+    else config.data.overlays = g;
+    overlay.setEstilo(estiloOverlay());
+    return overlaysCfg()[id];
+  });
+  ipcMain.handle("guardarEscena", (_e, e, guardar = true) => {
+    const limpia = limpiarEscena(e);
+    const lista = escenas().filter((x) => x.id !== limpia.id);
+    const i = escenas().findIndex((x) => x.id === limpia.id);
+    lista.splice(i < 0 ? lista.length : i, 0, limpia);
+    if (guardar) config.set("escenas", lista.slice(0, 30));
+    else config.data.escenas = lista.slice(0, 30);
+    overlay.estilo = estiloOverlay();
+    overlay.publicar("escena", { escena: limpia });
+    return limpia;
+  });
+  ipcMain.handle("borrarEscena", (_e, id) => {
+    config.set("escenas", escenas().filter((x) => x.id !== id));
+    overlay.setEstilo(estiloOverlay());
+    return escenas();
+  });
+  ipcMain.handle("elegirImagen", async () => {
+    const r = await dialog.showOpenDialog(win, {
+      title: "Elegir imagen",
+      properties: ["openFile"],
+      filters: [{ name: "Imágenes", extensions: ["png", "jpg", "jpeg", "webp", "gif"] }],
+    });
+    if (r.canceled || !r.filePaths[0]) return null;
+    const ext = path.extname(r.filePaths[0]).slice(1).toLowerCase();
+    if (!/^(png|jpe?g|webp|gif)$/.test(ext)) throw new Error("Ese archivo no es una imagen.");
+    if (fs.statSync(r.filePaths[0]).size > 10 * 1024 * 1024) throw new Error("La imagen pesa más de 10 MB.");
+    const dir = path.join(app.getPath("userData"), "medios");
+    fs.mkdirSync(dir, { recursive: true });
+    const nombre = `${randomBytes(8).toString("hex")}.${ext}`;
+    fs.copyFileSync(r.filePaths[0], path.join(dir, nombre));
+    const img = nativeImage.createFromPath(path.join(dir, nombre));
+    const t = img.isEmpty() ? { width: 400, height: 400 } : img.getSize();
+    return { src: `/medios/${nombre}`, w: t.width, h: t.height };
+  });
   ipcMain.handle("abrirDatos", () => shell.openPath(app.getPath("userData")));
   ipcMain.handle("probarAlerta", () => {
     const h = { tipo: "regalo_live", plataforma: "tiktok", usuario: "fan_de_prueba", puntos: 50, fan: { alias: "Fan de prueba", nivel: 7 } };
@@ -527,7 +641,7 @@ app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
   config = new Config(app.getPath("userData"), safeStorage);
   api = new Api(config, VERSION);
-  overlay = new OverlayServer(path.join(__dirname, "overlays"));
+  overlay = new OverlayServer(path.join(__dirname, "overlays"), path.join(app.getPath("userData"), "medios"));
   await overlay.iniciar();
   overlay.onLogin = alVolverLogin;
   overlay.setEstilo(estiloOverlay());

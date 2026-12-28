@@ -2,57 +2,72 @@
 <html lang="es"><head><meta charset="utf-8"><title>Top · Xyro Fans</title>
 <link rel="stylesheet" href="/overlay/comun.css">
 <style>
-.caja{padding:16px;border-radius:24px;background:linear-gradient(160deg,#18181ce6,#09090be6);border:1px solid #a855f755;box-shadow:0 20px 60px #0008}
-.tit{display:flex;align-items:center;gap:8px;font-size:15px;color:#e9d5ff;margin-bottom:10px;letter-spacing:.02em}
-.tit b{color:#fff}
-ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;background:#ffffff0d;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-li.nuevo{animation:sube .6s cubic-bezier(.2,.8,.2,1)}
-@keyframes sube{from{opacity:0;transform:translateY(12px) scale(.96)}}
-.pos{width:26px;text-align:center;font-weight:800;color:#a1a1aa}
-li:nth-child(1){background:linear-gradient(90deg,#facc1530,#ffffff0d)}li:nth-child(1) .pos{color:#facc15}
-li:nth-child(2) .pos{color:#e4e4e7}li:nth-child(3) .pos{color:#fb923c}
+.caja{padding:16px;margin:8px}
+.tit{display:flex;align-items:center;gap:10px;font-size:15px;margin:2px 4px 12px;letter-spacing:.02em}
+.tit .ico{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac),var(--ac2));font-size:16px;box-shadow:0 6px 18px rgba(var(--ac-rgb),.45)}
+.tit b{font-size:17px;font-weight:800}
+.tit small{display:block;font-size:11px;font-weight:600;opacity:.65;letter-spacing:.08em;text-transform:uppercase}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+li{display:flex;align-items:center;gap:10px;padding:7px 12px 7px 8px;border-radius:calc(var(--r) * .7);background:rgba(255,255,255,.06)}
+.pos{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:rgba(255,255,255,.7)}
+li:nth-child(1){background:linear-gradient(90deg,rgba(250,204,21,.28),rgba(255,255,255,.05))}
+li:nth-child(1) .pos{background:linear-gradient(135deg,#fde047,#ca8a04);color:#1c1917;box-shadow:0 0 14px rgba(250,204,21,.6)}
+li:nth-child(2) .pos{background:linear-gradient(135deg,#f4f4f5,#a1a1aa);color:#18181b}
+li:nth-child(3) .pos{background:linear-gradient(135deg,#fdba74,#c2410c);color:#1c1917}
+li:nth-child(1) .av{box-shadow:0 0 0 2px #facc15,0 0 16px rgba(250,204,21,.5)}
 .nom{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pts{font-variant-numeric:tabular-nums;color:#d8b4fe}
-.pie{margin-top:10px;font-size:12px;color:#a1a1aa;text-align:center}
+.pts{font-variant-numeric:tabular-nums;font-weight:800;color:#fff;padding:2px 9px;border-radius:999px;background:rgba(var(--ac-rgb),.35)}
+.e-minimo li{background:none}.e-minimo .pts{background:none;color:var(--ac)}
+.pie{margin-top:12px;font-size:12px;opacity:.75;text-align:center;font-weight:600}
+.pie b{color:var(--ac);font-weight:800}
+.e-degradado .pie b{color:#fff}
 body.horizontal .caja{display:flex;align-items:center;gap:14px;padding:10px 14px}
-body.horizontal .tit{margin:0;flex:none;writing-mode:horizontal-tb}
+body.horizontal .tit{margin:0;flex:none}
 body.horizontal ol{display:flex;gap:8px;flex:1;overflow:hidden}
 body.horizontal li{flex:none}
 body.horizontal .pie{display:none}
 </style></head>
 <body>
-<div class="caja"><div class="tit">🏆 <b id="t"></b></div><ol id="l"></ol><p class="pie" id="pie"></p></div>
+<div class="caja panel"><div class="tit"><span class="ico">🏆</span><div><small id="sub"></small><b id="t"></b></div></div><ol id="l"></ol><p class="pie" id="pie"></p></div>
 <script src="/overlay/comun.js"></script>
 <script>
-const periodo = XF.q.get("periodo") === "siempre" ? "siempre" : "hoy";
-const tipo = ["activos", "vistas", "apoyos"].includes(XF.q.get("tipo")) ? XF.q.get("tipo") : "activos";
-const max = Math.min(10, Number(XF.q.get("max")) || (XF.q.get("forma") === "horizontal" ? 4 : 10));
-if (XF.q.get("forma") === "horizontal") document.body.classList.add("horizontal");
-const nombres = { activos: "Top fans", vistas: "Más tiempo en el live", apoyos: "Top apoyos" };
-document.getElementById("t").textContent = `${nombres[tipo]} ${periodo === "hoy" ? "de hoy" : "de siempre"}`;
+const horizontal = XF.id === "top_h" || XF.q.get("forma") === "horizontal";
+if (horizontal) document.body.classList.add("horizontal");
+const NOMBRES = { activos: "Top fans", vistas: "Más tiempo en el live", apoyos: "Top apoyos" };
 let antes = new Set();
-async function pintar() {
-  const d = await XF.datos();
+let ultimo = null;
+async function pintar(d) {
+  d = d || (await XF.datos());
+  ultimo = d;
+  const c = XF.cfg;
+  const periodo = c.periodo === "siempre" ? "siempre" : "hoy";
+  const tipo = ["activos", "vistas", "apoyos"].includes(c.tipo) ? c.tipo : "activos";
+  const max = Math.max(1, Math.min(10, Number(c.max) || (horizontal ? 4 : 5)));
+  document.getElementById("t").textContent = c.titulo || NOMBRES[tipo];
+  document.getElementById("sub").textContent = periodo === "hoy" ? "Hoy" : "De siempre";
   const rows = (d.tops?.[periodo]?.[tipo] || []).slice(0, max);
   const ol = document.getElementById("l");
   ol.replaceChildren();
   const ahora = new Set();
-  for (const r of rows) {
-    const li = XF.el("li", antes.has(r.alias) ? "" : "nuevo");
+  rows.forEach((r, i) => {
+    const li = XF.el("li", (antes.has(r.alias) ? "" : "entra") + (i === 0 ? " brilla" : ""));
+    li.style.animationDelay = antes.has(r.alias) ? "" : `${i * 60}ms`;
     const nom = XF.el("span", "nom", r.alias);
     nom.append(XF.el("span", "niv", "Nv " + r.nivel));
-    li.append(XF.el("span", "pos", String(r.puesto)), XF.av(r.alias, r.foto_url), nom, XF.el("span", "pts", Number(r.puntos).toLocaleString()));
+    li.append(XF.el("span", "pos", String(r.puesto)), XF.av(r.alias, r.foto_url), nom, XF.el("span", "pts", Number(r.puntos).toLocaleString("es-PE")));
     ol.append(li);
     ahora.add(r.alias);
-  }
-  if (!rows.length) ol.append(XF.el("li", "", "¡Sé el primero del top!"));
+  });
+  if (!rows.length) ol.append(XF.el("li", "entra", "¡Sé el primero del top!"));
   antes = ahora;
-  const c = d.comunidad;
-  document.getElementById("pie").textContent = c ? `Únete: ${(d.servidor || "").replace(/^https?:\/\//, "")}/fans/${c.slug}` : "";
+  const pie = document.getElementById("pie");
+  pie.replaceChildren();
+  const en = XF.enlace(d);
+  if (en && c.pie !== false) pie.append("Únete en ", XF.el("b", "", en));
 }
+XF.alCambiar.push(() => { antes = new Set(); pintar(ultimo || undefined); });
 pintar();
 XF.escuchar((m) => m.canal === "datos" && pintar());
-setInterval(pintar, 30000);
+setInterval(() => pintar(), 30000);
 </script>
 </body></html>

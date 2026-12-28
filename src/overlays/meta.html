@@ -2,36 +2,47 @@
 <html lang="es"><head><meta charset="utf-8"><title>Meta · Xyro Fans</title>
 <link rel="stylesheet" href="/overlay/comun.css">
 <style>
-.m{margin:10px;padding:14px 18px;border-radius:22px;background:linear-gradient(120deg,#18181cee,#2e1065ee);border:1px solid #a855f788;box-shadow:0 14px 40px #0008;display:grid;gap:8px}
-.cab{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.t{font-size:20px}.pct{font-size:22px;font-weight:800;color:#e9d5ff}
-.b{height:16px;border-radius:99px;background:#ffffff1a;overflow:hidden}
-.b i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#a855f7,#ec4899);transition:width 1.2s cubic-bezier(.2,.8,.2,1);position:relative;overflow:hidden}
-.b i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#fff6,transparent);animation:brillo 2.4s ease-in-out infinite}
-.pie{display:flex;justify-content:space-between;font-size:13px;color:#e9d5ff;font-weight:500}
+.m{margin:10px;padding:14px 18px;display:grid;gap:9px}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.t{font-size:19px;font-weight:800;display:flex;align-items:center;gap:10px}
+.t .ico{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac),var(--ac2));font-size:16px}
+.pct{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+.b{height:18px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
+.b i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width 1.2s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 16px rgba(var(--ac-rgb),.6)}
+.e-degradado .b i{background:#fff}
+.pie{display:flex;justify-content:space-between;font-size:13px;opacity:.9;font-weight:600}
 .llena .b i{background:linear-gradient(90deg,#22c55e,#86efac)}
-@keyframes brillo{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.vacia{opacity:.8;font-size:15px}
 </style></head>
 <body><div id="z"></div>
 <script src="/overlay/comun.js"></script>
 <script>
 const z = document.getElementById("z");
 const fmt = (n) => Number(n || 0).toLocaleString("es-PE");
+let ultimas = [];
 function pintar(metas) {
-  const m = (metas || []).find((x) => new Date(x.hasta) > Date.now());
+  ultimas = metas || ultimas;
+  const m = (ultimas || []).find((x) => new Date(x.hasta) > Date.now());
   z.replaceChildren();
-  if (!m) return;
+  const c = XF.el("div", "m panel entra");
+  if (!m) {
+    if (!XF.demo && XF.q.has("editor")) { c.append(XF.el("span", "vacia", "🎯 Aquí sale tu meta activa")); z.append(c); }
+    return;
+  }
   const pct = Math.min(100, Math.round((Number(m.progreso || 0) / Math.max(1, m.objetivo)) * 100));
-  const c = XF.el("div", "m" + (pct >= 100 ? " llena" : ""));
+  if (pct >= 100) c.classList.add("llena");
   const cab = XF.el("div", "cab");
-  cab.append(XF.el("span", "t", "🎯 " + m.titulo), XF.el("span", "pct", pct + "%"));
-  const b = XF.el("div", "b"); const i = XF.el("i"); b.append(i);
+  const t = XF.el("span", "t");
+  t.append(XF.el("span", "ico", "🎯"), XF.cfg.titulo || m.titulo);
+  cab.append(t, XF.el("span", "pct", pct + "%"));
+  const b = XF.el("div", "b"); const i = XF.el("i", "brilla"); b.append(i);
   const pie = XF.el("div", "pie");
   pie.append(XF.el("span", "", fmt(m.progreso) + " / " + fmt(m.objetivo) + " puntos"), XF.el("span", "", m.recompensa ? "🎁 " + m.recompensa : fmt(m.aportantes) + " fans"));
   c.append(cab, b, pie);
   z.append(c);
   requestAnimationFrame(() => requestAnimationFrame(() => (i.style.width = pct + "%")));
 }
+XF.alCambiar.push(() => pintar());
 XF.datos().then((d) => pintar(d.metas));
 XF.escuchar((m) => { if (m.canal === "panel") pintar(m.metas); });
 </script></body></html>

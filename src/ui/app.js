@@ -177,35 +177,6 @@ function agregarFeed(lista, li) {
   while (ul.children.length > 150) ul.lastElementChild.remove();
 }
 
-const OVERLAYS = [
-  { t: "🏆 Top de fans (vertical)", q: "/overlay/top?periodo=hoy&tipo=activos&forma=vertical", d: "Para TikTok o pantallas verticales. 400×700." },
-  { t: "🏆 Top de fans (horizontal)", q: "/overlay/top?periodo=hoy&tipo=activos&forma=horizontal", d: "Barra abajo, para Twitch y Kick. 1280×160." },
-  { t: "🔔 Alertas de fans", q: "/overlay/alertas", d: "Puntos, regalos, subs y fans que se vinculan. 800×300." },
-  { t: "🔗 Cartel «escribe tu código»", q: "/overlay/codigo", d: "Enseña a tus fans a vincularse. 600×200." },
-  { t: "🎯 Meta de la comunidad", q: "/overlay/meta", d: "Barra con el avance de tu meta activa. 700×140." },
-];
-function pintarOverlays() {
-  const box = $("#ovs");
-  box.replaceChildren();
-  if (!E.overlay) {
-    box.append(el("p", "error", "No se pudo abrir el servidor de overlays (puertos 4777-4780 ocupados)."));
-    return;
-  }
-  for (const o of OVERLAYS) {
-    const url = E.overlay + o.q;
-    const card = el("div", "ov");
-    card.append(el("b", "", o.t), el("p", "muted chico", o.d), el("code", "", url));
-    const fila = el("div", "fila");
-    const copiar = el("button", "btn mini", "Copiar enlace");
-    copiar.onclick = () => X.copiar(url).then(() => toast("Enlace copiado. Pégalo en OBS → Navegador."));
-    const ver = el("button", "btn mini sec", "Ver");
-    ver.onclick = () => X.abrir(url);
-    fila.append(copiar, ver);
-    card.append(fila);
-    box.append(card);
-  }
-}
-
 // ---------- Eventos de la UI ----------
 $("#f-vincular").addEventListener("submit", async (ev) => {
   ev.preventDefault();
@@ -489,7 +460,6 @@ async function pintarNovedades() {
     box.append(c);
   }
 }
-$("#b-probar").onclick = () => X.probarAlerta().then(() => toast("Alerta enviada al overlay."));
 $("#a-auto").onchange = (e) => X.ajuste("autoConectar", e.target.checked);
 $("#b-desvincular").onclick = async (ev) => {
   const b = ev.currentTarget;
@@ -699,30 +669,16 @@ function pintarAjustes(c) {
   $("#aj-ver").textContent = E.version;
   const P = E.prefs || {};
   $$("[data-pref]").forEach((i) => {
-    if (document.activeElement === i) return;
-    if (i.type === "checkbox") i.checked = !!P[i.dataset.pref];
-    else i.value = P[i.dataset.pref];
+    if (document.activeElement !== i) i.checked = !!P[i.dataset.pref];
   });
-  $$("[data-ver]").forEach((b) => (b.textContent = b.dataset.ver === "volumen" ? `${P.volumen}%` : `${P.duracion} s`));
-  $$("#aj-colores [data-c]").forEach((b) => b.classList.toggle("on", b.dataset.c === P.acento));
-  $("#aj-color").value = P.acento || "#a855f7";
 }
 $$("[data-pref]").forEach((i) =>
-  i.addEventListener(i.type === "range" ? "input" : "change", async () => {
-    E = await X.ajuste(i.dataset.pref, i.type === "checkbox" ? i.checked : i.value);
-    pintarAjustes(E.datos?.comunidad || E.comunidad || {});
+  i.addEventListener("change", async () => {
+    E = await X.ajuste(i.dataset.pref, i.checked);
   }),
 );
-const ponerColor = async (c) => {
-  E = await X.ajuste("acento", c);
-  pintarAjustes(E.datos?.comunidad || E.comunidad || {});
-  toast("Color aplicado a tus overlays.");
-};
-$$("#aj-colores [data-c]").forEach((b) => (b.onclick = () => ponerColor(b.dataset.c)));
-$("#aj-color").addEventListener("change", (e) => ponerColor(e.target.value));
 $("#aj-web").onclick = () => X.abrir(webUrl());
 $("#aj-copiar").onclick = () => X.copiar(webUrl()).then(() => toast("Enlace copiado. Compártelo en tus redes."));
-$("#aj-probar").onclick = () => X.probarAlerta().then(() => toast("Alerta enviada al overlay."));
 $("#aj-discord").onclick = () => X.abrir("https://discord.gg/R39CwRC2bP");
 $("#aj-datos").onclick = () => X.abrirDatos();
 $("#aj-upd").onclick = () => irA("actualizaciones");
@@ -764,5 +720,3 @@ X.on.puntos((h) => {
   pintar();
   ["#l-feed", "#l-puntos"].forEach((s) => $(s).append(el("li", "vacio", "Conecta un live para ver la actividad aquí.")));
 })();
-// La CSP no deja estilos en línea: el color de cada botón se pone aquí.
-$$("#aj-colores [data-c]").forEach((b) => b.style.setProperty("--c", b.dataset.c));

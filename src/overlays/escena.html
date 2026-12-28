@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Escena · Xyro Fans</title>
+<link rel="stylesheet" href="/overlay/comun.css">
+<style>
+#st{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}
+.editor #st{background:repeating-conic-gradient(#17171c 0 25%,#101014 0 50%) 0 0/40px 40px}
+.capa{position:absolute;display:block}
+.capa iframe{border:0;width:100%;height:100%;background:transparent;pointer-events:none;color-scheme:normal}
+.capa img{width:100%;height:100%;object-fit:contain;display:block}
+.tx{width:100%;height:100%;display:flex;align-items:center;white-space:pre-wrap;word-break:break-word;line-height:1.15}
+.tx.fondo>span{padding:.25em .6em;border-radius:.5em;background:linear-gradient(135deg,var(--ac),var(--ac2))}
+.tx.sombra{text-shadow:0 3px 10px rgba(0,0,0,.85),0 0 2px #000}
+.ic{width:100%;height:100%;display:grid;place-items:center;line-height:1}
+.an-latido{animation:latido 1.6s ease-in-out infinite}
+.an-flotar{animation:flotar 3s ease-in-out infinite}
+.an-girar{animation:girar 6s linear infinite}
+.an-brillo{position:relative;overflow:hidden}
+.an-brillo::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);animation:fx-brillo 2.6s ease-in-out infinite}
+@keyframes latido{50%{transform:scale(1.08)}}
+@keyframes flotar{50%{transform:translateY(-8%)}}
+@keyframes girar{to{transform:rotate(360deg)}}
+.vacia{position:absolute;inset:0;display:grid;place-items:center;color:#71717a;font-size:42px;font-weight:700;text-align:center;padding:60px}
+</style></head>
+<body><div id="st"></div>
+<script src="/overlay/comun.js"></script>
+<script>
+const TAM = { "9:16": [1080, 1920], "16:9": [1920, 1080], "1:1": [1080, 1080] };
+const ARCH = { top_v: "top", top_h: "top", alertas: "alertas", codigo: "codigo", meta: "meta" };
+const editor = XF.q.has("editor");
+const idEscena = XF.q.get("id") || "";
+if (editor) document.body.classList.add("editor");
+const st = document.getElementById("st");
+let escena = null;
+let datos = {};
+let W = 1080, H = 1920;
+
+function ajustar() {
+  const s = Math.min(innerWidth / W, innerHeight / H);
+  st.style.width = W + "px";
+  st.style.height = H + "px";
+  st.style.transform = `translate(${(innerWidth - W * s) / 2}px,${(innerHeight - H * s) / 2}px) scale(${s})`;
+}
+addEventListener("resize", ajustar);
+const fichas = (t) => String(t || "")
+  .replaceAll("{comunidad}", datos.comunidad?.nombre || "Tu comunidad")
+  .replaceAll("{enlace}", XF.enlace(datos) || "fans.xyrostudio.net")
+  .replaceAll("{fans}", Number(datos.fans || 0).toLocaleString("es-PE"));
+
+function contenido(c, el) {
+  if (c.tipo === "overlay") {
+    const src = `/overlay/${ARCH[c.ov] || "top"}?id=${encodeURIComponent(c.ov || "top_v")}${editor ? "&demo=1" : "&anidado=1"}`;
+    let f = el.querySelector("iframe");
+    if (!f || f.dataset.src !== src) {
+      el.replaceChildren();
+      f = document.createElement("iframe");
+      f.dataset.src = src;
+      f.src = src;
+      f.setAttribute("scrolling", "no");
+      el.append(f);
+    }
+    return;
+  }
+  el.replaceChildren();
+  if (c.tipo === "texto") {
+    const d = XF.el("div", "tx" + (c.sombra !== false ? " sombra" : "") + (c.fondo ? " fondo" : ""));
+    const sp = XF.el("span", c.anim && c.anim !== "ninguna" ? `an-${c.anim}` : "", fichas(c.texto || "Texto"));
+    sp.style.display = "inline-block";
+    d.style.fontSize = `${Math.max(8, Math.min(400, Number(c.tam) || 64))}px`;
+    d.style.color = /^#[0-9a-f]{6}$/i.test(c.color || "") ? c.color : "#ffffff";
+    d.style.fontFamily = `"${FUENTES.includes(c.fuente) ? c.fuente : "Segoe UI"}", "Segoe UI", sans-serif`;
+    d.style.fontWeight = c.negrita === false ? "500" : "800";
+    d.style.justifyContent = { izq: "flex-start", der: "flex-end" }[c.alinear] || "center";
+    d.style.textAlign = { izq: "left", der: "right" }[c.alinear] || "center";
+    d.append(sp);
+    el.append(d);
+  } else if (c.tipo === "imagen") {
+    if (!/^\/medios\/[a-z0-9_-]+\.(png|jpe?g|webp|gif)$/i.test(c.src || "")) return;
+    const im = document.createElement("img");
+    im.src = c.src;
+    im.style.borderRadius = `${Math.max(0, Number(c.radio) || 0)}px`;
+    im.style.objectFit = c.cubrir ? "cover" : "contain";
+    if (c.anim && c.anim !== "ninguna") im.className = `an-${c.anim}`;
+    el.append(im);
+  } else if (c.tipo === "icono") {
+    const d = XF.el("div", "ic", null);
+    const sp = XF.el("span", c.anim && c.anim !== "ninguna" ? `an-${c.anim}` : "", String(c.emoji || "⭐").slice(0, 8));
+    sp.style.display = "inline-block";
+    d.style.fontSize = `${Math.min(c.w, c.h) * 0.8}px`;
+    d.append(sp);
+    el.append(d);
+  }
+}
+
+function pintar() {
+  if (!escena) {
+    st.replaceChildren(XF.el("div", "vacia", editor ? "Agrega overlays, textos o imágenes" : ""));
+    return;
+  }
+  [W, H] = TAM[escena.formato] || TAM["9:16"];
+  ajustar();
+  const vivos = new Map([...st.querySelectorAll(".capa")].map((e) => [e.dataset.id, e]));
+  const capas = escena.capas || [];
+  capas.forEach((c, i) => {
+    let el = vivos.get(c.id);
+    vivos.delete(c.id);
+    if (!el) {
+      el = XF.el("div", "capa");
+      el.dataset.id = c.id;
+    }
+    el.style.left = c.x + "px";
+    el.style.top = c.y + "px";
+    el.style.width = c.w + "px";
+    el.style.height = c.h + "px";
+    el.style.opacity = String((c.opacidad ?? 100) / 100);
+    el.style.zIndex = String(i + 1);
+    el.hidden = c.visible === false;
+    contenido(c, el);
+    if (el.parentNode !== st) st.append(el);
+  });
+  for (const e of vivos.values()) e.remove();
+  st.querySelector(".vacia")?.remove();
+  if (!capas.length && editor) st.append(XF.el("div", "vacia", "Agrega overlays, textos o imágenes"));
+}
+
+fetch("/datos", { cache: "no-store" }).then((r) => r.json()).then((d) => {
+  datos = d;
+  escena = (d.estilo?.escenas || []).find((e) => e.id === idEscena) || null;
+  pintar();
+}).catch(() => pintar());
+XF.escuchar((m) => {
+  if (m.canal === "escena" && m.escena?.id === idEscena) { escena = m.escena; pintar(); }
+  if (m.canal === "datos") fetch("/datos", { cache: "no-store" }).then((r) => r.json()).then((d) => { datos = d; pintar(); });
+});
+</script></body></html>

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self'; script-src 'self'; connect-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data: http://127.0.0.1:*; style-src 'self'; script-src 'self'; connect-src 'self'; frame-src http://127.0.0.1:*">
 <title>Xyro Fans</title>
 <link rel="stylesheet" href="app.css">
 </head>
@@ -104,6 +104,7 @@
       <button data-tab="gestionar">🛠 Gestionar</button>
       <button data-tab="vivo">🔴 En vivo <span id="dot-vivo" class="dot"></span></button>
       <button data-tab="overlays">🎬 Overlays OBS</button>
+      <button data-tab="estudio">✨ Estudio de overlays</button>
       <button data-tab="actualizaciones">🔄 Actualizaciones <span id="dot-upd" class="dot"></span></button>
       <button data-tab="ajustes">⚙️ Ajustes</button>
     </nav>
@@ -286,9 +287,49 @@
 
     <!-- Overlays -->
     <div class="tab" id="t-overlays" hidden>
-      <header class="cab"><h2>Overlays para OBS</h2><p class="muted">En OBS: Fuente → Navegador → pega el enlace.</p></header>
+      <header class="cab"><h2>Overlays para OBS</h2><p class="muted">Toca uno para cambiar su diseño. En OBS: Fuente → Navegador → pega el enlace.</p></header>
       <div class="ovs" id="ovs"></div>
-      <button id="b-probar" class="btn sec" type="button">Probar una alerta</button>
+      <div class="ov-editor" id="ov-editor" hidden>
+        <div class="ove-prev"><div class="ove-marco" id="ove-marco"></div></div>
+        <div class="ove-panel">
+          <div class="ove-cab"><div><p class="muted chico">Editando</p><h3 id="ove-titulo"></h3></div><button id="ove-cerrar" class="btn mini sec" type="button">Listo</button></div>
+          <div class="ove-campos" id="ove-campos"></div>
+          <div class="fila"><button id="ove-copiar" class="btn mini" type="button">Copiar enlace</button><button id="ove-reset" class="btn mini sec" type="button">Restablecer</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Estudio -->
+    <div class="tab" id="t-estudio" hidden>
+      <header class="cab"><h2>Estudio de overlays</h2><p class="muted">Arma tu escena con tus overlays, textos e imágenes. Sale un solo enlace para OBS.</p></header>
+      <div class="es-barra card">
+        <div class="es-fila">
+          <select id="es-sel"></select>
+          <button id="es-nueva" class="btn mini sec" type="button">＋ Nueva escena</button>
+          <button id="es-renombrar" class="btn mini sec" type="button">Renombrar</button>
+          <button id="es-borrar" class="btn mini sec" type="button">Borrar</button>
+          <span class="es-sync muted chico" id="es-sync">● Guardado</span>
+          <span class="esp"></span>
+          <button id="es-copiar" class="btn mini" type="button">Copiar enlace para OBS</button>
+          <button id="es-ver" class="btn mini sec" type="button">Vista previa ↗</button>
+        </div>
+        <div class="es-fila">
+          <span class="muted chico">Agregar</span>
+          <div class="es-menu"><button id="es-add-ov" class="btn mini" type="button">🎬 Overlay ▾</button><div class="es-pop" id="es-pop-ov" hidden></div></div>
+          <button class="btn mini sec" type="button" data-add="texto">🔤 Texto</button>
+          <button class="btn mini sec" type="button" data-add="imagen">🖼️ Imagen</button>
+          <button class="btn mini sec" type="button" data-add="icono">✨ Ícono</button>
+          <span class="esp"></span>
+          <div class="seg" id="es-formato"><button data-f="9:16">9:16</button><button data-f="16:9">16:9</button><button data-f="1:1">1:1</button></div>
+          <button id="es-deshacer" class="btn mini sec ico-btn" type="button" title="Deshacer (Ctrl+Z)">↶</button>
+          <button id="es-rehacer" class="btn mini sec ico-btn" type="button" title="Rehacer (Ctrl+Y)">↷</button>
+        </div>
+      </div>
+      <div class="es-cuerpo">
+        <div class="card es-capas"><div class="card-cab"><h3>Capas</h3><span class="muted chico" id="es-n">0</span></div><ul id="es-lista"></ul></div>
+        <div class="card es-lienzo" id="es-lienzo"><div class="es-escenario" id="es-escenario"><iframe id="es-frame" title="Escena"></iframe><div class="es-cajas" id="es-cajas"></div></div></div>
+        <div class="card es-props"><div class="card-cab"><h3>Propiedades</h3></div><div id="es-props"></div></div>
+      </div>
     </div>
 
     <!-- Ajustes -->
@@ -327,29 +368,9 @@
           <label class="sw"><input type="checkbox" data-pref="iniciarOculto"> Abrirla minimizada</label>
         </div>
         <div class="card ajuste-card">
-          <h3>🔔 Alertas en OBS</h3>
-          <label class="sw"><input type="checkbox" data-pref="sonido"> Sonido en las alertas</label>
-          <label class="rango">Volumen <input type="range" min="0" max="100" step="5" data-pref="volumen"><b data-ver="volumen"></b></label>
-          <label class="rango">Duración <input type="range" min="3" max="15" step="1" data-pref="duracion"><b data-ver="duracion"></b></label>
-          <label class="sw"><input type="checkbox" data-pref="alertaChat"> Mostrar alerta cuando un fan comenta</label>
-          <button id="aj-probar" class="btn mini sec" type="button">Probar una alerta</button>
-        </div>
-        <div class="card ajuste-card">
-          <h3>🎨 Color de tus overlays</h3>
-          <div class="colores" id="aj-colores">
-            <button type="button" data-c="#a855f7" title="Morado"></button>
-            <button type="button" data-c="#ec4899" title="Rosa"></button>
-            <button type="button" data-c="#3b82f6" title="Azul"></button>
-            <button type="button" data-c="#22c55e" title="Verde"></button>
-            <button type="button" data-c="#f59e0b" title="Dorado"></button>
-            <button type="button" data-c="#ef4444" title="Rojo"></button>
-            <label class="color-libre" title="Otro color"><input type="color" id="aj-color"></label>
-          </div>
-          <p class="muted chico">Se aplica al toque en OBS a los tops, alertas, metas y el cartel del código.</p>
-        </div>
-        <div class="card ajuste-card">
           <h3>🧰 Ayuda</h3>
           <div class="fila"><button id="aj-discord" class="btn mini sec" type="button">Soporte en Discord ↗</button><button id="aj-datos" class="btn mini sec" type="button">Carpeta de datos</button></div>
+          <button id="aj-overlays" class="btn mini sec" type="button">🎨 Diseño y sonido de los overlays</button>
           <button id="aj-upd" class="btn mini sec" type="button">🔄 Actualizaciones · v<span id="aj-ver"></span></button>
         </div>
       </div>
@@ -360,5 +381,6 @@
 
 <div id="toast" class="toast" hidden></div>
 <script src="app.js"></script>
+<script src="estudio.js"></script>
 </body>
 </html>
