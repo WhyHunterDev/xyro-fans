@@ -57,7 +57,9 @@ export class Kick extends Conector {
             break;
           case "App\\Events\\ChatMessageEvent": {
             const s = data.sender || {};
-            this.evento({ tipo: "chat", usuario: s.slug || s.username, nombre: s.username, texto: data.content || "" });
+            const tipos = (s.identity?.badges || []).map((x) => x.type);
+            const rol = { dueno: tipos.includes("broadcaster"), mod: tipos.includes("moderator"), sub: tipos.some((t) => /sub/.test(t)), vip: tipos.includes("vip") || tipos.includes("og") };
+            this.evento({ tipo: "chat", usuario: s.slug || s.username, nombre: s.username, texto: data.content || "", id: data.id, uid: s.id, canalId: data.chatroom_id, rol });
             break;
           }
           case "App\\Events\\SubscriptionEvent":

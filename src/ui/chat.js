@@ -38,7 +38,7 @@
   }
 
   function fila(m) {
-    const li = el("li", "ch-m" + (esApoyo(m) ? ` apoyo ${m.tipo}` : ""));
+    const li = el("li", "ch-m" + (esApoyo(m) ? ` apoyo ${m.tipo}` : "") + (m.moderado ? " moderado" : ""));
     li.dataset.id = m.id;
     const cab = el("div", "ch-cab");
     cab.append(el("span", `tag ${m.plataforma}`, NOMBRE_PLAT[m.plataforma] || m.plataforma));
@@ -58,6 +58,11 @@
     if (ic) t.append(el("span", "ch-ic", ic));
     t.append(document.createTextNode(textoDe(m)));
     li.append(cab, t);
+    if (m.moderado) {
+      const QUE = { ocultar: "oculto en Xyro", borrar: "borrado", timeout: "silenciado" };
+      const R = { enlaces: "enlace", palabras: "palabra prohibida", spam: "spam", mayus: "mayúsculas", emojis: "emojis", largo: "muy largo", bloqueados: "bloqueado" };
+      li.append(el("div", "ch-mod", `🛡 ${QUE[m.moderado.accion] || "moderado"} · ${R[m.moderado.regla] || m.moderado.regla}`));
+    }
     return li;
   }
 
@@ -108,7 +113,7 @@
     vistos.push([m.en, `${m.plataforma}:${m.usuario}`, m.tipo]);
     if (m.tipo === "gift") regalos++;
     agregar(m);
-    Voz.evento(m);
+    if (!m.moderado) Voz.evento(m);
   });
   X.on.puntos((h) => {
     if (h.fan?.nivel && h.usuario) niveles.set(`${h.plataforma}:${String(h.usuario).toLowerCase()}`, h.fan.nivel);

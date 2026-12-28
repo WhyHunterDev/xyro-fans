@@ -1,4 +1,4 @@
-// Overlays 3D especiales (los mismos de la galería web fans.xyrostudio.net/fans/overlays).
+// Overlays 3D especiales (los mismos de la galería web streams.xyrostudio.net/overlays).
 // Se sirven en /overlay/x/<id> y se configuran por la URL. Aquí: lista con vista previa y editor.
 // Catálogo: especiales-catalogo.js (npm run catalogo). Usa $, el, X, E, toast de app.js y campo/colores de estudio.js. Los valores se guardan en este PC.
 "use strict";

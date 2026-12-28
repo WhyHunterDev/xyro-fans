@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.5.7",
+    "fecha": "2026-12-28",
+    "titulo": "Bot de moderación",
+    "cambios": [
+      "Nueva sección «Bots › Moderación»: tu chat se cuida solo. Reglas de enlaces, palabras prohibidas, spam, mayúsculas, emojis, mensajes largos y usuarios bloqueados.",
+      "Conecta tu cuenta de Twitch o Kick con el inicio de sesión oficial y el bot borra el mensaje o silencia a la persona, y puede dejar un aviso en el chat.",
+      "En TikTok (que no permite bots) el mensaje se oculta en tu chat de Xyro, tus overlays y el TTS.",
+      "Comandos como !comunidad que el bot responde solo, y un registro de todo lo que hizo."
+    ]
+  },
+  {
     "version": "0.5.6",
     "fecha": "2026-12-28",
     "titulo": "Nuevo diseño y alertas por evento",

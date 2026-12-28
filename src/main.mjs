@@ -9,6 +9,8 @@ import updaterPkg from "electron-updater";
 import { Config } from "./lib/config.mjs";
 import { Api } from "./lib/api.mjs";
 import { Motor } from "./lib/motor.mjs";
+import { Moderador, limpiarMod, rellenar } from "./lib/moderar.mjs";
+import { BotMod } from "./lib/botmod.mjs";
 import { OverlayServer } from "./lib/overlay.mjs";
 import { Cuenta, SLUG_RE } from "./lib/cuenta.mjs";
 import { PERFIL, URL_PERFIL, normal, nuevoCodigo, perfilKick, perfilTwitch } from "./lib/perfiles.mjs";
@@ -259,11 +261,88 @@ async function pedirPusherKick() {
 
 const liveTwitch = async (canal) => (await perfilTwitch(leerWeb, canal)).live;
 
+// ---------- Bot de moderación ----------
+const moderador = new Moderador({});
+const bot = new BotMod({
+  servidor: () => config.servidor,
+  guardar: (p, c) => {
+    const t = config.getSecreto("botCuentas") || {};
+    if (c) t[p] = c;
+    else delete t[p];
+    config.setSecreto("botCuentas", Object.keys(t).length ? t : null);
+    enviarUI("bot", estadoBot());
+  },
+});
+let botPendiente = null; // { estado, p, vence }
+const registroMod = [];
+const NOMBRE_REGLA = { enlaces: "enlace", palabras: "palabra prohibida", spam: "spam", mayus: "mayúsculas", emojis: "muchos emojis", largo: "mensaje muy largo", bloqueados: "usuario bloqueado" };
+const estadoBot = () => ({ cuentas: bot.estado(), cfg: moderador.cfg, registro: registroMod.slice(0, 60) });
+function anotarMod(r) {
+  registroMod.unshift({ ...r, en: Date.now() });
+  registroMod.length = Math.min(registroMod.length, 200);
+}
+const enlaceComunidad = () => {
+  const c = config.get("comunidad");
+  return c?.slug ? `${config.servidor.replace("creators.", "fans.")}/fans/${c.slug}` : "";
+};
+function moderar(e) {
+  const r = moderador.revisar(e);
+  const p = e.plataforma;
+  if (!r) {
+    const resp = moderador.cfg.activo ? moderador.comando(e) : null;
+    if (resp && bot.puede(p)) {
+      bot.decir(p, rellenar(resp, { usuario: e.nombre || e.usuario, enlace: enlaceComunidad(), comunidad: config.get("comunidad")?.nombre }), e.canalId).catch((err) => anotarMod({ p, usuario: e.usuario, regla: "comando", accion: "error", detalle: err.message }));
+    }
+    return null;
+  }
+  // En TikTok (o sin bot conectado) solo se oculta en Xyro
+  const accion = r.accion !== "ocultar" && bot.puede(p) ? r.accion : "ocultar";
+  const fila = { p, usuario: e.nombre || e.usuario, texto: String(e.texto || "").slice(0, 140), regla: r.regla, accion, seg: r.seg };
+  anotarMod(fila);
+  if (accion !== "ocultar") {
+    const motivo = `Xyro Streams: ${NOMBRE_REGLA[r.regla] || r.regla}`;
+    (async () => {
+      try {
+        if (accion === "borrar") await bot.borrar(p, e);
+        else await bot.silenciar(p, e, r.seg, motivo);
+        if (r.aviso) await bot.decir(p, rellenar(r.aviso, { usuario: e.nombre || e.usuario, enlace: enlaceComunidad() }), e.canalId);
+      } catch (err) {
+        fila.error = String(err.message || err).slice(0, 120);
+      }
+      enviarUI("bot", estadoBot());
+    })();
+  } else enviarUI("bot", estadoBot());
+  return { regla: r.regla, accion };
+}
+function alVolverBot(d) {
+  if (!botPendiente || d.s !== botPendiente.estado || Date.now() > botPendiente.vence) return false;
+  const p = botPendiente.p;
+  botPendiente = null;
+  if (d.error || d.p !== p || !d.at) {
+    enviarUI("aviso", d.error === "cancelado" ? "Cancelaste la conexión del bot." : "No se pudo conectar el bot. Inténtalo otra vez.");
+    return true;
+  }
+  bot.conectar(p, { at: d.at, rt: d.rt, exp: d.exp, id: d.id, usuario: d.u });
+  if (win) {
+    if (win.isMinimized()) win.restore();
+    win.focus();
+  }
+  enviarUI("aviso", `🛡 Bot conectado en ${p === "twitch" ? "Twitch" : "Kick"} como ${d.u}.`);
+  return true;
+}
+
 // ---------- Conectores ----------
 const conectores = { tiktok: new TikTok(), twitch: new Twitch(liveTwitch), kick: new Kick(buscarCanalKick, pedirPusherKick) };
 for (const c of Object.values(conectores)) {
   c.on("estado", (e) => enviarUI("conector", e));
   c.on("evento", (e) => {
+    if (e.tipo === "chat") {
+      const m = moderar(e);
+      if (m) {
+        enviarUI("feed", { ...e, en: Date.now(), moderado: m });
+        return; // no suma puntos, no sale en overlays ni se lee
+      }
+    }
     motor.entrada(e);
     enviarUI("feed", { ...e, en: Date.now() });
     if (e.tipo === "gift" || e.tipo === "sub" || e.tipo === "follow") overlay?.publicar("evento", e);
@@ -341,6 +420,7 @@ function estadoApp() {
     voz: vozCfg(),
     overlays: overlaysCfg(),
     alertas: alertasEv(),
+    bot: estadoBot(),
     escenas: escenas(),
     panel,
     overlay: overlay?.puerto ? `http://127.0.0.1:${overlay.puerto}` : null,
@@ -626,6 +706,30 @@ function registrarIpc() {
     const t = img.isEmpty() ? { width: 400, height: 400 } : img.getSize();
     return { src: `/medios/${nombre}`, w: t.width, h: t.height };
   });
+  ipcMain.handle("modCfg", (_e, cambios) => {
+    if (cambios) {
+      const c = limpiarMod({ ...moderador.cfg, ...cambios });
+      config.set("moderacion", c);
+      moderador.set(c);
+    }
+    return estadoBot();
+  });
+  ipcMain.handle("botConectar", async (_e, p) => {
+    if (p !== "twitch" && p !== "kick") return false;
+    if (!overlay?.puerto) throw new Error("No se pudo abrir el puerto local (4777–4780). Cierra otras copias de la app.");
+    const estado = randomBytes(24).toString("base64url");
+    botPendiente = { estado, p, vence: Date.now() + 10 * 60_000 };
+    await shell.openExternal(`${config.servidor}/api/fans/conectar/${p}/bot?puerto=${overlay.puerto}&s=${estado}`);
+    return true;
+  });
+  ipcMain.handle("botQuitar", (_e, p) => {
+    if (p === "twitch" || p === "kick") bot.quitar(p);
+    return estadoBot();
+  });
+  ipcMain.handle("botProbar", async (_e, p) => {
+    await bot.decir(p, "🛡 El bot de Xyro Streams está conectado.");
+    return true;
+  });
   ipcMain.handle("alertasCfg", (_e, ev, cambios) => {
     if (AL_EV.includes(ev) && cambios) {
       const g = config.get("alertasEv") || {};
@@ -772,6 +876,9 @@ app.whenReady().then(async () => {
   overlay = new OverlayServer(path.join(__dirname, "overlays"), path.join(app.getPath("userData"), "medios"));
   await overlay.iniciar();
   overlay.onLogin = alVolverLogin;
+  overlay.onBot = alVolverBot;
+  moderador.set(config.get("moderacion") || {});
+  bot.cargar(config.getSecreto("botCuentas") || {});
   overlay.setEstilo(estiloOverlay());
   aplicarInicio();
   registrarIpc();

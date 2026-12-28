@@ -54,6 +54,7 @@ export class OverlayServer {
   atender(req, res) {
     const url = new URL(req.url, "http://127.0.0.1");
     if (url.pathname === "/login") return this.login(req, res);
+    if (url.pathname === "/bot") return this.vueltaBot(req, res);
     if (url.pathname === "/eventos") {
       res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache", connection: "keep-alive" });
       res.write("retry: 2000\n\n");
@@ -142,6 +143,35 @@ export class OverlayServer {
       res.end(JSON.stringify({ ok }));
     });
   }
+  // Vuelta de «Conectar bot» (Twitch/Kick): la web abre /bot#s=&p=&at=&rt=&exp=&id=&u=
+  vueltaBot(req, res) {
+    if (req.method === "GET") {
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer" });
+      return res.end(PAGINA_BOT);
+    }
+    const origen = req.headers.origin;
+    if (req.method !== "POST" || (origen && origen !== `http://127.0.0.1:${this.puerto}`)) {
+      res.writeHead(403);
+      return res.end();
+    }
+    let cuerpo = "";
+    req.on("data", (c) => {
+      cuerpo += c;
+      if (cuerpo.length > 20000) req.destroy();
+    });
+    req.on("end", () => {
+      let ok = false;
+      try {
+        const d = JSON.parse(cuerpo);
+        const limpio = Object.fromEntries(["s", "p", "at", "rt", "exp", "id", "u", "error"].map((k) => [k, String(d[k] ?? "").slice(0, 4000)]));
+        ok = !!this.onBot?.(limpio);
+      } catch {
+        ok = false;
+      }
+      res.writeHead(ok ? 200 : 400, { "content-type": "application/json" });
+      res.end(JSON.stringify({ ok }));
+    });
+  }
   cerrar() {
     for (const r of this.clientes) r.end();
     this.srv?.close();
@@ -160,3 +190,8 @@ const set=(i,t,p)=>{document.getElementById("i").textContent=i;document.getEleme
 try{const r=await fetch("/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({s:q.get("s"),at:q.get("at")})});
 if(!r.ok)throw 0;set("✓","¡Listo! Ya entraste","Vuelve a la app Xyro Streams. Puedes cerrar esta pestaña.")}
 catch(e){set("!","No se pudo conectar","Vuelve a la app y toca «Entrar con Google» otra vez.")}})()</script></body></html>`;
+
+const PAGINA_BOT = PAGINA_LOGIN.replace('fetch("/login"', 'fetch("/bot"')
+  .replace('body:JSON.stringify({s:q.get("s"),at:q.get("at")})', "body:JSON.stringify(Object.fromEntries(q))")
+  .replace("¡Listo! Ya entraste", "¡Listo! Bot conectado")
+  .replace("toca «Entrar con Google» otra vez", "toca «Conectar» otra vez");

@@ -338,7 +338,7 @@ $("#b-c2").onclick = () => {
   subPaso(3);
   pintarFoto($("#r-foto"));
   $("#r-nombre").textContent = nueva.nombre.trim();
-  $("#r-enlace").textContent = `creators.xyrostudio.net/fans/${nueva.slug}`;
+  $("#r-enlace").textContent = `fans.xyrostudio.net/fans/${nueva.slug}`;
 };
 $("#b-c3-atras").onclick = () => subPaso(2);
 $("#b-crear").onclick = async () => {

@@ -44,4 +44,21 @@ export class Config {
     if (this.safe?.isEncryptionAvailable()) this.set("token", { enc: this.safe.encryptString(v).toString("base64") });
     else this.set("token", { plain: v });
   }
+  // Otros datos sensibles (tokens del bot de moderación), cifrados igual que el token.
+  getSecreto(k) {
+    const t = this.get(k);
+    if (!t) return null;
+    try {
+      const raw = t.enc && this.safe?.isEncryptionAvailable() ? this.safe.decryptString(Buffer.from(t.enc, "base64")) : t.plain;
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+  setSecreto(k, v) {
+    if (!v) return this.set(k, null);
+    const raw = JSON.stringify(v);
+    if (this.safe?.isEncryptionAvailable()) this.set(k, { enc: this.safe.encryptString(raw).toString("base64") });
+    else this.set(k, { plain: raw });
+  }
 }

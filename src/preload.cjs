@@ -16,6 +16,10 @@ contextBridge.exposeInMainWorld("xyro", {
   desconectar: (plataforma) => ipcRenderer.invoke("desconectar", plataforma),
   accion: (a, d) => ipcRenderer.invoke("accion", a, d),
   refrescarPanel: () => ipcRenderer.invoke("refrescarPanel"),
+  modCfg: (cambios) => ipcRenderer.invoke("modCfg", cambios),
+  botConectar: (p) => ipcRenderer.invoke("botConectar", p),
+  botQuitar: (p) => ipcRenderer.invoke("botQuitar", p),
+  botProbar: (p) => ipcRenderer.invoke("botProbar", p),
   alertasCfg: (ev, cambios) => ipcRenderer.invoke("alertasCfg", ev, cambios),
   elegirSonido: () => ipcRenderer.invoke("elegirSonido"),
   probarAlertaEv: (ev) => ipcRenderer.invoke("probarAlertaEv", ev),
@@ -48,5 +52,6 @@ contextBridge.exposeInMainWorld("xyro", {
     aviso: escuchar("aviso"),
     cuenta: escuchar("cuenta"),
     panel: escuchar("panel"),
+    bot: escuchar("bot"),
   },
 });

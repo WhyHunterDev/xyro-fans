@@ -65,7 +65,9 @@ export class Twitch extends Conector {
             const nombre = m.tags["display-name"] || usuario;
             const bits = Number(m.tags.bits || 0);
             if (bits > 0) this.evento({ tipo: "gift", usuario, nombre, cantidad: bits, detalle: `${bits} bits` });
-            this.evento({ tipo: "chat", usuario, nombre, texto: m.text });
+            const b = String(m.tags.badges || "");
+            const rol = { dueno: /broadcaster\//.test(b), mod: m.tags.mod === "1" || /moderator\//.test(b), sub: m.tags.subscriber === "1" || /subscriber\//.test(b), vip: /vip\//.test(b) };
+            this.evento({ tipo: "chat", usuario, nombre, texto: m.text, id: m.tags.id, uid: m.tags["user-id"], canalId: m.tags["room-id"], rol });
           } else if (m.command === "USERNOTICE" && SUBS.has(m.tags["msg-id"])) {
             const usuario = m.tags.login;
             this.evento({ tipo: "sub", usuario, nombre: m.tags["display-name"] || usuario, detalle: m.tags["msg-id"] });
