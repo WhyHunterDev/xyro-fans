@@ -1,4 +1,4 @@
-// Ventana principal de Xyro Streams. Todo texto que viene de fans o de chats se pone con textContent.
+// Ventana principal de Xyro Club. Todo texto que viene de fans o de chats se pone con textContent.
 "use strict";
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -70,6 +70,7 @@ function pintar() {
   pintarAjustes(c);
   if (E.panel) pintarPanel(E.panel);
   window.XyroJuego?.pintar();
+  window.XyroXyrito?.pintar();
   pintarOverlays();
   pintarContadores(E.contadores);
   pintarUpd();
@@ -161,6 +162,8 @@ function pintarConector(e) {
   const on = e.estado !== "apagado";
   btn.textContent = on ? "Desconectar" : "Conectar";
   btn.classList.toggle("sec", on);
+  if (box.dataset.on !== String(on)) $(".manual", box).open = on; // conectado: «Desconectar» queda a la vista
+  box.dataset.on = String(on);
   const ofi = E?.oficiales?.[e.plataforma];
   const ok = $(".oficial-ok", box);
   ok.hidden = !ofi;
@@ -380,11 +383,23 @@ X.on.cuenta((c) => {
 });
 $("#b-ver-web").onclick = () => X.abrir(webUrl());
 
-$$(".lado [data-tab]").forEach((b) =>
+// Menú: 5 botones + Ajustes. Los que agrupan (data-grupo) abren la última sección usada de su fila.
+$$("[data-tab]").forEach((b) =>
   b.addEventListener("click", () => {
-    $$(".lado [data-tab]").forEach((x) => x.classList.toggle("on", x === b));
+    const sub = b.closest(".subnav");
+    $$(".subnav").forEach((x) => (x.hidden = x !== sub));
+    if (sub) $$("button", sub).forEach((x) => x.classList.toggle("on", x === b));
+    $$(".lado button").forEach((x) => x.classList.toggle("on", x === b || (!!sub && x.dataset.grupo === sub.dataset.sub)));
     $$(".tab").forEach((t) => (t.hidden = t.id !== `t-${b.dataset.tab}`));
+    if (b.dataset.g) $$(".gsec").forEach((s) => (s.hidden = s.id !== b.dataset.g));
     if (b.dataset.tab === "actualizaciones") pintarNovedades();
+    $("main").scrollTop = 0;
+  }),
+);
+$$("[data-grupo]").forEach((b) =>
+  b.addEventListener("click", () => {
+    const sub = $(`.subnav[data-sub="${b.dataset.grupo}"]`);
+    ($("button.on", sub) || $("button", sub)).click();
   }),
 );
 $$("#seg-top button").forEach((b) =>
@@ -454,7 +469,6 @@ $$(".plat").forEach((box) => {
 });
 
 // ---------- Actualizaciones ----------
-$("#b-ver").onclick = () => irA("actualizaciones");
 $("#b-conectar-top").onclick = () => irA("vivo");
 $("#com-chip").onclick = () => irA("gestionar", "g-perfil");
 $("#b-plegar").onclick = () => {
@@ -502,16 +516,15 @@ $("#b-desvincular").onclick = async (ev) => {
   b.textContent = "Cerrar sesión en esta PC";
   E = await X.desvincular();
   $$(".plat input").forEach((i) => (i.value = ""));
-  $$("#l-feed, #l-puntos").forEach((l) => l.replaceChildren(el("li", "vacio", "Conecta un live para ver la actividad aquí.")));
+  [$("#l-puntos")].forEach((l) => l.replaceChildren(el("li", "vacio", "Conecta un live para ver la actividad aquí.")));
   pintar();
 };
 
 // ---------- Ir a una pestaña ----------
 function irA(tab, sec) {
-  const b = $(`.lado [data-tab="${tab}"]`);
+  const b = (sec && $(`#seg-g button[data-g="${sec}"]`)) || $(`[data-tab="${tab}"]`);
   if (b) b.click();
   if (sec) {
-    $(`#seg-g button[data-g="${sec}"]`)?.click();
     if (sec === "g-votaciones") $("#vo-texto").focus();
     if (sec === "g-publicar") $("#p-texto").focus();
   }
@@ -535,12 +548,6 @@ async function accion(btn, nombre, datos, errSel, okMsg) {
     if (btn) btn.disabled = false;
   }
 }
-$$("#seg-g button").forEach((b) =>
-  b.addEventListener("click", () => {
-    $$("#seg-g button").forEach((x) => x.classList.toggle("on", x === b));
-    $$(".gsec").forEach((s) => (s.hidden = s.id !== b.dataset.g));
-  }),
-);
 $("#p-texto").addEventListener("input", (e) => ($("#p-cuenta").textContent = `${e.target.value.length}/2000`));
 $$("[data-idea]").forEach(
   (b) =>
@@ -673,7 +680,6 @@ function pintarAjustes(c) {
   $("#aj-nombre").textContent = c.nombre || "Mi comunidad";
   $("#aj-slug").textContent = c.slug ? `/fans/${c.slug}` : "";
   $("#aj-foto").replaceWith(Object.assign(avatar(c.nombre, c.foto_url), { id: "aj-foto" }));
-  $("#aj-ver").textContent = E.version;
   const P = E.prefs || {};
   $$("[data-pref]").forEach((i) => {
     if (document.activeElement !== i) i.checked = !!P[i.dataset.pref];
@@ -688,7 +694,6 @@ $("#aj-web").onclick = () => X.abrir(webUrl());
 $("#aj-copiar").onclick = () => X.copiar(webUrl()).then(() => toast("Enlace copiado. Compártelo en tus redes."));
 $("#aj-discord").onclick = () => X.abrir("https://discord.gg/R39CwRC2bP");
 $("#aj-datos").onclick = () => X.abrirDatos();
-$("#aj-upd").onclick = () => irA("actualizaciones");
 
 // ---------- Eventos del proceso principal ----------
 X.on.estado((e) => {
@@ -706,14 +711,6 @@ X.on.panel((P) => {
 });
 X.on.contadores(pintarContadores);
 X.on.aviso(toast);
-X.on.feed((f) => {
-  if (f.tipo === "like") return;
-  const li = el("li");
-  li.append(el("span", `tag ${f.plataforma}`, f.plataforma), el("span", "u", f.nombre || f.usuario));
-  const txt = f.tipo === "chat" ? f.texto : f.tipo === "gift" ? `🎁 ${f.detalle || "regalo"}` : f.tipo === "sub" ? `⭐ ${f.detalle || "sub"}` : "➕ te siguió";
-  li.append(el("span", "t", txt));
-  agregarFeed("#l-feed", li);
-});
 X.on.puntos((h) => {
   const li = el("li");
   li.append(el("span", `tag ${h.plataforma}`, h.plataforma), el("span", "u", h.fan?.alias || h.usuario));
@@ -725,5 +722,5 @@ X.on.puntos((h) => {
 (async () => {
   E = await X.estado();
   pintar();
-  ["#l-feed", "#l-puntos"].forEach((s) => $(s).append(el("li", "vacio", "Conecta un live para ver la actividad aquí.")));
+  $("#l-puntos").append(el("li", "vacio", "Conecta un live para ver la actividad aquí."));
 })();

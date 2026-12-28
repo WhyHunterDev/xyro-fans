@@ -210,6 +210,6 @@
       cargando = false;
     }
   }
-  $('.lado [data-tab="vault"]').addEventListener("click", () => setTimeout(cargar, 0));
+  $('[data-tab="vault"]').addEventListener("click", () => setTimeout(cargar, 0));
   window.XyroVault = { cargar };
 })();

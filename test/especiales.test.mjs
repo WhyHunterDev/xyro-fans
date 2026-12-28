@@ -29,6 +29,12 @@ test("servidor: /overlay/x/<id>, archivos comunes y nada fuera de la carpeta", a
     assert.match(r.headers.get("content-type"), /text\/html/);
     assert.equal((await get("/overlay/x/xo.js")).status, 200);
     assert.equal((await get("/overlay/x/catalogo.json")).status, 200);
+    assert.equal((await get("/overlay/x/xyrito")).status, 200);
+    for (let i = 1; i <= 5; i++) {
+      r = await get(`/overlay/x/xyrito-${i}.webp`);
+      assert.equal(r.status, 200);
+      assert.equal(r.headers.get("content-type"), "image/webp");
+    }
     assert.equal((await get("/overlay/x/no-existe")).status, 404);
     assert.equal((await get("/overlay/x/..%2Fmain")).status, 404);
     assert.equal((await get("/overlay/top")).status, 200);

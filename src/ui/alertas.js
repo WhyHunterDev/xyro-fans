@@ -378,7 +378,7 @@
     X.copiar(`${E.overlay}/overlay/alertas`);
     toast("Enlace copiado. En OBS: Fuente → Navegador → pega el enlace (800 × 300).");
   };
-  $('.lado [data-tab="alertas"]').addEventListener("click", () =>
+  $('[data-tab="alertas"]').addEventListener("click", () =>
     setTimeout(() => {
       montarVista();
       ajustar();

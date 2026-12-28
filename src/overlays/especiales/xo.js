@@ -1,4 +1,4 @@
-// Xyro Streams · overlays especiales. Sin librerías. Todo se configura por la URL:
+// Xyro Club · overlays especiales. Sin librerías. Todo se configura por la URL:
 //   ?t=texto&s=subtexto&c=22d3ee&c2=ff4d8d  (+ campos propios de cada overlay)
 // Dentro de la app (127.0.0.1) además leen los datos de tu comunidad desde /datos.
 (() => {

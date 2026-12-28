@@ -1,5 +1,5 @@
 {
-  "nota": "Overlays especiales de Xyro Streams. Fuente única: la web los copia a public/ov con `npm run overlays` y la app los sirve en /overlay/x/<id>.",
+  "nota": "Overlays especiales de Xyro Club. Fuente única: la web los copia a public/ov con `npm run overlays` y la app los sirve en /overlay/x/<id>.",
   "colores": [
     "c",
     "c2"

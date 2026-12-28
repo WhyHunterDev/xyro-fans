@@ -45,6 +45,7 @@ contextBridge.exposeInMainWorld("xyro", {
   elegirCarta: () => ipcRenderer.invoke("elegirCarta"),
   canalOficial: (p) => ipcRenderer.invoke("canalOficial", p),
   juego: (a, d) => ipcRenderer.invoke("juego", a, d),
+  xyrito: (d) => ipcRenderer.invoke("xyrito", d),
   guia: (k, v) => ipcRenderer.invoke("guia", k, v),
   vault: (a, d) => ipcRenderer.invoke("vault", a, d),
   on: {
@@ -61,5 +62,6 @@ contextBridge.exposeInMainWorld("xyro", {
     carta: escuchar("carta"),
     juego: escuchar("juego"),
     guia: escuchar("guia"),
+    mascota: escuchar("mascota"),
   },
 });

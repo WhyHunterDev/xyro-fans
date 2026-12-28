@@ -1,4 +1,4 @@
-// Llamadas al servidor de Xyro Streams (la web). Usa fetch de Node/Electron.
+// Llamadas al servidor de Xyro Club (la web). Usa fetch de Node/Electron.
 export class Api {
   constructor(config, version) {
     this.config = config;
@@ -44,6 +44,9 @@ export class Api {
   }
   juego(accion, datos = {}) {
     return this.req("/api/fans/app/juego", { method: "POST", body: { accion, datos } });
+  }
+  xyrito(accion, datos = {}) {
+    return this.req("/api/fans/app/xyrito", { method: "POST", body: { accion, datos } });
   }
   eventos(eventos) {
     return this.req("/api/fans/eventos", { method: "POST", body: { eventos } });

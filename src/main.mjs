@@ -1,4 +1,4 @@
-// Xyro Streams para Windows — proceso principal.
+// Xyro Club para Windows — proceso principal.
 import { app, BrowserWindow, ipcMain, shell, clipboard, safeStorage, net, Menu, dialog, nativeImage } from "electron";
 import { randomBytes } from "node:crypto";
 import os from "node:os";
@@ -23,7 +23,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const VERSION = app.getVersion();
 
 // La app se llamó «Xyro Fans» hasta la 0.4.1. Sus datos (sesión, ajustes, overlays, medios)
-// siguen en la carpeta vieja para que nadie pierda nada al pasar a Xyro Streams.
+// siguen en la carpeta vieja para que nadie pierda nada al pasar a Xyro Club.
 app.setPath("userData", path.join(app.getPath("appData"), "Xyro Fans"));
 
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -301,7 +301,7 @@ function moderar(e) {
   const fila = { p, usuario: e.nombre || e.usuario, texto: String(e.texto || "").slice(0, 140), regla: r.regla, accion, seg: r.seg };
   anotarMod(fila);
   if (accion !== "ocultar") {
-    const motivo = `Xyro Streams: ${NOMBRE_REGLA[r.regla] || r.regla}`;
+    const motivo = `Xyro Club: ${NOMBRE_REGLA[r.regla] || r.regla}`;
     (async () => {
       try {
         if (accion === "borrar") await bot.borrar(p, e);
@@ -490,11 +490,32 @@ async function refrescarPanel() {
   return panel;
 }
 
+// ---------- Xyrito, la mascota de la comunidad ----------
+let mascota = null; // { nombre, color, etapa, xp, desde, hasta, hoy }
+let mascotaEn = 0;
+function publicarDatos() {
+  overlay.setDatos({ ...datos, metas: panel?.metas || [], servidor: config.servidor, mascota });
+}
+async function refrescarMascota() {
+  if (!config.token || Date.now() - mascotaEn < 55_000) return;
+  mascotaEn = Date.now();
+  try {
+    const r = await api.xyrito("leer");
+    if (!r.mascota) return;
+    const subio = mascota && r.mascota.etapa > mascota.etapa;
+    mascota = r.mascota;
+    enviarUI("mascota", mascota);
+    if (subio) enviarUI("aviso", `🐺 ¡${mascota.nombre} evolucionó!`);
+  } catch {
+    /* sin internet: queda el anterior */
+  }
+}
+
 async function refrescarDatos() {
   if (!config.token) return null;
   try {
-    datos = await api.yo();
-    overlay.setDatos({ ...datos, metas: panel?.metas || [], servidor: config.servidor });
+    [datos] = await Promise.all([api.yo(), refrescarMascota()]);
+    publicarDatos();
     enviarUI("datos", datos);
   } catch (e) {
     if (e.status === 401) {
@@ -524,6 +545,7 @@ function estadoApp() {
     panel,
     juego,
     guia: guia(),
+    mascota,
     overlay: overlay?.puerto ? `http://127.0.0.1:${overlay.puerto}` : null,
     conectores: Object.fromEntries(Object.entries(conectores).map(([k, c]) => [k, c.ultimoEstado ?? { estado: "apagado" }])),
     contadores: { ...motor.contadores, cola: motor.cola.length },
@@ -546,6 +568,8 @@ async function limpiarComunidad() {
   datos = null;
   panel = null;
   juego = null;
+  mascota = null;
+  mascotaEn = 0;
   pedidosVistos = null;
   overlay?.setDatos({});
 }
@@ -784,6 +808,14 @@ function registrarIpc() {
     await refrescarJuego();
     return estadoApp();
   });
+  ipcMain.handle("xyrito", async (_e, d) => {
+    const r = await api.xyrito("guardar", { nombre: String(d?.nombre || "").slice(0, 40), color: String(d?.color || "cian") });
+    if (r.ok === false || !r.mascota) throw new Error(r.motivo || "No se pudo guardar.");
+    mascota = r.mascota;
+    publicarDatos();
+    enviarUI("mascota", mascota);
+    return mascota;
+  });
   ipcMain.handle("guia", (_e, k, v) => {
     guiaSet(String(k), v);
     return guia();
@@ -887,7 +919,7 @@ function registrarIpc() {
     return estadoBot();
   });
   ipcMain.handle("botProbar", async (_e, p) => {
-    await bot.decir(p, "🛡 El bot de Xyro Streams está conectado.");
+    await bot.decir(p, "🛡 El bot de Xyro Club está conectado.");
     return true;
   });
   ipcMain.handle("alertasCfg", (_e, ev, cambios) => {
@@ -945,7 +977,7 @@ function crearVentana() {
     minWidth: 940,
     minHeight: 620,
     backgroundColor: "#09090B",
-    title: "Xyro Streams",
+    title: "Xyro Club",
     icon: path.join(__dirname, "..", "build", "icon.png"),
     autoHideMenuBar: true,
     webPreferences: {

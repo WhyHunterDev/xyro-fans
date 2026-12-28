@@ -1,4 +1,4 @@
-// Motor de eventos de Xyro Streams (sin Electron, se puede probar con node --test).
+// Motor de eventos de Xyro Club (sin Electron, se puede probar con node --test).
 // Recibe eventos ya normalizados de TikTok/Twitch/Kick y arma los eventos que
 // entiende el servidor (/api/fans/eventos). Los topes reales los pone la base;
 // aquí solo se evita mandar ruido (spam de likes, comentarios seguidos, etc.).

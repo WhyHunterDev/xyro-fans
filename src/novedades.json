@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.7.0",
+    "fecha": "2026-12-28",
+    "titulo": "Xyrito, el lobo de tu comunidad, y un menú más simple",
+    "cambios": [
+      "Ahora somos Xyro Club. Es la misma app, con tu misma cuenta y tus mismos enlaces de OBS.",
+      "Nuevo: tu comunidad tiene su propio Xyrito. Ponle nombre y color; crece con los puntos de todos tus fans, de cachorro a legendario, y nunca retrocede.",
+      "Xyrito en tu live: copia su enlace en OBS y celebra cuando te siguen, te regalan o se suscriben. Se duerme si nadie escribe y saluda a quien ponga !xyrito en el chat.",
+      "Menú de 5 botones en vez de 11: Inicio, Mi comunidad, Xyrito, En vivo y Overlays.",
+      "Overlays, packs por temática y pantallas 3D, cada uno en su sección para encontrarlos rápido.",
+      "Conectar tu canal a mano y los filtros de la voz quedan plegados: solo ves lo que usas."
+    ]
+  },
+  {
     "version": "0.6.0",
     "fecha": "2026-12-28",
     "titulo": "Conecta tu live con tu cuenta oficial",

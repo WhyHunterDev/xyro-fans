@@ -28,10 +28,10 @@ jobs:
           R="${{ github.repository }}"
           if ! gh release view xyro-fans --repo "$R" >/dev/null 2>&1; then
             gh release create xyro-fans --repo "$R" --target "${{ github.sha }}" --latest=false \
-              --title "Xyro Streams para Windows" --notes "Instalador de Xyro Streams. Descarga: XyroStreams-Setup.exe"
+              --title "Xyro Club para Windows" --notes "Instalador de Xyro Club. Descarga: XyroStreams-Setup.exe"
           fi
           # Copia con el nombre viejo para que los enlaces antiguos sigan bajando la versión nueva.
           cp dist/XyroStreams-Setup.exe dist/XyroFans-Setup.exe
           gh release upload xyro-fans dist/XyroStreams-Setup.exe dist/XyroStreams-Setup.exe.blockmap dist/XyroFans-Setup.exe dist/latest.yml --repo "$R" --clobber
-          gh release edit xyro-fans --repo "$R" --title "Xyro Streams para Windows"
-          gh release edit xyro-fans --repo "$R" --notes "Xyro Streams $V para Windows (build ${{ github.run_number }}). Descarga: XyroStreams-Setup.exe"
+          gh release edit xyro-fans --repo "$R" --title "Xyro Club para Windows"
+          gh release edit xyro-fans --repo "$R" --notes "Xyro Club $V para Windows (build ${{ github.run_number }}). Descarga: XyroStreams-Setup.exe"

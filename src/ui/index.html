@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data: http://127.0.0.1:*; style-src 'self'; script-src 'self'; connect-src 'self'; frame-src http://127.0.0.1:*">
-<title>Xyro Streams</title>
+<title>Xyro Club</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -14,7 +14,7 @@
     <!-- Paso: entrar -->
     <div id="p-entrar" class="paso">
       <img src="logo.svg" alt="" class="vin-logo">
-      <h1>Xyro <span class="neon">Streams</span></h1>
+      <h1>Xyro <span class="neon">Club</span></h1>
       <p class="sub">Tu comunidad, tus tops y tus lives en un solo lugar.</p>
       <ul class="beneficios">
         <li><span>🏆</span>Tops de tus fans más fieles, con o sin live</li>
@@ -96,6 +96,8 @@
   <defs>
     <symbol id="i-inicio" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="8" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="15" width="7" height="6" rx="2"/></symbol>
     <symbol id="i-gestionar" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+    <symbol id="i-gente" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.5c.5-3.6 3-5.6 6.2-5.6s5.700 2 6.200 5.600M15.500 4.900a3.400 3.400 0 0 1 0 6.200M17.800 14.300c1.900.8 3.100 2.600 3.400 5.200"/></symbol>
+    <symbol id="i-lobo" viewBox="0 0 24 24"><path d="M4 3l4.200 3.600a9 9 0 0 1 7.600 0L20 3l.6 8.500-3.300 4.700L12 21l-5.300-4.800L3.400 11.500z"/><path d="M8.300 11.300l1.900 1M15.700 11.300l-1.900 1M10.800 16.300L12 17.300l1.200-1z"/></symbol>
     <symbol id="i-novedades" viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
     <symbol id="i-vivo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></symbol>
     <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></symbol>
@@ -117,27 +119,18 @@
 </svg>
 <section id="v-app" class="vista app" hidden>
   <aside class="lado">
-    <div class="marca"><img src="logo.svg" alt=""><span class="txt">Xyro <b class="neon">Streams</b></span><button id="b-plegar" class="icono-btn" type="button" title="Plegar menú"><svg class="ic"><use href="#i-plegar"/></svg></button></div>
+    <div class="marca"><img src="logo.svg" alt=""><span class="txt">Xyro <b class="neon">Club</b></span><button id="b-plegar" class="icono-btn" type="button" title="Plegar menú"><svg class="ic"><use href="#i-plegar"/></svg></button></div>
     <nav>
-      <p class="nav-sec">Fans</p>
-      <button data-tab="comunidad" class="on"><svg class="ic"><use href="#i-inicio"/></svg><span>Mi comunidad</span></button>
-      <button data-tab="gestionar"><svg class="ic"><use href="#i-gestionar"/></svg><span>Gestionar</span><span id="dot-premios" class="dot"></span></button>
-      <button data-tab="vault"><svg class="ic"><use href="#i-carta"/></svg><span>Cartas Vault</span></button>
-      <p class="nav-sec">En vivo</p>
-      <button data-tab="vivo"><svg class="ic"><use href="#i-vivo"/></svg><span>Conexiones</span><span id="dot-vivo" class="dot"></span></button>
-      <button data-tab="chat"><svg class="ic"><use href="#i-chat"/></svg><span>Chat y TTS</span><span id="dot-voz" class="dot"></span></button>
-      <p class="nav-sec">Bots</p>
-      <button data-tab="bots"><svg class="ic"><use href="#i-escudo"/></svg><span>Moderación</span><span id="dot-bot" class="dot"></span></button>
-      <p class="nav-sec">Overlays</p>
-      <button data-tab="alertas"><svg class="ic"><use href="#i-alertas"/></svg><span>Alertas</span></button>
-      <button data-tab="overlays"><svg class="ic"><use href="#i-overlays"/></svg><span>Overlays OBS</span></button>
-      <button data-tab="estudio"><svg class="ic"><use href="#i-estudio"/></svg><span>Estudio</span></button>
+      <button data-tab="comunidad" class="on"><svg class="ic"><use href="#i-inicio"/></svg><span>Inicio</span></button>
+      <button data-grupo="gente"><svg class="ic"><use href="#i-gente"/></svg><span>Mi comunidad</span><span id="dot-premios" class="dot"></span></button>
+      <button data-tab="xyrito"><svg class="ic"><use href="#i-lobo"/></svg><span>Xyrito</span></button>
+      <button data-grupo="envivo"><svg class="ic"><use href="#i-vivo"/></svg><span>En vivo</span><span id="dot-vivo" class="dot"></span></button>
+      <button data-grupo="obs"><svg class="ic"><use href="#i-overlays"/></svg><span>Overlays</span></button>
     </nav>
     <div class="lado-pie">
-      <button data-tab="actualizaciones" class="nav-suelto"><svg class="ic"><use href="#i-novedades"/></svg><span>Novedades</span><span id="dot-upd" class="dot"></span></button>
       <button data-tab="ajustes" class="nav-suelto"><svg class="ic"><use href="#i-ajustes"/></svg><span>Ajustes</span></button>
       <div id="upd" class="upd" hidden></div>
-      <button id="b-ver" class="ver-chip" type="button" title="Actualizaciones"><span>v<span id="ver"></span></span><svg class="ic ver-ico"><use href="#i-recargar"/></svg></button>
+      <button id="b-ver" class="ver-chip" type="button" data-tab="actualizaciones" title="Novedades y actualizaciones"><span>v<span id="ver"></span> · Novedades</span><span id="dot-upd" class="dot"></span><svg class="ic ver-ico"><use href="#i-recargar"/></svg></button>
     </div>
   </aside>
 
@@ -150,6 +143,28 @@
     </div>
   </header>
   <main>
+    <!-- Secciones de cada grupo del menú (una sola fila, sin pestañas dentro de pestañas) -->
+    <div class="subnav" data-sub="gente" id="seg-g" hidden>
+      <button data-tab="gestionar" data-g="g-publicar" class="on">📣 Publicar</button>
+      <button data-tab="gestionar" data-g="g-premios">🎁 Premios<span id="n-pedidos" class="n-pedidos" hidden></span></button>
+      <button data-tab="gestionar" data-g="g-votaciones">📊 Votaciones</button>
+      <button data-tab="gestionar" data-g="g-metas">🎯 Metas</button>
+      <button data-tab="vault">🃏 Cartas</button>
+      <button data-tab="gestionar" data-g="g-fans">🛡️ Fans</button>
+      <button data-tab="gestionar" data-g="g-perfil">✏️ Perfil</button>
+    </div>
+    <div class="subnav" data-sub="envivo" hidden>
+      <button data-tab="vivo">🔴 Conexiones</button>
+      <button data-tab="chat">💬 Chat y voz<span id="dot-voz" class="dot"></span></button>
+      <button data-tab="bots">🛡️ Moderación<span id="dot-bot" class="dot"></span></button>
+    </div>
+    <div class="subnav" data-sub="obs" hidden>
+      <button data-tab="overlays" data-o="ov-esenciales" class="on">🎬 Overlays</button>
+      <button data-tab="overlays" data-o="ov-packs">🎨 Packs</button>
+      <button data-tab="overlays" data-o="ov-3d">🧊 Pantallas 3D</button>
+      <button data-tab="alertas">🔔 Alertas</button>
+      <button data-tab="estudio">✨ Estudio</button>
+    </div>
     <!-- Comunidad -->
     <div class="tab" id="t-comunidad">
       <header class="cab">
@@ -157,16 +172,17 @@
         <button id="b-guia" class="btn sec" type="button" hidden>¿Cómo funciona?</button>
         <button id="b-ver-web" class="btn sec" type="button">Ver en la web ↗</button>
       </header>
+      <div class="ini-hero">
+        <button class="ini-xy" type="button" data-ir="xyrito" title="Ver a tu Xyrito"><span class="xy-marco" id="ini-xy"></span>
+          <span class="ini-xy-txt"><b id="ini-xy-n"></b><span class="muted chico" id="ini-xy-e"></span><span class="xy-barra"><i id="ini-xy-b"></i></span><span class="muted chico" id="ini-xy-f"></span></span></button>
+        <div class="rapidos">
+          <button type="button" data-ir="gestionar" data-sec="g-publicar"><span>📣</span>Publicar</button>
+          <button type="button" data-ir="gestionar" data-sec="g-votaciones"><span>📊</span>Votación</button>
+          <button type="button" id="b-invitar"><span>💌</span>Invitar fans</button>
+        </div>
+      </div>
       <section id="guia" class="guia" hidden></section>
       <button id="c-pedidos" class="c-pedidos" type="button" hidden></button>
-      <div class="rapidos">
-        <button type="button" data-ir="gestionar" data-sec="g-publicar"><span>📣</span>Publicar</button>
-        <button type="button" data-ir="gestionar" data-sec="g-votaciones"><span>📊</span>Votación</button>
-        <button type="button" data-ir="gestionar" data-sec="g-premios"><span>🎁</span>Premios</button>
-        <button type="button" data-ir="gestionar" data-sec="g-metas"><span>🎯</span>Nueva meta</button>
-        <button type="button" data-ir="gestionar" data-sec="g-fans"><span>🛡️</span>Moderar fans</button>
-        <button type="button" data-ir="overlays"><span>🎬</span>Overlays</button>
-      </div>
       <div id="c-metas" class="metas-lista"></div>
       <div class="stats">
         <div class="stat"><p class="n" id="s-fans">0</p><p class="muted">fans</p></div>
@@ -197,17 +213,36 @@
       </div>
     </div>
 
+    <!-- Xyrito, la mascota de la comunidad -->
+    <div class="tab" id="t-xyrito" hidden>
+      <header class="cab"><h2>Xyrito</h2><p class="muted">El lobo de tu comunidad. Crece con los puntos de todos tus fans y nunca retrocede.</p></header>
+      <div class="xy-cuerpo">
+        <div class="card xy-escena"><div class="xy-marco" id="xy-marco"></div></div>
+        <div class="xy-lado">
+          <div class="card">
+            <div class="xy-prog"><b id="xy-etapa"></b><span class="muted chico" id="xy-hoy"></span></div>
+            <div class="xy-barra"><i id="xy-barra"></i></div>
+            <p class="muted chico" id="xy-falta"></p>
+          </div>
+          <div class="card">
+            <label class="campo"><span>Nombre</span><input id="xy-nombre" maxlength="20" placeholder="Xyrito" spellcheck="false"></label>
+            <p class="al-lbl">Color</p>
+            <div class="xy-colores" id="xy-colores"></div>
+            <div class="fila fin"><p class="error" id="xy-error"></p><button id="xy-guardar" class="btn" type="button">Guardar</button></div>
+          </div>
+          <div class="card">
+            <div class="card-cab"><h3>En tu live</h3></div>
+            <p class="muted chico">Celebra cuando te siguen, te regalan o se suscriben. Si nadie escribe, se duerme. En el chat lo llaman con <b>!xyrito</b>.</p>
+            <div class="xy-colores" id="xy-aura"></div>
+            <button id="xy-copiar" class="btn" type="button">Copiar enlace para OBS</button>
+          </div>
+        </div>
+      </div>
+      <div class="xy-etapas" id="xy-etapas"></div>
+    </div>
+
     <!-- Gestionar -->
     <div class="tab" id="t-gestionar" hidden>
-      <header class="cab"><h2>Gestionar</h2><p class="muted">Lo que hagas aquí lo ven tus fans en la web al toque.</p></header>
-      <div class="seg grande" id="seg-g">
-        <button data-g="g-publicar" class="on">📣 Publicar</button>
-        <button data-g="g-premios">🎁 Premios<span id="n-pedidos" class="n-pedidos" hidden></span></button>
-        <button data-g="g-votaciones">📊 Votaciones</button>
-        <button data-g="g-metas">🎯 Metas</button>
-        <button data-g="g-fans">🛡️ Fans</button>
-        <button data-g="g-perfil">✏️ Perfil</button>
-      </div>
 
       <section class="gsec" id="g-publicar">
         <div class="card">
@@ -312,8 +347,8 @@
           <div class="plat-cab"><span class="ico tiktok"><svg><use href="#lg-tiktok"/></svg></span><b>TikTok</b><span class="estado"></span></div>
           <button class="b-oficial tiktok" type="button"><svg><use href="#lg-tiktok"/></svg><span>Iniciar sesión con TikTok</span></button>
           <p class="oficial-ok chico" hidden></p>
-          <p class="o-sep chico">o escribe tu usuario</p>
-          <div class="fila"><span class="pre">@</span><input placeholder="tu_usuario" spellcheck="false"><button class="btn mini">Conectar</button></div>
+          <details class="manual"><summary>Escribir tu usuario a mano</summary>
+          <div class="fila"><span class="pre">@</span><input placeholder="tu_usuario" spellcheck="false"><button class="btn mini">Conectar</button></div></details>
           <p class="det muted chico"></p>
           <div class="verif" hidden>
             <p class="chico">Para probar que <b class="v-usuario"></b> es tuyo, pon este código en tu biografía:</p>
@@ -327,8 +362,8 @@
           <div class="plat-cab"><span class="ico twitch"><svg><use href="#lg-twitch"/></svg></span><b>Twitch</b><span class="estado"></span></div>
           <button class="b-oficial twitch" type="button"><svg><use href="#lg-twitch"/></svg><span>Iniciar sesión con Twitch</span></button>
           <p class="oficial-ok chico" hidden></p>
-          <p class="o-sep chico">o escribe tu canal</p>
-          <div class="fila"><span class="pre">/</span><input placeholder="tu_canal" spellcheck="false"><button class="btn mini">Conectar</button></div>
+          <details class="manual"><summary>Escribir tu canal a mano</summary>
+          <div class="fila"><span class="pre">/</span><input placeholder="tu_canal" spellcheck="false"><button class="btn mini">Conectar</button></div></details>
           <p class="det muted chico"></p>
           <div class="verif" hidden>
             <p class="chico">Para probar que <b class="v-usuario"></b> es tuyo, pon este código en tu biografía:</p>
@@ -342,8 +377,8 @@
           <div class="plat-cab"><span class="ico kick"><svg><use href="#lg-kick"/></svg></span><b>Kick</b><span class="estado"></span></div>
           <button class="b-oficial kick" type="button"><svg><use href="#lg-kick"/></svg><span>Iniciar sesión con Kick</span></button>
           <p class="oficial-ok chico" hidden></p>
-          <p class="o-sep chico">o escribe tu canal</p>
-          <div class="fila"><span class="pre">/</span><input placeholder="tu_canal" spellcheck="false"><button class="btn mini">Conectar</button></div>
+          <details class="manual"><summary>Escribir tu canal a mano</summary>
+          <div class="fila"><span class="pre">/</span><input placeholder="tu_canal" spellcheck="false"><button class="btn mini">Conectar</button></div></details>
           <p class="det muted chico"></p>
           <div class="verif" hidden>
             <p class="chico">Para probar que <b class="v-usuario"></b> es tuyo, pon este código en tu biografía:</p>
@@ -362,15 +397,12 @@
         <span>🔗 <b id="c-vinculos">0</b> fans vinculados hoy</span>
         <span>⭐ <b id="c-enviados">0</b> puntos registrados</span>
       </div>
-      <div class="grid2">
-        <div class="card"><div class="card-cab"><h3>Chat en vivo</h3></div><ul id="l-feed" class="feed"></ul></div>
-        <div class="card"><div class="card-cab"><h3>Puntos para tus fans</h3></div><ul id="l-puntos" class="feed"></ul></div>
-      </div>
+      <div class="card"><div class="card-cab"><h3>Puntos para tus fans</h3></div><ul id="l-puntos" class="feed"></ul></div>
     </div>
 
     <!-- Chat unificado y bot de voz -->
     <div class="tab" id="t-chat" hidden>
-      <header class="cab"><h2>Chat y TTS</h2><p class="muted">Todo tu chat de TikTok, Twitch y Kick en un solo lugar, y un bot que lo lee en voz alta.</p></header>
+      <header class="cab"><h2>Chat y voz</h2><p class="muted">Todo tu chat de TikTok, Twitch y Kick en un solo lugar, y un bot que lo lee en voz alta.</p></header>
       <div class="ch-cuerpo">
         <div class="card ch-chat">
           <div class="ch-barra">
@@ -410,6 +442,7 @@
           <label class="ove-campo"><span>Volumen</span><div class="ove-rango"><input type="range" min="0" max="100" step="5" data-v="volumen"><b data-vb="volumen"></b></div></label>
           <label class="ove-campo"><span>Velocidad</span><div class="ove-rango"><input type="range" min="0.5" max="2" step="0.1" data-v="velocidad"><b data-vb="velocidad"></b></div></label>
           <label class="ove-campo"><span>Tono</span><div class="ove-rango"><input type="range" min="0.5" max="2" step="0.1" data-v="tono"><b data-vb="tono"></b></div></label>
+          <details class="mas"><summary>Más opciones</summary>
           <p class="ove-sec">Filtros</p>
           <label class="ove-campo linea">Ignorar comandos (!algo)<span class="ove-sw"><input type="checkbox" data-v="sinComandos"><i></i></span></label>
           <label class="ove-campo linea">Quitar enlaces<span class="ove-sw"><input type="checkbox" data-v="sinLinks"><i></i></span></label>
@@ -419,6 +452,7 @@
           <label class="ove-campo"><span>Regalos desde (monedas)</span><div class="ove-rango"><input type="range" min="1" max="500" step="1" data-v="minRegalo"><b data-vb="minRegalo"></b></div></label>
           <label class="ove-campo"><span>Palabras que no se leen (separadas por coma)</span><input id="v-bloq" maxlength="500" placeholder="spam, palabrota…"></label>
           <label class="ove-campo"><span>Usuarios que no se leen</span><input id="v-ignorar" maxlength="500" placeholder="nightbot, streamelements"></label>
+          </details>
         </div>
       </div>
     </div>
@@ -518,12 +552,12 @@
     <!-- Overlays -->
     <div class="tab" id="t-overlays" hidden>
       <header class="cab"><h2>Overlays para OBS</h2><p class="muted">Toca uno para cambiar su diseño. En OBS: Fuente → Navegador → pega el enlace.</p></header>
-      <div class="ovs" id="ovs"></div>
-      <header class="cab esp-cab"><h2>🎨 Packs por temática</h2><p class="muted">Marco de cámara, chat, alertas y pantallas con el mismo estilo. Elige un pack.</p></header>
+      <section id="ov-esenciales"><div class="ovs" id="ovs"></div></section>
+      <section id="ov-packs" hidden><p class="muted">Marco de cámara, chat, alertas y pantallas con el mismo estilo. Elige un pack.</p>
       <div class="pk-chips" id="pk-chips"></div><p class="muted chico" id="pk-desc"></p>
-      <div class="ovs" id="pk-lista"></div>
-      <header class="cab esp-cab"><h2>✨ Overlays 3D especiales</h2><p class="muted">Pantallas de inicio, pausa y final, marco de cámara, metas y más. Toca uno para personalizarlo y copiar su enlace.</p></header>
-      <div class="ovs" id="esp-lista"></div>
+      <div class="ovs" id="pk-lista"></div></section>
+      <section id="ov-3d" hidden><p class="muted">Pantallas de inicio, pausa y final, marco de cámara, metas y más.</p>
+      <div class="ovs" id="esp-lista"></div></section>
       <div class="ov-editor" id="esp-editor" hidden>
         <div class="ove-prev"><div class="ove-marco" id="esp-marco"></div></div>
         <div class="ove-panel">
@@ -582,7 +616,7 @@
         <div class="upd-fila">
           <img src="logo.svg" alt="" class="upd-logo">
           <div class="upd-info">
-            <p class="upd-ver">Xyro Streams <b>v<span id="u-ver"></span></b></p>
+            <p class="upd-ver">Xyro Club <b>v<span id="u-ver"></span></b></p>
             <p id="u-estado" class="muted"></p>
             <div id="u-barra" class="barra" hidden><i></i></div>
           </div>
@@ -607,14 +641,12 @@
         <div class="card ajuste-card">
           <h3>🚀 Al iniciar</h3>
           <label class="sw"><input type="checkbox" id="a-auto"> Conectar mis lives solo al abrir la app</label>
-          <label class="sw"><input type="checkbox" data-pref="iniciarWindows"> Abrir Xyro Streams al prender la PC</label>
+          <label class="sw"><input type="checkbox" data-pref="iniciarWindows"> Abrir Xyro Club al prender la PC</label>
           <label class="sw"><input type="checkbox" data-pref="iniciarOculto"> Abrirla minimizada</label>
         </div>
         <div class="card ajuste-card">
           <h3>🧰 Ayuda</h3>
           <div class="fila"><button id="aj-discord" class="btn mini sec" type="button">Soporte en Discord ↗</button><button id="aj-datos" class="btn mini sec" type="button">Carpeta de datos</button></div>
-          <button id="aj-overlays" class="btn mini sec" type="button">🎨 Diseño y sonido de los overlays</button>
-          <button id="aj-upd" class="btn mini sec" type="button">🔄 Actualizaciones · v<span id="aj-ver"></span></button>
         </div>
       </div>
     </div>
@@ -631,6 +663,7 @@
 <script src="bots.js"></script>
 <script src="vault.js"></script>
 <script src="juego.js"></script>
+<script src="xyrito.js"></script>
 <script src="especiales-catalogo.js"></script>
 <script src="especiales.js"></script>
 </body>

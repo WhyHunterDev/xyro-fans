@@ -175,6 +175,13 @@
     };
     recargar();
   }
+  $$("[data-o]").forEach((b) =>
+    b.addEventListener("click", () => {
+      if (!$("#esp-editor").hidden) $("#esp-cerrar").click();
+      $$("[data-o]").forEach((x) => ($("#" + x.dataset.o).hidden = x !== b));
+      setTimeout(pintar, 0);
+    }),
+  );
   $("#esp-cerrar").onclick = () => {
     soltar?.();
     soltar = null;
@@ -186,7 +193,6 @@
     pintado = null;
     pintar();
   };
-  document.querySelector('nav button[data-tab="overlays"]')?.addEventListener("click", () => setTimeout(pintar, 0));
   const vigilar = setInterval(() => {
     if (!$("#t-overlays")?.hidden && E?.overlay) pintar();
     if (pintado) clearInterval(vigilar);

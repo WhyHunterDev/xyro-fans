@@ -1,4 +1,4 @@
-// Packs temáticos de Xyro Streams: mismos colores, letra, partículas y adornos en todas las piezas
+// Packs temáticos de Xyro Club: mismos colores, letra, partículas y adornos en todas las piezas
 // (marco de cámara, chat, alertas y pantallas). Se elige con ?pack=neon|infierno|hielo|sakura.
 // Va después de xo.js. Los colores del pack se pueden cambiar con ?c= y ?c2= como siempre.
 (() => {

@@ -238,7 +238,6 @@ $("#ove-reset").onclick = async () => {
   abrirEditor(ovActual);
   toast("Diseño restablecido.");
 };
-$("#aj-overlays").onclick = () => irA("overlays");
 
 // ---------- Estudio de overlays ----------
 const TAM = { "9:16": [1080, 1920], "16:9": [1920, 1080], "1:1": [1080, 1080] };
@@ -792,7 +791,7 @@ document.addEventListener("keydown", (ev) => {
 });
 
 // Abrir el estudio al entrar a su pestaña
-$('nav button[data-tab="estudio"]').addEventListener("click", () => {
+$('[data-tab="estudio"]').addEventListener("click", () => {
   if (!ES.id || !ES.lista.length) iniciarEstudio();
   else requestAnimationFrame(pintarEstudio);
 });
