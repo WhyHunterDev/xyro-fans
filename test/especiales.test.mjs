@@ -37,5 +37,6 @@ test("servidor: /overlay/x/<id>, archivos comunes y nada fuera de la carpeta", a
 
 test("la app tiene el catálogo al día (npm run catalogo)", async () => {
   const { texto } = await import("../herramientas/catalogo.mjs");
-  assert.equal(fs.readFileSync(path.join(dir, "../ui/especiales-catalogo.js"), "utf8"), texto);
+  // En Windows git puede bajar el archivo con \r\n
+  assert.equal(fs.readFileSync(path.join(dir, "../ui/especiales-catalogo.js"), "utf8").replace(/\r\n/g, "\n"), texto);
 });
