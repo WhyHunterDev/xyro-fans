@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld("xyro", {
   desconectar: (plataforma) => ipcRenderer.invoke("desconectar", plataforma),
   accion: (a, d) => ipcRenderer.invoke("accion", a, d),
   refrescarPanel: () => ipcRenderer.invoke("refrescarPanel"),
+  vozCfg: (cambios) => ipcRenderer.invoke("vozCfg", cambios),
   overlayCfg: (id, cambios, guardar) => ipcRenderer.invoke("overlayCfg", id, cambios, guardar),
   guardarEscena: (e, guardar) => ipcRenderer.invoke("guardarEscena", e, guardar),
   borrarEscena: (id) => ipcRenderer.invoke("borrarEscena", id),

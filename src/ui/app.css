@@ -304,3 +304,39 @@ textarea:focus,select:focus{border-color:var(--neon)}
 @media (max-width:1250px){.es-cuerpo{grid-template-columns:210px minmax(0,1fr) 260px}}
 .card.es-capas{grid-template-columns:minmax(0,1fr)}#es-lista li{min-width:0}
 #es-lista li:not(:hover):not(.sel) .es-mini.mv{display:none}
+
+/* ---------- Chat unificado y bot de voz (0.5.2) ---------- */
+.ch-cuerpo{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.ch-chat{display:grid;gap:12px;padding:16px}
+.ch-barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ch-barra .seg{margin-left:0}
+.ch-barra .buscar{margin-left:auto;width:180px}
+.ch-stats{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.ch-stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+.ch-lista-caja{position:relative;height:calc(100vh - 290px);min-height:320px;overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--s1);scroll-behavior:smooth}
+.ch-lista{list-style:none;margin:0;padding:8px;display:grid;gap:2px}
+.ch-lista .vacio{color:var(--sub);text-align:center;padding:60px 20px;font-size:13px}
+.ch-m{padding:8px 10px;border-radius:12px;display:grid;gap:3px;animation:entra .18s ease}
+.ch-m:hover{background:var(--s2)}
+.ch-cab{display:flex;align-items:center;gap:7px;font-size:12px;min-width:0}
+.ch-cab .tag{font-size:10px;padding:1px 7px}
+.ch-n{color:hsl(var(--h,270) 85% 72%);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.ch-h{color:var(--sub);font-size:11px;margin-left:auto}
+.ch-leer{border:0;background:none;padding:0 2px;font-size:13px;opacity:0;cursor:pointer;transition:opacity .15s}
+.ch-m:hover .ch-leer{opacity:.85}
+.ch-t{font-size:14px;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+.ch-ic{margin-right:6px}
+.ch-m.apoyo{background:linear-gradient(90deg,#a855f71f,#ec48990f);border:1px solid #a855f733;margin:3px 0}
+.ch-m.apoyo.gift{background:linear-gradient(90deg,#facc1522,#f59e0b0d);border-color:#facc1544}
+.ch-m.apoyo .ch-t{font-weight:700}
+.ch-abajo{position:sticky;bottom:10px;left:50%;transform:translateX(-50%);display:block;margin:0 auto;border:0;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;color:#fff;background:var(--neon);box-shadow:0 6px 20px #a855f766;cursor:pointer}
+.ch-voz{display:grid;gap:12px;padding:16px;position:sticky;top:0;max-height:calc(100vh - 140px);overflow:auto}
+.ch-voz .card-cab{justify-content:space-between}
+.ch-voz .fila{display:flex;gap:6px;flex-wrap:wrap}
+.ch-ahora{display:flex;align-items:center;gap:10px;min-height:44px;padding:10px 12px;border-radius:14px;background:var(--s2);border:1px solid var(--line2);font-size:13px;line-height:1.35}
+.ch-onda{flex:none;width:18px;height:14px;background:linear-gradient(90deg,var(--neon) 0 3px,transparent 3px 5px,var(--pink) 5px 8px,transparent 8px 10px,var(--neon2) 10px 13px,transparent 13px 15px,var(--neon) 15px 18px);animation:onda .7s ease-in-out infinite alternate;border-radius:2px}
+@keyframes onda{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+.ch-voz select{width:100%}
+.ch-voz input:not([type]){width:100%}
+#dot-voz.live{background:var(--ok);box-shadow:none;animation:none}
+@media (max-width:980px){.ch-cuerpo{grid-template-columns:1fr}.ch-voz{position:static;max-height:none}}

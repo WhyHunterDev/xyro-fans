@@ -1,5 +1,35 @@
 [
   {
+    "version": "0.5.2",
+    "fecha": "2026-12-28",
+    "titulo": "Chat unificado y bot de voz",
+    "cambios": [
+      "Nueva pestaña «💬 Chat y voz»: el chat de TikTok, Twitch y Kick junto en una sola vista, con filtros, búsqueda y regalos destacados.",
+      "Bot de voz: lee en voz alta mensajes, regalos y subs con las voces de Windows. Gratis y sin internet.",
+      "Tú eliges qué lee, la voz, el volumen y la velocidad, y filtras comandos, enlaces, emojis, palabras y usuarios.",
+      "Con el botón 🔊 de cada mensaje lo lees cuando quieras, aunque el bot esté apagado."
+    ]
+  },
+  {
+    "version": "0.5.1",
+    "fecha": "2026-12-28",
+    "titulo": "Xyro Streams, con logo nuevo",
+    "cambios": [
+      "El nombre final es Xyro Streams y estrena logo en 3D.",
+      "Tu comunidad sigue en Xyro Fans, con el mismo link para tu bio."
+    ]
+  },
+  {
+    "version": "0.5.0",
+    "fecha": "2026-12-28",
+    "titulo": "Ahora somos Xyro Streams",
+    "cambios": [
+      "Xyro Fans ahora se llama Xyro Streams: tu app para el live, con tu comunidad, tus overlays y lo que viene.",
+      "Tu sesión, tus ajustes y tus overlays siguen igual; no tienes que hacer nada.",
+      "Tu comunidad sigue en Xyro Fans, con el mismo link para tu bio."
+    ]
+  },
+  {
     "version": "0.4.1",
     "fecha": "2026-12-28",
     "titulo": "Estudio más fino y actualizaciones rápidas",

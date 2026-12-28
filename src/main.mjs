@@ -1,4 +1,4 @@
-// Xyro Fans para Windows — proceso principal.
+// Xyro Streams para Windows — proceso principal.
 import { app, BrowserWindow, ipcMain, shell, clipboard, safeStorage, net, Menu, dialog, nativeImage } from "electron";
 import { randomBytes } from "node:crypto";
 import os from "node:os";
@@ -20,6 +20,10 @@ const { autoUpdater } = updaterPkg;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const VERSION = app.getVersion();
 
+// La app se llamó «Xyro Fans» hasta la 0.4.1. Sus datos (sesión, ajustes, overlays, medios)
+// siguen en la carpeta vieja para que nadie pierda nada al pasar a Xyro Streams.
+app.setPath("userData", path.join(app.getPath("appData"), "Xyro Fans"));
+
 if (!app.requestSingleInstanceLock()) app.quit();
 
 let win = null;
@@ -32,6 +36,31 @@ let panel = null; // comunidad, canales verificados, publicaciones, metas y miem
 // Preferencias de la app (Ajustes)
 const PREFS_BASE = { iniciarWindows: false, iniciarOculto: false };
 const prefs = () => ({ ...PREFS_BASE, ...(config.get("prefs") || {}) });
+// Bot de voz (lee el chat con las voces de Windows; nada sale de la PC)
+const VOZ_BASE = {
+  activo: false, chats: true, regalos: true, subs: true, follows: false, nombres: true,
+  plataformas: ["tiktok", "twitch", "kick"], voz: "", volumen: 80, velocidad: 1, tono: 1,
+  sinComandos: true, sinLinks: true, sinEmojis: true, maxLargo: 140, espera: 5, minRegalo: 1, bloq: "", ignorar: "",
+};
+const VOZ_RANGO = { volumen: [0, 100], velocidad: [0.5, 2], tono: [0.5, 2], maxLargo: [20, 300], espera: [0, 60], minRegalo: [1, 100000] };
+function vozCfg() {
+  return { ...VOZ_BASE, ...(config.get("voz") || {}) };
+}
+function limpiarVoz(c = {}) {
+  const v = {};
+  for (const [k, base] of Object.entries(VOZ_BASE)) {
+    if (!(k in c)) continue;
+    const x = c[k];
+    if (typeof base === "boolean") v[k] = !!x;
+    else if (typeof base === "number") {
+      const [a, b] = VOZ_RANGO[k];
+      const n = Number(x);
+      if (Number.isFinite(n)) v[k] = Math.min(b, Math.max(a, n));
+    } else if (Array.isArray(base)) v[k] = Array.isArray(x) ? x.filter((p) => ["tiktok", "twitch", "kick"].includes(p)) : base;
+    else v[k] = String(x ?? "").slice(0, k === "voz" ? 200 : 500);
+  }
+  return v;
+}
 
 // Diseño de cada overlay (se edita en «Overlays OBS») y escenas del Estudio.
 const OV_IDS = ["top_v", "top_h", "alertas", "codigo", "meta"];
@@ -257,6 +286,7 @@ function estadoApp() {
     verificados: verificados(),
     autoConectar: config.get("autoConectar", true),
     prefs: prefs(),
+    voz: vozCfg(),
     overlays: overlaysCfg(),
     escenas: escenas(),
     panel,
@@ -496,6 +526,10 @@ function registrarIpc() {
   });
   ipcMain.handle("copiar", (_e, txt) => clipboard.writeText(String(txt)));
   ipcMain.handle("instalar", () => autoUpdater.quitAndInstall(true, true)); // sin ventanas ni permisos de administrador, y se vuelve a abrir
+  ipcMain.handle("vozCfg", (_e, cambios) => {
+    if (cambios) config.set("voz", { ...vozCfg(), ...limpiarVoz(cambios) });
+    return vozCfg();
+  });
   ipcMain.handle("overlayCfg", (_e, id, cambios, guardar = true) => {
     if (!OV_IDS.includes(id)) return null;
     const g = config.get("overlays") || {};
@@ -562,7 +596,7 @@ function crearVentana() {
     minWidth: 940,
     minHeight: 620,
     backgroundColor: "#09090B",
-    title: "Xyro Fans",
+    title: "Xyro Streams",
     icon: path.join(__dirname, "..", "build", "icon.png"),
     autoHideMenuBar: true,
     webPreferences: {
@@ -570,6 +604,7 @@ function crearVentana() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      backgroundThrottling: false, // el bot de voz sigue leyendo con la ventana minimizada
     },
   });
   win.loadFile(path.join(__dirname, "ui", "index.html"));

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data: http://127.0.0.1:*; style-src 'self'; script-src 'self'; connect-src 'self'; frame-src http://127.0.0.1:*">
-<title>Xyro Fans</title>
+<title>Xyro Streams</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -14,7 +14,7 @@
     <!-- Paso: entrar -->
     <div id="p-entrar" class="paso">
       <img src="logo.svg" alt="" class="vin-logo">
-      <h1>Xyro <span class="neon">Fans</span></h1>
+      <h1>Xyro <span class="neon">Streams</span></h1>
       <p class="sub">Tu comunidad, tus tops y tus lives en un solo lugar.</p>
       <ul class="beneficios">
         <li><span>🏆</span>Tops de tus fans más fieles, con o sin live</li>
@@ -94,7 +94,7 @@
 <!-- App -->
 <section id="v-app" class="vista app" hidden>
   <aside class="lado">
-    <div class="marca"><img src="logo.svg" alt=""><span>Xyro <b class="neon">Fans</b></span></div>
+    <div class="marca"><img src="logo.svg" alt=""><span>Xyro <b class="neon">Streams</b></span></div>
     <div class="com">
       <span id="com-foto" class="avatar grande"></span>
       <div><p id="com-nombre" class="com-nombre"></p><p id="com-slug" class="muted chico"></p></div>
@@ -103,6 +103,7 @@
       <button data-tab="comunidad" class="on">🏠 Comunidad</button>
       <button data-tab="gestionar">🛠 Gestionar</button>
       <button data-tab="vivo">🔴 En vivo <span id="dot-vivo" class="dot"></span></button>
+      <button data-tab="chat">💬 Chat y voz <span id="dot-voz" class="dot"></span></button>
       <button data-tab="overlays">🎬 Overlays OBS</button>
       <button data-tab="estudio">✨ Estudio de overlays</button>
       <button data-tab="actualizaciones">🔄 Actualizaciones <span id="dot-upd" class="dot"></span></button>
@@ -285,6 +286,61 @@
       </div>
     </div>
 
+    <!-- Chat unificado y bot de voz -->
+    <div class="tab" id="t-chat" hidden>
+      <header class="cab"><h2>Chat y voz</h2><p class="muted">Todo tu chat de TikTok, Twitch y Kick en un solo lugar, y un bot que lo lee en voz alta.</p></header>
+      <div class="ch-cuerpo">
+        <div class="card ch-chat">
+          <div class="ch-barra">
+            <div class="seg" id="ch-plat">
+              <button data-p="todas" class="on">Todos</button><button data-p="tiktok">TikTok</button><button data-p="twitch">Twitch</button><button data-p="kick">Kick</button>
+            </div>
+            <div class="seg" id="ch-tipo">
+              <button data-t="todo" class="on">Todo</button><button data-t="chat">Mensajes</button><button data-t="apoyo">Regalos y subs</button>
+            </div>
+            <input id="ch-buscar" class="buscar" placeholder="Buscar en el chat…" spellcheck="false">
+            <button id="ch-limpiar" class="btn mini sec" type="button" title="Limpiar el chat">🧹</button>
+          </div>
+          <div class="ch-stats">
+            <span><b id="ch-mpm">0</b> mensajes por minuto</span>
+            <span><b id="ch-unicos">0</b> personas hablando</span>
+            <span><b id="ch-regalos">0</b> regalos</span>
+          </div>
+          <div class="ch-lista-caja">
+            <ul id="ch-lista" class="ch-lista"></ul>
+            <button id="ch-abajo" class="ch-abajo" type="button" hidden>⬇ Mensajes nuevos</button>
+          </div>
+        </div>
+        <div class="card ch-voz">
+          <div class="card-cab"><h3>🔊 Bot de voz</h3><span class="ove-sw"><input type="checkbox" id="v-activo"><i></i></span></div>
+          <p class="muted chico">Lee tu chat con las voces de Windows. Se escucha en tu PC (y en el directo si OBS captura el audio del escritorio).</p>
+          <div class="ch-ahora" id="v-ahora"><span class="muted chico">En silencio</span></div>
+          <div class="fila"><button id="v-saltar" class="btn mini sec" type="button">⏭ Saltar</button><button id="v-vaciar" class="btn mini sec" type="button">Vaciar cola (<span id="v-cola">0</span>)</button><button id="v-probar" class="btn mini" type="button">Probar voz</button></div>
+          <p class="ove-sec">Qué lee</p>
+          <label class="ove-campo linea">Mensajes del chat<span class="ove-sw"><input type="checkbox" data-v="chats"><i></i></span></label>
+          <label class="ove-campo linea">Regalos<span class="ove-sw"><input type="checkbox" data-v="regalos"><i></i></span></label>
+          <label class="ove-campo linea">Subs y super fans<span class="ove-sw"><input type="checkbox" data-v="subs"><i></i></span></label>
+          <label class="ove-campo linea">Nuevos seguidores<span class="ove-sw"><input type="checkbox" data-v="follows"><i></i></span></label>
+          <label class="ove-campo linea">Decir el nombre de quien escribe<span class="ove-sw"><input type="checkbox" data-v="nombres"><i></i></span></label>
+          <div class="ove-campo"><span>Plataformas</span><div class="ove-chips" id="v-plats"><button type="button" data-p="tiktok">TikTok</button><button type="button" data-p="twitch">Twitch</button><button type="button" data-p="kick">Kick</button></div></div>
+          <p class="ove-sec">Voz</p>
+          <label class="ove-campo"><span>Voz</span><select id="v-voz"></select></label>
+          <label class="ove-campo"><span>Volumen</span><div class="ove-rango"><input type="range" min="0" max="100" step="5" data-v="volumen"><b data-vb="volumen"></b></div></label>
+          <label class="ove-campo"><span>Velocidad</span><div class="ove-rango"><input type="range" min="0.5" max="2" step="0.1" data-v="velocidad"><b data-vb="velocidad"></b></div></label>
+          <label class="ove-campo"><span>Tono</span><div class="ove-rango"><input type="range" min="0.5" max="2" step="0.1" data-v="tono"><b data-vb="tono"></b></div></label>
+          <p class="ove-sec">Filtros</p>
+          <label class="ove-campo linea">Ignorar comandos (!algo)<span class="ove-sw"><input type="checkbox" data-v="sinComandos"><i></i></span></label>
+          <label class="ove-campo linea">Quitar enlaces<span class="ove-sw"><input type="checkbox" data-v="sinLinks"><i></i></span></label>
+          <label class="ove-campo linea">Quitar emojis<span class="ove-sw"><input type="checkbox" data-v="sinEmojis"><i></i></span></label>
+          <label class="ove-campo"><span>Largo máximo</span><div class="ove-rango"><input type="range" min="20" max="300" step="10" data-v="maxLargo"><b data-vb="maxLargo"></b></div></label>
+          <label class="ove-campo"><span>Espera por persona</span><div class="ove-rango"><input type="range" min="0" max="60" step="1" data-v="espera"><b data-vb="espera"></b></div></label>
+          <label class="ove-campo"><span>Regalos desde (monedas)</span><div class="ove-rango"><input type="range" min="1" max="500" step="1" data-v="minRegalo"><b data-vb="minRegalo"></b></div></label>
+          <label class="ove-campo"><span>Palabras que no se leen (separadas por coma)</span><input id="v-bloq" maxlength="500" placeholder="spam, palabrota…"></label>
+          <label class="ove-campo"><span>Usuarios que no se leen</span><input id="v-ignorar" maxlength="500" placeholder="nightbot, streamelements"></label>
+        </div>
+      </div>
+    </div>
+
     <!-- Overlays -->
     <div class="tab" id="t-overlays" hidden>
       <header class="cab"><h2>Overlays para OBS</h2><p class="muted">Toca uno para cambiar su diseño. En OBS: Fuente → Navegador → pega el enlace.</p></header>
@@ -339,7 +395,7 @@
         <div class="upd-fila">
           <img src="logo.svg" alt="" class="upd-logo">
           <div class="upd-info">
-            <p class="upd-ver">Xyro Fans <b>v<span id="u-ver"></span></b></p>
+            <p class="upd-ver">Xyro Streams <b>v<span id="u-ver"></span></b></p>
             <p id="u-estado" class="muted"></p>
             <div id="u-barra" class="barra" hidden><i></i></div>
           </div>
@@ -364,7 +420,7 @@
         <div class="card ajuste-card">
           <h3>🚀 Al iniciar</h3>
           <label class="sw"><input type="checkbox" id="a-auto"> Conectar mis lives solo al abrir la app</label>
-          <label class="sw"><input type="checkbox" data-pref="iniciarWindows"> Abrir Xyro Fans al prender la PC</label>
+          <label class="sw"><input type="checkbox" data-pref="iniciarWindows"> Abrir Xyro Streams al prender la PC</label>
           <label class="sw"><input type="checkbox" data-pref="iniciarOculto"> Abrirla minimizada</label>
         </div>
         <div class="card ajuste-card">
@@ -382,5 +438,6 @@
 <div id="toast" class="toast" hidden></div>
 <script src="app.js"></script>
 <script src="estudio.js"></script>
+<script src="chat.js"></script>
 </body>
 </html>
