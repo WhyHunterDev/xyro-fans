@@ -56,6 +56,7 @@ export class OverlayServer {
     if (url.pathname === "/login") return this.login(req, res);
     if (url.pathname === "/bot") return this.vueltaBot(req, res);
     if (url.pathname === "/eventos") {
+      if (/\bOBS\//.test(req.headers["user-agent"] || "")) this.onObs?.();
       res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache", connection: "keep-alive" });
       res.write("retry: 2000\n\n");
       this.clientes.add(res);

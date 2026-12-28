@@ -412,6 +412,34 @@ async function revisarVault() {
   }
 }
 
+// ---------- Premios, votaciones y guía de inicio ----------
+let juego = null; // { premios, pedidos, votaciones, entregados }
+let pedidosVistos = null; // ids ya avisados
+async function refrescarJuego() {
+  if (!config.token) return null;
+  try {
+    juego = await api.juego("listar");
+    const ids = (juego.pedidos || []).map((p) => p.id);
+    if (pedidosVistos) {
+      const n = juego.pedidos.filter((p) => !pedidosVistos.has(p.id));
+      if (n.length) enviarUI("aviso", n.length === 1 ? `🎁 ${n[0].alias} pidió «${n[0].titulo}»` : `🎁 ${n.length} fans pidieron premios`);
+    }
+    pedidosVistos = new Set(ids);
+    enviarUI("juego", juego);
+  } catch {
+    /* sin internet: queda el anterior */
+  }
+  return juego;
+}
+const GUIA_BASE = { obs: false, enlace: false, oculta: false };
+const guia = () => ({ ...GUIA_BASE, ...(config.get("guia") || {}) });
+function guiaSet(k, v) {
+  if (!(k in GUIA_BASE)) return;
+  if (guia()[k] === !!v) return;
+  config.set("guia", { ...guia(), [k]: !!v });
+  enviarUI("guia", guia());
+}
+
 async function refrescarPanel() {
   if (!config.token) return null;
   try {
@@ -455,6 +483,8 @@ function estadoApp() {
     bot: estadoBot(),
     escenas: escenas(),
     panel,
+    juego,
+    guia: guia(),
     overlay: overlay?.puerto ? `http://127.0.0.1:${overlay.puerto}` : null,
     conectores: Object.fromEntries(Object.entries(conectores).map(([k, c]) => [k, c.ultimoEstado ?? { estado: "apagado" }])),
     contadores: { ...motor.contadores, cola: motor.cola.length },
@@ -471,11 +501,13 @@ let fotoPendiente = null; // Buffer JPEG elegido por el creador
 // Borra todo lo de la comunidad anterior (canales, verificados, actividad) para que otra cuenta no lo vea.
 async function limpiarComunidad() {
   await Promise.all(Object.values(conectores).map((c) => c.desconectar()));
-  for (const k of ["canales", "verificados", "codigosVerif", "comunidad"]) config.set(k, null);
+  for (const k of ["canales", "verificados", "codigosVerif", "comunidad", "guia"]) config.set(k, null);
   motor.cola.length = 0;
   for (const k of Object.keys(motor.contadores)) motor.contadores[k] = 0;
   datos = null;
   panel = null;
+  juego = null;
+  pedidosVistos = null;
   overlay?.setDatos({});
 }
 
@@ -501,7 +533,7 @@ async function vincularCodigo(codigo) {
   config.set("comunidad", r.comunidad);
   await refrescarPanel();
   aplicarCanalesServidor();
-  await refrescarDatos();
+  await Promise.all([refrescarDatos(), refrescarJuego()]);
   vaultDesde = null;
   vaultListar().catch(() => {});
   return estadoApp();
@@ -701,6 +733,21 @@ function registrarIpc() {
     if (r.ok === false) throw new Error(r.motivo || "No se pudo.");
     const lista = await vaultListar();
     return { ...r, lista };
+  });
+  ipcMain.handle("juego", async (_e, accion, d) => {
+    const a = String(accion);
+    if (a !== "listar") {
+      if (!["premio_guardar", "premio_borrar", "pedido", "votacion", "votacion_cerrar"].includes(a)) throw new Error("Acción desconocida");
+      const r = await api.juego(a, d && typeof d === "object" ? d : {});
+      if (r.ok === false) throw new Error(r.motivo || "No se pudo.");
+      if (a === "votacion") await refrescarPanel();
+    }
+    await refrescarJuego();
+    return estadoApp();
+  });
+  ipcMain.handle("guia", (_e, k, v) => {
+    guiaSet(String(k), v);
+    return guia();
   });
   ipcMain.handle("refrescarPanel", async () => {
     await refrescarPanel();
@@ -944,6 +991,7 @@ app.whenReady().then(async () => {
   await overlay.iniciar();
   overlay.onLogin = alVolverLogin;
   overlay.onBot = alVolverBot;
+  overlay.onObs = () => config.token && guiaSet("obs", true); // OBS abrió un overlay: paso hecho
   moderador.set(config.get("moderacion") || {});
   bot.cargar(config.getSecreto("botCuentas") || {});
   overlay.setEstilo(estiloOverlay());
@@ -952,6 +1000,7 @@ app.whenReady().then(async () => {
   registrarIpcCuenta();
   crearVentana();
   actualizaciones();
+  refrescarJuego();
   await refrescarPanel();
   if (panel) aplicarCanalesServidor();
   await refrescarDatos();
@@ -966,6 +1015,7 @@ app.whenReady().then(async () => {
   }, 60_000);
   setInterval(refrescarDatos, 30_000);
   setInterval(refrescarPanel, 90_000);
+  setInterval(refrescarJuego, 45_000);
   setInterval(revisarVault, 8000);
   setInterval(() => vaultListar().catch(() => {}), 10 * 60_000);
   if (config.token) vaultListar().then(revisarVault).catch(() => {});

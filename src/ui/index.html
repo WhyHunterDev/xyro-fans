@@ -118,7 +118,7 @@
     <nav>
       <p class="nav-sec">Fans</p>
       <button data-tab="comunidad" class="on"><svg class="ic"><use href="#i-inicio"/></svg><span>Mi comunidad</span></button>
-      <button data-tab="gestionar"><svg class="ic"><use href="#i-gestionar"/></svg><span>Gestionar</span></button>
+      <button data-tab="gestionar"><svg class="ic"><use href="#i-gestionar"/></svg><span>Gestionar</span><span id="dot-premios" class="dot"></span></button>
       <button data-tab="vault"><svg class="ic"><use href="#i-carta"/></svg><span>Cartas Vault</span></button>
       <p class="nav-sec">En vivo</p>
       <button data-tab="vivo"><svg class="ic"><use href="#i-vivo"/></svg><span>Conexiones</span><span id="dot-vivo" class="dot"></span></button>
@@ -151,13 +151,16 @@
     <div class="tab" id="t-comunidad">
       <header class="cab">
         <h2>Tu comunidad</h2>
+        <button id="b-guia" class="btn sec" type="button" hidden>¿Cómo funciona?</button>
         <button id="b-ver-web" class="btn sec" type="button">Ver en la web ↗</button>
       </header>
+      <section id="guia" class="guia" hidden></section>
+      <button id="c-pedidos" class="c-pedidos" type="button" hidden></button>
       <div class="rapidos">
         <button type="button" data-ir="gestionar" data-sec="g-publicar"><span>📣</span>Publicar</button>
-        <button type="button" data-ir="gestionar" data-sec="g-encuesta"><span>📊</span>Encuesta</button>
+        <button type="button" data-ir="gestionar" data-sec="g-votaciones"><span>📊</span>Votación</button>
+        <button type="button" data-ir="gestionar" data-sec="g-premios"><span>🎁</span>Premios</button>
         <button type="button" data-ir="gestionar" data-sec="g-metas"><span>🎯</span>Nueva meta</button>
-        <button type="button" data-ir="gestionar" data-sec="g-perfil"><span>✏️</span>Editar perfil</button>
         <button type="button" data-ir="gestionar" data-sec="g-fans"><span>🛡️</span>Moderar fans</button>
         <button type="button" data-ir="overlays"><span>🎬</span>Overlays</button>
       </div>
@@ -196,6 +199,8 @@
       <header class="cab"><h2>Gestionar</h2><p class="muted">Lo que hagas aquí lo ven tus fans en la web al toque.</p></header>
       <div class="seg grande" id="seg-g">
         <button data-g="g-publicar" class="on">📣 Publicar</button>
+        <button data-g="g-premios">🎁 Premios<span id="n-pedidos" class="n-pedidos" hidden></span></button>
+        <button data-g="g-votaciones">📊 Votaciones</button>
         <button data-g="g-metas">🎯 Metas</button>
         <button data-g="g-fans">🛡️ Fans</button>
         <button data-g="g-perfil">✏️ Perfil</button>
@@ -205,19 +210,11 @@
         <div class="card">
           <div class="card-cab"><h3>Nueva publicación</h3><span class="muted chico" id="p-cuenta">0/2000</span></div>
           <textarea id="p-texto" maxlength="2000" rows="4" placeholder="Cuéntale algo a tu comunidad: horario del live, un sorteo, un agradecimiento…"></textarea>
-          <div id="g-encuesta" class="encuesta-ed">
-            <label class="sw"><input type="checkbox" id="p-con-encuesta"> Agregar encuesta</label>
-            <div id="p-opciones" class="opciones" hidden>
-              <input maxlength="60" placeholder="Opción 1"><input maxlength="60" placeholder="Opción 2">
-              <input maxlength="60" placeholder="Opción 3 (opcional)"><input maxlength="60" placeholder="Opción 4 (opcional)">
-            </div>
-          </div>
           <div class="ideas">
             <span class="muted chico">Ideas:</span>
-            <button type="button" class="chip-btn" data-idea="🔴 Hoy hay live a las 8 pm. ¡Escribe tu código en el chat para sumar puntos!">Aviso de live</button>
+            <button type="button" class="chip-btn" data-idea="🔴 Hoy hay live a las 8 pm. Conecta tu cuenta en la comunidad y suma puntos por comentar.">Aviso de live</button>
             <button type="button" class="chip-btn" data-idea="🙏 Gracias a todos por el apoyo de hoy. El top 3 recibe un saludo en el próximo live.">Agradecer</button>
             <button type="button" class="chip-btn" data-idea="🎁 Sorteo para la comunidad: el fan con más puntos esta semana gana un premio.">Sorteo</button>
-            <button type="button" class="chip-btn" data-idea="¿Qué jugamos en el próximo live?" data-encuesta="1">¿Qué jugamos?</button>
           </div>
           <div class="fila fin"><p class="error" id="p-error"></p><button id="b-publicar" class="btn" type="button">Publicar</button></div>
         </div>
@@ -225,6 +222,46 @@
           <div class="card-cab"><h3>Tus publicaciones</h3></div>
           <ul id="l-pubs" class="pubs"></ul>
         </div>
+      </section>
+
+      <section class="gsec" id="g-premios" hidden>
+        <div class="card" id="pr-pedidos-caja" hidden>
+          <div class="card-cab"><h3>Por entregar</h3></div>
+          <p class="muted chico">Cumple el premio y marca «Entregado»: el fan lo ve en tu comunidad.</p>
+          <ul id="pr-pedidos" class="pr-pedidos"></ul>
+        </div>
+        <div class="card">
+          <div class="card-cab"><h3>Tus premios</h3></div>
+          <p class="muted chico">El fan lo pide al llegar a los puntos y te avisamos aquí. Sus puntos no se gastan. Un fan activo gana unos 20 a 60 puntos por live.</p>
+          <ul id="pr-lista" class="pr-lista"></ul>
+        </div>
+        <div class="card" id="pr-ed">
+          <div class="card-cab"><h3 id="pr-ed-t">Nuevo premio</h3></div>
+          <div class="ideas" id="pr-ideas"><span class="muted chico">Ideas:</span></div>
+          <div class="form-grid">
+            <label>Premio<input id="pr-titulo" maxlength="60" placeholder="Una partida conmigo"></label>
+            <label>Tipo<select id="pr-tipo"><option value="saludo">Saludo en el live</option><option value="juego">Jugar conmigo</option><option value="discord">Rol en Discord</option><option value="cosmetico">Cosmético</option><option value="otro">Otro</option></select></label>
+            <label class="ancho">Detalle (opcional)<input id="pr-detalle" maxlength="160" placeholder="Los viernes, al final del live"></label>
+            <label>Puntos para desbloquearlo<input id="pr-puntos" type="number" min="0" max="1000000" step="10" value="100"></label>
+            <label>Cupos (vacío = sin límite)<input id="pr-cupos" type="number" min="1" max="10000" placeholder="Sin límite"></label>
+          </div>
+          <div class="fila fin"><p class="error" id="pr-error"></p><button id="pr-cancelar" class="btn sec" type="button" hidden>Cancelar</button><button id="pr-guardar" class="btn" type="button">Crear premio</button></div>
+        </div>
+      </section>
+
+      <section class="gsec" id="g-votaciones" hidden>
+        <div class="card">
+          <div class="card-cab"><h3>Nueva votación</h3></div>
+          <p class="muted chico">Tus fans votan en la web de tu comunidad, una vez cada uno, y ganan 3 puntos. Aquí ves los votos y la cierras cuando quieras.</p>
+          <div class="ideas" id="vo-ideas"><span class="muted chico">Ideas:</span></div>
+          <input id="vo-texto" maxlength="200" placeholder="¿Qué jugamos en el próximo live?">
+          <div class="opciones" id="vo-opciones">
+            <input maxlength="60" placeholder="Opción 1"><input maxlength="60" placeholder="Opción 2">
+            <input maxlength="60" placeholder="Opción 3 (opcional)"><input maxlength="60" placeholder="Opción 4 (opcional)">
+          </div>
+          <div class="fila fin"><p class="error" id="vo-error"></p><button id="vo-crear" class="btn" type="button">Lanzar votación</button></div>
+        </div>
+        <ul id="vo-lista" class="vo-lista"></ul>
       </section>
 
       <section class="gsec" id="g-metas" hidden>
@@ -305,7 +342,7 @@
           </div>
         </div>
       </div>
-      <div class="tip">💡 Para sumar puntos, cada fan escribe <b>una vez</b> en tu chat su código de 4 dígitos (lo ve en su perfil de tu comunidad). Desde ahí la app lo reconoce solo.</div>
+      <div class="tip">💡 Para sumar puntos, cada fan entra a tu comunidad y toca <b>una vez</b> «Conectar» con su TikTok, Twitch o Kick en su perfil. Desde ahí la app lo reconoce solo en tu live.</div>
       <div class="contadores">
         <span>💬 <b id="c-mensajes">0</b> mensajes</span>
         <span>❤️ <b id="c-likes">0</b> likes</span>
@@ -581,6 +618,7 @@
 <script src="alertas.js"></script>
 <script src="bots.js"></script>
 <script src="vault.js"></script>
+<script src="juego.js"></script>
 <script src="especiales-catalogo.js"></script>
 <script src="especiales.js"></script>
 </body>

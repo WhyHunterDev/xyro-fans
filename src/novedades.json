@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.5.9",
+    "fecha": "2026-12-28",
+    "titulo": "Guía de inicio, premios y votaciones",
+    "cambios": [
+      "«Mi comunidad» te guía en 5 pasos: conecta tu live, pon un overlay, crea premios, lanza una votación e invita a tus fans. Cada paso dice qué ganas y se marca solo.",
+      "Nuevo en Gestionar › Premios: crea lo que tus fans desbloquean con puntos (un saludo, una partida contigo…). Cuando alguien lo pide, te avisa y lo marcas como entregado.",
+      "Nuevo en Gestionar › Votaciones: pregunta qué jugar o qué reto hacer, mira los votos y ciérrala para anunciar al ganador.",
+      "Mensajes listos para copiar: el enlace para tu bio y qué decir en el live para invitar a tu gente."
+    ]
+  },
+  {
     "version": "0.5.8",
     "fecha": "2026-12-28",
     "titulo": "Cartas Vault",
