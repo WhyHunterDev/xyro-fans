@@ -1,12 +1,21 @@
 [
   {
+    "version": "0.5.1",
+    "fecha": "2026-12-28",
+    "titulo": "Xyro Streams, con logo nuevo",
+    "cambios": [
+      "El nombre final es Xyro Streams y estrena logo en 3D.",
+      "Tu comunidad sigue en Xyro Fans, con el mismo link para tu bio."
+    ]
+  },
+  {
     "version": "0.5.0",
     "fecha": "2026-12-28",
-    "titulo": "Ahora somos Xyro Stream",
+    "titulo": "Ahora somos Xyro Streams",
     "cambios": [
-      "Xyro Fans ahora se llama Xyro Stream: tu app para el live con Fans, Overlays, Bots, Chat unido y Stats.",
+      "Xyro Fans ahora se llama Xyro Streams: tu app para el live, con tu comunidad, tus overlays y lo que viene.",
       "Tu sesión, tus ajustes y tus overlays siguen igual; no tienes que hacer nada.",
-      "Tu comunidad sigue en Fans, con el mismo link para tu bio."
+      "Tu comunidad sigue en Xyro Fans, con el mismo link para tu bio."
     ]
   },
   {

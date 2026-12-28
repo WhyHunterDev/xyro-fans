@@ -1,1 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a855f7"/><stop offset=".55" stop-color="#ec4899"/><stop offset="1" stop-color="#f97316"/></linearGradient><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><path d="M256 350 C200 306 160 276 160 232 C160 200 184 178 212 178 C232 178 248 190 256 206 C264 190 280 178 300 178 C328 178 352 200 352 232 C352 276 312 306 256 350Z" fill="#000" transform="translate(-10 -14) scale(1.04)"/></mask></defs><rect width="512" height="512" rx="112" fill="#000"/><g transform="translate(36 36) scale(.86)"><g mask="url(#m)" stroke="#fff" stroke-width="100" stroke-linecap="round"><line x1="138" y1="128" x2="374" y2="384"/><line x1="374" y1="128" x2="138" y2="384"/></g><path d="M256 318 C218 288 192 266 192 236 C192 215 208 200 227 200 C240 200 251 208 256 219 C261 208 272 200 285 200 C304 200 320 215 320 236 C320 266 294 288 256 318Z" fill="url(#g)"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#000"/><g transform="translate(36 36) scale(.86)">
+<defs>
+ <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#7c5cff"/><stop offset="1" stop-color="#ff4d8d"/></linearGradient>
+ <linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e6f86"/><stop offset=".5" stop-color="#3a2596"/><stop offset="1" stop-color="#8e1f4d"/></linearGradient>
+ <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e6e1f5"/><stop offset="1" stop-color="#a59cc4"/></linearGradient>
+ <linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <radialGradient id="glow"><stop offset="0" stop-color="#9b7bff" stop-opacity=".75"/><stop offset=".6" stop-color="#7c5cff" stop-opacity=".18"/><stop offset="1" stop-color="#7c5cff" stop-opacity="0"/></radialGradient>
+ <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+  <rect width="512" height="512" fill="#fff"/>
+  <rect x="-62" y="-62" width="124" height="124" rx="30" transform="translate(256 256) rotate(45)" fill="#000"/>
+ </mask>
+</defs>
+<circle cx="256" cy="262" r="190" fill="url(#glow)"/>
+<!-- extrusión 3D de la X -->
+<g mask="url(#m)" stroke="#2a2540" stroke-width="100" stroke-linecap="round" transform="translate(0 14)">
+ <line x1="138" y1="128" x2="374" y2="384"/><line x1="374" y1="128" x2="138" y2="384"/></g>
+<g mask="url(#m)" stroke="url(#s)" stroke-width="100" stroke-linecap="round">
+ <line x1="138" y1="128" x2="374" y2="384"/><line x1="374" y1="128" x2="138" y2="384"/></g>
+<g mask="url(#m)" stroke="url(#hl)" stroke-width="34" stroke-linecap="round" transform="translate(-6 -22)" opacity=".7">
+ <line x1="150" y1="132" x2="362" y2="362"/><line x1="362" y1="132" x2="150" y2="362"/></g>
+<!-- núcleo: rombo con botón play -->
+<rect x="-50" y="-50" width="100" height="100" rx="22" transform="translate(256 268) rotate(45)" fill="url(#gd)"/>
+<rect x="-50" y="-50" width="100" height="100" rx="22" transform="translate(256 256) rotate(45)" fill="url(#g)"/>
+<path d="M-30,-40 Q-38,-36 -38,-18 L-38,22 Q-38,40 -24,34 L30,8 Q42,0 30,-8 Z" transform="translate(262 256) scale(.62)" fill="#fff"/>
+<rect x="-34" y="-34" width="68" height="34" rx="14" transform="translate(256 256) rotate(45)" fill="#fff" opacity=".16"/>
+</g></svg>

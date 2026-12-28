@@ -1,4 +1,4 @@
-// Ventana principal de Xyro Stream. Todo texto que viene de fans o de chats se pone con textContent.
+// Ventana principal de Xyro Streams. Todo texto que viene de fans o de chats se pone con textContent.
 "use strict";
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];

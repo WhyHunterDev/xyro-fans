@@ -133,15 +133,15 @@ export class OverlayServer {
   }
 }
 
-const PAGINA_LOGIN = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Xyro Stream</title>
+const PAGINA_LOGIN = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Xyro Streams</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 0%,#3b0d5c 0%,#09090b 70%);color:#f4f4f5;font:16px system-ui,Segoe UI,sans-serif}
 .c{text-align:center;padding:40px 48px;border:1px solid #ffffff1a;border-radius:24px;background:#18181bcc;max-width:420px}
 .i{width:64px;height:64px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,#c04bff,#ff4fa3)}
 h1{font-size:22px;margin:0 0 8px}p{color:#a1a1aa;margin:0}</style></head>
-<body><div class="c"><div class="i" id="i">…</div><h1 id="t">Conectando con Xyro Stream…</h1><p id="p">Un momento.</p></div>
+<body><div class="c"><div class="i" id="i">…</div><h1 id="t">Conectando con Xyro Streams…</h1><p id="p">Un momento.</p></div>
 <script>(async()=>{const q=new URLSearchParams(location.hash.slice(1));history.replaceState(null,"",location.pathname);
 const set=(i,t,p)=>{document.getElementById("i").textContent=i;document.getElementById("t").textContent=t;document.getElementById("p").textContent=p};
 try{const r=await fetch("/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({s:q.get("s"),at:q.get("at")})});
-if(!r.ok)throw 0;set("✓","¡Listo! Ya entraste","Vuelve a la app Xyro Stream. Puedes cerrar esta pestaña.")}
+if(!r.ok)throw 0;set("✓","¡Listo! Ya entraste","Vuelve a la app Xyro Streams. Puedes cerrar esta pestaña.")}
 catch(e){set("!","No se pudo conectar","Vuelve a la app y toca «Entrar con Google» otra vez.")}})()</script></body></html>`;
