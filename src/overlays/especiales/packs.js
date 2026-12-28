@@ -1,0 +1,131 @@
+// Packs temáticos de Xyro Streams: mismos colores, letra, partículas y adornos en todas las piezas
+// (marco de cámara, chat, alertas y pantallas). Se elige con ?pack=neon|infierno|hielo|sakura.
+// Va después de xo.js. Los colores del pack se pueden cambiar con ?c= y ?c2= como siempre.
+(() => {
+  const PACKS = {
+    neon: { nombre: "Neón Cyber", c1: "#00f0ff", c2: "#ff2bd6", c3: "#7c3aed", fondo: "#04020d", part: "datos", letra: '"Bahnschrift","Segoe UI",sans-serif', titulo: '"Bahnschrift","Arial Black",sans-serif', icono: "⚡" },
+    infierno: { nombre: "Infierno", c1: "#ffb000", c2: "#ff2a00", c3: "#8a0f00", fondo: "#0a0302", part: "brasas", letra: '"Bahnschrift","Segoe UI",sans-serif', titulo: '"Impact","Arial Black",sans-serif', icono: "🔥" },
+    hielo: { nombre: "Cristal Ártico", c1: "#a5f3ff", c2: "#5b8cff", c3: "#1e3a8a", fondo: "#020814", part: "nieve", letra: '"Segoe UI Variable","Segoe UI",sans-serif', titulo: '"Bahnschrift","Arial Black",sans-serif', icono: "❄️" },
+    sakura: { nombre: "Sakura", c1: "#ffc2df", c2: "#ff5fa2", c3: "#b45309", fondo: "#12060c", part: "petalos", letra: '"Segoe UI Variable","Segoe UI",sans-serif', titulo: '"Georgia","Times New Roman",serif', icono: "🌸" },
+  };
+  const id = PACKS[XO.p("pack")] ? XO.p("pack") : "neon";
+  const P = { ...PACKS[id], id };
+  const r = document.documentElement.style;
+  const poner = (k, v) => {
+    r.setProperty("--" + k, v);
+    r.setProperty(`--${k}-rgb`, XO.rgb(v));
+  };
+  if (!XO.q.get("c")) { XO.c1 = P.c1; poner("c1", P.c1); }
+  if (!XO.q.get("c2")) { XO.c2 = P.c2; poner("c2", P.c2); }
+  if (!XO.q.get("c3")) { XO.c3 = P.c3; poner("c3", P.c3); }
+  r.setProperty("--f", P.letra);
+  r.setProperty("--fx", P.titulo);
+  r.setProperty("--fondo", P.fondo);
+  document.documentElement.classList.add("pk-" + id);
+
+  // Partículas del pack sobre un canvas. zona(x,y,w,h) opcional: solo dibuja donde devuelve true.
+  const GLIFOS = [..."01アイウエオカキクケコｱｲｳ<>/#$"];
+  function particulas(canvas, opc = {}) {
+    const N = Math.round((opc.n || 70) * (P.part === "datos" ? 0.45 : P.part === "petalos" ? 0.6 : 1)), zona = opc.zona;
+    const ps = [];
+    const nueva = (w, h, inicio) => {
+      const p = { x: Math.random() * w, y: inicio ? Math.random() * h : 0, v: 0.3 + Math.random(), s: 0.5 + Math.random(), a: Math.random() * 6.28, f: Math.random() * 6.28, g: "" };
+      if (P.part === "brasas") p.y = inicio ? Math.random() * h : h + 10;
+      if (P.part === "datos") p.g = GLIFOS[(Math.random() * GLIFOS.length) | 0];
+      return p;
+    };
+    const c1 = XO.rgb(XO.c1), c2 = XO.rgb(XO.c2);
+    XO.lienzo(canvas, (x, w, h, t, dpr) => {
+      x.clearRect(0, 0, w, h);
+      if (!ps.length) for (let i = 0; i < N; i++) ps.push(nueva(w, h, true));
+      for (let i = 0; i < ps.length; i++) {
+        const p = ps[i];
+        const k = dpr * (opc.escala || 1) * Math.max(0.3, Math.min(1.4, Math.min(w, h) / (dpr * 720)));
+        if (P.part === "brasas") {
+          p.y -= p.v * 1.6 * k;
+          p.x += Math.sin(t * 2 + p.f) * 0.6 * k;
+        } else if (P.part === "datos") {
+          p.y += p.v * 2.2 * k;
+          if (Math.random() < 0.02) p.g = GLIFOS[(Math.random() * GLIFOS.length) | 0];
+        } else if (P.part === "nieve") {
+          p.y += p.v * 0.9 * k;
+          p.x += Math.sin(t + p.f) * 0.5 * k;
+        } else {
+          p.y += p.v * 1.1 * k;
+          p.x += (Math.sin(t * 0.8 + p.f) * 0.9 + 0.5) * k;
+          p.a += 0.02 * p.v;
+        }
+        if (p.y < -20 || p.y > h + 20 || p.x > w + 20) { ps[i] = nueva(w, h, false); continue; }
+        if (zona && !zona(p.x / w, p.y / h)) continue;
+        const s = p.s * k;
+        if (P.part === "brasas") {
+          const vida = Math.min(1, p.y / h + 0.2);
+          const g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, 6 * s);
+          g.addColorStop(0, `rgba(255,240,200,${vida})`);
+          g.addColorStop(0.3, `rgba(${c1},${vida * 0.9})`);
+          g.addColorStop(1, `rgba(${c2},0)`);
+          x.fillStyle = g;
+          x.fillRect(p.x - 6 * s, p.y - 6 * s, 12 * s, 12 * s);
+        } else if (P.part === "datos") {
+          x.font = `${Math.round(14 * s + 8)}px Consolas, monospace`;
+          x.fillStyle = `rgba(${p.v > 0.9 ? c2 : c1},${0.18 + p.s * 0.25})`;
+          x.fillText(p.g, p.x, p.y);
+        } else if (P.part === "nieve") {
+          x.fillStyle = `rgba(235,250,255,${0.4 + p.s * 0.5})`;
+          x.beginPath();
+          x.arc(p.x, p.y, 1.5 * s + 0.8, 0, 6.28);
+          x.fill();
+          if (p.s > 1.2) {
+            x.strokeStyle = `rgba(${c1},.6)`;
+            x.lineWidth = 1;
+            for (let j = 0; j < 3; j++) {
+              const an = j * 1.047 + t * 0.3;
+              x.beginPath();
+              x.moveTo(p.x - Math.cos(an) * 5 * s, p.y - Math.sin(an) * 5 * s);
+              x.lineTo(p.x + Math.cos(an) * 5 * s, p.y + Math.sin(an) * 5 * s);
+              x.stroke();
+            }
+          }
+        } else {
+          x.save();
+          x.translate(p.x, p.y);
+          x.rotate(p.a);
+          x.scale(1, Math.abs(Math.sin(p.a * 1.3)) * 0.7 + 0.3);
+          x.fillStyle = `rgba(${p.v > 1 ? c2 : c1},.85)`;
+          x.beginPath();
+          x.ellipse(0, 0, 7 * s, 4 * s, 0, 0, 6.28);
+          x.fill();
+          x.restore();
+        }
+      }
+    });
+  }
+
+  // Adorno de esquina por pack (SVG). lado: 0 arriba-izq, 1 arriba-der, 2 abajo-der, 3 abajo-izq
+  const SVG = {
+    neon: `<svg viewBox="0 0 120 120"><path d="M6 60V18L18 6h42" fill="none" stroke="var(--c1)" stroke-width="6"/><path d="M20 34V22l2-2h12M6 78v10M78 6h10" fill="none" stroke="var(--c2)" stroke-width="4"/><rect x="40" y="16" width="14" height="4" fill="var(--c2)"/><circle cx="18" cy="18" r="4" fill="#fff"/></svg>`,
+    infierno: `<svg viewBox="0 0 120 120"><defs><linearGradient id="gi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".35" stop-color="var(--c1)"/><stop offset="1" stop-color="var(--c2)"/></linearGradient></defs><path d="M4 70 C4 30 14 10 6 2 C30 10 50 6 70 4 C50 16 26 22 22 36 C18 48 14 58 4 70Z" fill="url(#gi)"/><path d="M8 46 L2 38 L12 40Z M40 8 L36 0 L48 6Z" fill="var(--c2)"/><path d="M16 30 q8 -12 22 -16" stroke="#fff6" stroke-width="2" fill="none"/></svg>`,
+    hielo: `<svg viewBox="0 0 120 120"><defs><linearGradient id="gh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="var(--c1)"/><stop offset="1" stop-color="var(--c2)" stop-opacity=".6"/></linearGradient></defs><g fill="url(#gh)" stroke="#fff" stroke-width=".8" stroke-opacity=".7"><path d="M4 4 L16 62 L10 66 L2 10Z"/><path d="M4 4 L62 16 L66 10 L10 2Z"/><path d="M4 4 L40 40 L34 44 L2 8Z" opacity=".9"/><path d="M8 20 L26 30 L12 34Z"/><path d="M20 8 L30 26 L34 12Z"/><path d="M4 4 L22 84 L16 86Z" opacity=".55"/><path d="M4 4 L84 22 L86 16Z" opacity=".55"/></g><circle cx="8" cy="8" r="3" fill="#fff"/></svg>`,
+    sakura: `<svg viewBox="0 0 120 120"><path d="M6 80 V20 Q6 6 20 6 H80" fill="none" stroke="var(--c3)" stroke-width="5"/><path d="M14 70 V26 Q14 14 26 14 H70" fill="none" stroke="#f5d08a" stroke-width="2"/><g transform="translate(22 22)"><g fill="var(--c1)" stroke="var(--c2)" stroke-width="1.2"><ellipse cx="0" cy="-11" rx="7" ry="11"/><ellipse cx="0" cy="-11" rx="7" ry="11" transform="rotate(72)"/><ellipse cx="0" cy="-11" rx="7" ry="11" transform="rotate(144)"/><ellipse cx="0" cy="-11" rx="7" ry="11" transform="rotate(216)"/><ellipse cx="0" cy="-11" rx="7" ry="11" transform="rotate(288)"/></g><circle r="4" fill="#f5d08a"/></g></svg>`,
+  };
+  function esquinas(caja, tam) {
+    [0, 1, 2, 3].forEach((i) => {
+      const e = XO.el("div", "pk-esq pk-esq" + i);
+      e.innerHTML = SVG[id];
+      e.style.width = e.style.height = tam + "px";
+      caja.append(e);
+    });
+  }
+  // Canal en vivo dentro de la app (chat y alertas). En la web devuelve false y cada pieza usa su demo.
+  function enVivo(fn) {
+    if (!XO.app || XO.q.has("anidado") || XO.q.has("editor")) return false;
+    const es = new EventSource("/eventos");
+    es.onmessage = (m) => {
+      try {
+        fn(JSON.parse(m.data));
+      } catch {}
+    };
+    return true;
+  }
+  window.XP = { ...P, PACKS, particulas, esquinas, enVivo };
+})();

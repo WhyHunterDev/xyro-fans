@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.5.4",
+    "fecha": "2026-12-28",
+    "titulo": "Packs de overlays por temática",
+    "cambios": [
+      "Nuevos packs Neón Cyber, Infierno, Cristal Ártico y Sakura: marco de cámara, chat, alertas y pantallas de inicio, pausa y final con el mismo estilo.",
+      "El chat del pack muestra tus mensajes reales de TikTok, Twitch y Kick, y las alertas salen solas con cada seguidor, regalo y sub.",
+      "Los encuentras arriba en «🎬 Overlays OBS»: elige el pack, personaliza y copia el enlace."
+    ]
+  },
+  {
     "version": "0.5.3",
     "fecha": "2026-12-28",
     "titulo": "12 overlays 3D especiales",

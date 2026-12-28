@@ -1,0 +1,87 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Pantalla · Pack · Xyro Streams</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="xo.css"><script src="xo.js"></script><script src="packs.js"></script>
+<style>
+html,body{background:var(--fondo)}
+#fx,#pc{position:absolute;inset:0;width:100%;height:100%}
+#s{perspective:1500px}
+.centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;transform-style:preserve-3d;animation:mece 9s ease-in-out infinite}
+@keyframes mece{0%,100%{transform:rotateY(-12deg) rotateX(6deg)}50%{transform:rotateY(12deg) rotateX(-3deg)}}
+.titulo{font-size:150px}
+.pk-sakura .titulo,.pk-sakura .sub{font-style:italic}
+.sub{font:700 34px/1 var(--f);letter-spacing:.3em;text-transform:uppercase;color:#fff;opacity:.9;transform:translateZ(60px)}
+.reloj{font:900 92px/1 var(--fx);color:#fff;padding:18px 44px;border-radius:24px;transform:translateZ(100px);text-shadow:0 0 30px rgba(var(--c1-rgb),.9)}
+.marco{position:absolute;inset:40px;pointer-events:none}
+.lista{display:flex;flex-direction:column;align-items:center;gap:10px;transform:translateZ(70px);font:800 40px/1.1 var(--f);color:#fff}
+.lista b{color:var(--c1);font-family:var(--fx)}
+</style></head><body>
+<canvas id="fx"></canvas><canvas id="pc"></canvas>
+<div id="s"><div class="marco" id="marco"></div><div class="centro" id="c"></div></div>
+<script>
+const S = XO.escenario(1920, 1080);
+const modo = ["inicio", "pausa", "final"].includes(XO.p("modo")) ? XO.p("modo") : "inicio";
+const DEF = { inicio: ["EMPEZAMOS PRONTO", "Ponte cómodo, ya casi"], pausa: ["VUELVO ENSEGUIDA", "No te vayas"], final: ["GRACIAS POR VER", "Nos vemos en el próximo live"] }[modo];
+const c = document.getElementById("c");
+const tit = XO.t3d(XO.p("t", DEF[0]), 18, 1.9);
+tit.classList.add("titulo");
+const sub = XO.el("div", "sub", XO.p("s", DEF[1]));
+c.append(tit, sub);
+XP.esquinas(document.getElementById("marco"), 220);
+const min = XO.n("m", modo === "final" ? 0 : 5, 0, 180);
+if (min > 0) {
+  const fin = Date.now() + min * 60000;
+  const r = XO.el("div", "reloj vidrio borde-vivo");
+  c.append(r);
+  const tick = () => { const s = Math.max(0, Math.ceil((fin - Date.now()) / 1000)); r.textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
+  tick();
+  setInterval(tick, 250);
+}
+if (modo === "final") {
+  const l = XO.el("div", "lista");
+  const poner = (ns) => { l.replaceChildren(XO.el("b", null, "TOP FANS")); ns.slice(0, 5).forEach((n) => l.append(XO.el("div", null, n))); };
+  poner(XO.lista("n", "Luna|Diego_GG|Valeria|ElPapu|Mika"));
+  c.append(l);
+  XO.datos().then((d) => { const t = d?.tops?.hoy?.activos; if (t?.length && !XO.q.get("n")) poner(t.map((f) => f.alias)); });
+}
+XO.datos().then((d) => { if (d?.comunidad && !XO.q.get("s") && modo === "inicio") sub.textContent = d.comunidad.nombre; });
+// Fondo del pack: rejilla neón, lava, aurora o luna rosada
+const c1 = XO.rgb(XO.c1), c2 = XO.rgb(XO.c2), c3 = XO.rgb(XO.c3);
+XO.lienzo(document.getElementById("fx"), (x, w, h, t) => {
+  x.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--fondo") || "#000";
+  x.fillRect(0, 0, w, h);
+  if (XP.id === "neon") {
+    const hz = h * 0.62;
+    x.strokeStyle = `rgba(${c1},.45)`;
+    x.lineWidth = 1.5;
+    for (let i = -30; i <= 30; i++) { x.beginPath(); x.moveTo(w / 2 + i * w * 0.01, hz); x.lineTo(w / 2 + i * w * 0.12, h); x.stroke(); }
+    for (let i = 0; i < 16; i++) { const z = (i + (t * 0.5) % 1) / 16, y = hz + (h - hz) * z * z; x.globalAlpha = z; x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); }
+    x.globalAlpha = 1;
+    const g = x.createLinearGradient(0, 0, 0, hz);
+    g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, `rgba(${c2},.25)`);
+    x.fillStyle = g; x.fillRect(0, 0, w, hz);
+  } else if (XP.id === "infierno") {
+    for (let i = 0; i < 4; i++) {
+      const px = w * (0.2 + 0.2 * i + 0.05 * Math.sin(t * 0.3 + i)), py = h * (1.05 - 0.04 * Math.sin(t + i));
+      const g = x.createRadialGradient(px, py, 0, px, py, h * 0.7);
+      g.addColorStop(0, `rgba(${c1},.45)`); g.addColorStop(0.4, `rgba(${c2},.25)`); g.addColorStop(1, "rgba(0,0,0,0)");
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+    }
+  } else if (XP.id === "hielo") {
+    for (let i = 0; i < 3; i++) {
+      x.beginPath();
+      for (let k = 0; k <= 40; k++) { const xx = (k / 40) * w, yy = h * (0.25 + i * 0.08) + Math.sin(k * 0.3 + t * (0.4 + i * 0.1) + i) * h * 0.06; k ? x.lineTo(xx, yy) : x.moveTo(xx, yy); }
+      x.lineTo(w, 0); x.lineTo(0, 0); x.closePath();
+      const g = x.createLinearGradient(0, 0, 0, h * 0.5);
+      g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, `rgba(${[c1, c2, c3][i]},.18)`);
+      x.fillStyle = g; x.fill();
+    }
+  } else {
+    const g = x.createRadialGradient(w * 0.75, h * 0.3, 0, w * 0.75, h * 0.3, h * 0.35);
+    g.addColorStop(0, "rgba(255,230,240,.9)"); g.addColorStop(0.5, `rgba(${c1},.5)`); g.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.strokeStyle = "rgba(20,5,12,.95)"; x.lineWidth = h * 0.012; x.lineCap = "round";
+    x.beginPath(); x.moveTo(0, h * 0.2); x.bezierCurveTo(w * 0.15, h * 0.25, w * 0.25, h * 0.12, w * 0.38, h * 0.18); x.stroke();
+    x.lineWidth = h * 0.006; x.beginPath(); x.moveTo(w * 0.12, h * 0.22); x.quadraticCurveTo(w * 0.17, h * 0.32, w * 0.24, h * 0.3); x.stroke();
+  }
+});
+XP.particulas(document.getElementById("pc"), { n: 110, escala: 1.2 });
+</script></body></html>

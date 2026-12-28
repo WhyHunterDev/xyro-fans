@@ -217,6 +217,8 @@ for (const c of Object.values(conectores)) {
     motor.entrada(e);
     enviarUI("feed", { ...e, en: Date.now() });
     if (e.tipo === "gift" || e.tipo === "sub" || e.tipo === "follow") overlay?.publicar("evento", e);
+    // Chat para los overlays de los packs (solo lo que el overlay muestra)
+    if (e.tipo === "chat" && e.texto) overlay?.publicar("chat", { plataforma: e.plataforma, usuario: e.usuario, nombre: e.nombre, texto: String(e.texto).slice(0, 300) });
   });
 }
 const algunoEnVivo = () => Object.values(conectores).some((c) => c.ultimoEstado?.estado === "conectado" && c.live);

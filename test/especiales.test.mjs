@@ -15,6 +15,8 @@ test("catálogo: cada overlay tiene su archivo y campos", () => {
     assert.ok(fs.existsSync(path.join(dir, "especiales", o.id + ".html")), o.id);
     assert.ok(o.w > 0 && o.h > 0 && Array.isArray(o.campos), o.id);
   }
+  assert.ok(cat.packs.length >= 4);
+  for (const z of cat.piezas) assert.ok(fs.existsSync(path.join(dir, "especiales", z.archivo + ".html")), z.clave);
 });
 
 test("servidor: /overlay/x/<id>, archivos comunes y nada fuera de la carpeta", async () => {
