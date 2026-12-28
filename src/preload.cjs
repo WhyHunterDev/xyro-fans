@@ -46,6 +46,7 @@ contextBridge.exposeInMainWorld("xyro", {
   canalOficial: (p) => ipcRenderer.invoke("canalOficial", p),
   juego: (a, d) => ipcRenderer.invoke("juego", a, d),
   xyrito: (d) => ipcRenderer.invoke("xyrito", d),
+  videos: (a, d) => ipcRenderer.invoke("videos", a, d),
   mision: (a, d) => ipcRenderer.invoke("mision", a, d),
   guia: (k, v) => ipcRenderer.invoke("guia", k, v),
   vault: (a, d) => ipcRenderer.invoke("vault", a, d),

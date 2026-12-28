@@ -864,6 +864,13 @@ function registrarIpc() {
     enviarUI("mascota", mascota);
     return mascota;
   });
+  ipcMain.handle("videos", async (_e, accion, d) => {
+    const a = String(accion);
+    if (!["leer", "agregar", "primero", "borrar", "ficha"].includes(a)) throw new Error("Acción desconocida");
+    const r = await api.videos(a, d && typeof d === "object" ? d : {});
+    if (r.ok === false) throw new Error(r.motivo || "No se pudo.");
+    return { videos: r.videos || [], ficha: r.ficha || {} };
+  });
   ipcMain.handle("mision", async (_e, accion, d) => {
     const a = String(accion);
     if (!["leer", "impulso"].includes(a)) throw new Error("Acción desconocida");

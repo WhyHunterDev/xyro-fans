@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.9.0",
+    "fecha": "2026-12-28",
+    "titulo": "Tu página, con tus videos",
+    "cambios": [
+      "Nuevo en «Mi comunidad › Mis videos»: pega el enlace de tus TikToks, YouTube y clips de Twitch o Kick, y salen en tu página. Elige cuál va primero.",
+      "Quien entra por primera vez a tu comunidad ve tus videos en el inicio, y todos en la pestaña Videos.",
+      "Preséntate y deja tu Discord, tu página web y un correo para que las marcas te escriban."
+    ]
+  },
+  {
     "version": "0.8.1",
     "fecha": "2026-12-28",
     "titulo": "Misiones iguales para todas las comunidades",
