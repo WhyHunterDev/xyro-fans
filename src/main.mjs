@@ -1,5 +1,6 @@
 // Xyro Fans para Windows — proceso principal.
-import { app, BrowserWindow, ipcMain, shell, clipboard, safeStorage, net, Menu } from "electron";
+import { app, BrowserWindow, ipcMain, shell, clipboard, safeStorage, net, Menu, dialog, nativeImage } from "electron";
+import { randomBytes } from "node:crypto";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,6 +9,7 @@ import { Config } from "./lib/config.mjs";
 import { Api } from "./lib/api.mjs";
 import { Motor } from "./lib/motor.mjs";
 import { OverlayServer } from "./lib/overlay.mjs";
+import { Cuenta, SLUG_RE } from "./lib/cuenta.mjs";
 import { TikTok } from "./conectores/tiktok.mjs";
 import { Twitch } from "./conectores/twitch.mjs";
 import { Kick } from "./conectores/kick.mjs";
@@ -87,7 +89,7 @@ async function vaciarCola() {
     enviarUI("contadores", { ...motor.contadores, cola: motor.cola.length });
   } catch (e) {
     if (e.status === 401) {
-      enviarUI("aviso", "Esta PC ya no está vinculada. Vuelve a vincularla con un código nuevo.");
+      enviarUI("aviso", "Esta PC ya no está vinculada. Vuelve a entrar con Google.");
       config.token = null;
       enviarUI("estado", estadoApp());
     } else motor.devolver(lote);
@@ -127,21 +129,118 @@ function estadoApp() {
   };
 }
 
+// ---------- Entrar con Google (en el navegador) y crear la comunidad ----------
+let loginPendiente = null; // { estado, vence }
+let cuenta = null; // Cuenta con el token de acceso (solo mientras crea la comunidad)
+let fotoPendiente = null; // Buffer JPEG elegido por el creador
+
+async function vincularCodigo(codigo) {
+  const equipo = `${os.hostname()}`.slice(0, 60);
+  const r = await api.vincular(String(codigo || ""), equipo);
+  config.token = r.token;
+  config.set("comunidad", r.comunidad);
+  await refrescarDatos();
+  const redes = datos?.comunidad?.redes || {};
+  const canales = config.get("canales", {});
+  for (const p of ["tiktok", "twitch", "kick"]) if (!canales[p] && redes[p]) canales[p] = redes[p];
+  config.set("canales", canales);
+  return estadoApp();
+}
+
+async function vincularConCuenta() {
+  const codigo = await cuenta.nuevoCodigo();
+  const e = await vincularCodigo(codigo);
+  cuenta = null; // ya no hace falta: la app sigue con su propio token
+  fotoPendiente = null;
+  return e;
+}
+
+function alVolverLogin(estado, at) {
+  if (!loginPendiente || estado !== loginPendiente.estado || Date.now() > loginPendiente.vence) return false;
+  const c = new Cuenta(at);
+  if (!c.valida) return false;
+  loginPendiente = null;
+  cuenta = c;
+  if (win) {
+    if (win.isMinimized()) win.restore();
+    win.focus();
+  }
+  (async () => {
+    try {
+      const com = await cuenta.miComunidad();
+      if (com) {
+        const e = await vincularConCuenta();
+        enviarUI("cuenta", { listo: true, estado: e });
+      } else {
+        const i = cuenta.info;
+        enviarUI("cuenta", { nombre: i.nombre, email: i.email, foto: /^https:\/\//.test(i.foto) && i.foto.length <= 500 ? i.foto : null });
+      }
+    } catch (e) {
+      cuenta = null;
+      enviarUI("cuenta", { error: e.message || "No se pudo entrar. Intenta otra vez." });
+    }
+  })();
+  return true;
+}
+
+function registrarIpcCuenta() {
+  ipcMain.handle("entrarGoogle", async () => {
+    if (!overlay?.puerto) throw new Error("No se pudo abrir el puerto local (4777–4780). Cierra otras copias de la app.");
+    const estado = randomBytes(24).toString("base64url");
+    loginPendiente = { estado, vence: Date.now() + 10 * 60_000 };
+    await shell.openExternal(`${config.servidor}/fans/app/entrar?puerto=${overlay.puerto}&s=${estado}`);
+    return true;
+  });
+  ipcMain.handle("cancelarLogin", () => {
+    loginPendiente = null;
+  });
+  ipcMain.handle("slugLibre", async (_e, slug) => {
+    if (!cuenta) throw new Error("Vuelve a entrar con Google.");
+    return cuenta.slugLibre(String(slug || ""));
+  });
+  ipcMain.handle("elegirFoto", async () => {
+    const r = await dialog.showOpenDialog(win, {
+      title: "Foto de tu comunidad",
+      properties: ["openFile"],
+      filters: [{ name: "Imágenes", extensions: ["jpg", "jpeg", "png", "webp"] }],
+    });
+    if (r.canceled || !r.filePaths[0]) return null;
+    let img = nativeImage.createFromPath(r.filePaths[0]);
+    if (img.isEmpty()) throw new Error("No se pudo leer esa imagen. Prueba con JPG o PNG.");
+    // Recorte cuadrado al centro y 512×512: queda liviana y nítida en tops y overlays.
+    const { width: w, height: h } = img.getSize();
+    const lado = Math.min(w, h);
+    img = img.crop({ x: Math.floor((w - lado) / 2), y: Math.floor((h - lado) / 2), width: lado, height: lado });
+    if (lado > 512) img = img.resize({ width: 512, height: 512, quality: "best" });
+    fotoPendiente = img.toJPEG(88);
+    return "data:image/jpeg;base64," + fotoPendiente.toString("base64");
+  });
+  ipcMain.handle("crearComunidad", async (_e, d) => {
+    if (!cuenta || !cuenta.valida) throw new Error("Tu sesión venció. Vuelve a entrar con Google.");
+    const nombre = String(d?.nombre || "").trim().slice(0, 60);
+    const slug = String(d?.slug || "").trim().toLowerCase();
+    if (nombre.length < 2) throw new Error("El nombre necesita al menos 2 letras.");
+    if (!SLUG_RE.test(slug)) throw new Error("El enlace necesita de 3 a 30 letras, números o guiones.");
+    if (!(await cuenta.slugLibre(slug))) throw new Error("Ese enlace ya está ocupado. Prueba con otro.");
+    let foto_url = null;
+    if (d?.conFoto && d?.fotoGoogle) foto_url = /^https:\/\//.test(cuenta.info.foto) && cuenta.info.foto.length <= 500 ? cuenta.info.foto : null;
+    else if (d?.conFoto && fotoPendiente) foto_url = await cuenta.subirFoto(fotoPendiente, "jpg");
+    try {
+      await cuenta.crearComunidad({ nombre, slug, foto_url });
+    } catch (e) {
+      if (e.code === "23505") {
+        const ya = await cuenta.miComunidad().catch(() => null);
+        if (!ya) throw new Error("Ese enlace ya está ocupado. Prueba con otro.");
+      } else throw new Error("No se pudo crear la comunidad. Intenta otra vez.");
+    }
+    return vincularConCuenta();
+  });
+}
+
 // ---------- IPC ----------
 function registrarIpc() {
   ipcMain.handle("estado", () => estadoApp());
-  ipcMain.handle("vincular", async (_e, codigo) => {
-    const equipo = `${os.hostname()}`.slice(0, 60);
-    const r = await api.vincular(String(codigo || ""), equipo);
-    config.token = r.token;
-    config.set("comunidad", r.comunidad);
-    await refrescarDatos();
-    const redes = datos?.comunidad?.redes || {};
-    const canales = config.get("canales", {});
-    for (const p of ["tiktok", "twitch", "kick"]) if (!canales[p] && redes[p]) canales[p] = redes[p];
-    config.set("canales", canales);
-    return estadoApp();
-  });
+  ipcMain.handle("vincular", (_e, codigo) => vincularCodigo(codigo));
   ipcMain.handle("desvincular", async () => {
     await Promise.all(Object.values(conectores).map((c) => c.desconectar()));
     config.token = null;
@@ -250,7 +349,9 @@ app.whenReady().then(async () => {
   api = new Api(config, VERSION);
   overlay = new OverlayServer(path.join(__dirname, "overlays"));
   await overlay.iniciar();
+  overlay.onLogin = alVolverLogin;
   registrarIpc();
+  registrarIpcCuenta();
   crearVentana();
   actualizaciones();
   await refrescarDatos();

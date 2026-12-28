@@ -19,6 +19,11 @@ contextBridge.exposeInMainWorld("xyro", {
   copiar: (txt) => ipcRenderer.invoke("copiar", txt),
   instalar: () => ipcRenderer.invoke("instalar"),
   probarAlerta: () => ipcRenderer.invoke("probarAlerta"),
+  entrarGoogle: () => ipcRenderer.invoke("entrarGoogle"),
+  cancelarLogin: () => ipcRenderer.invoke("cancelarLogin"),
+  slugLibre: (slug) => ipcRenderer.invoke("slugLibre", slug),
+  elegirFoto: () => ipcRenderer.invoke("elegirFoto"),
+  crearComunidad: (d) => ipcRenderer.invoke("crearComunidad", d),
   on: {
     estado: escuchar("estado"),
     datos: escuchar("datos"),
@@ -27,5 +32,6 @@ contextBridge.exposeInMainWorld("xyro", {
     puntos: escuchar("puntos"),
     contadores: escuchar("contadores"),
     aviso: escuchar("aviso"),
+    cuenta: escuchar("cuenta"),
   },
 });
