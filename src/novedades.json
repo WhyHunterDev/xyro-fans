@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.3.1",
+    "fecha": "2026-12-28",
+    "titulo": "Canales vacíos por defecto",
+    "cambios": [
+      "En «En vivo» ya no aparece ningún nombre de usuario por defecto: solo los canales que tú verificaste."
+    ]
+  },
+  {
     "version": "0.3.0",
     "fecha": "2026-12-28",
     "titulo": "Conexión segura y actualizaciones",

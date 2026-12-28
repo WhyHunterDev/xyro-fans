@@ -210,7 +210,7 @@ function aplicarCanalesServidor() {
     canales[k.plataforma] = k.usuario;
     ver[k.plataforma] = k.usuario;
   }
-  config.set("canales", { ...config.get("canales", {}), ...canales });
+  config.set("canales", canales); // solo los verificados de esta comunidad; nada por defecto
   config.set("verificados", ver);
 }
 
