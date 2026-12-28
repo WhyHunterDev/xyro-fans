@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.4.1",
+    "fecha": "2026-12-28",
+    "titulo": "Estudio más fino y actualizaciones rápidas",
+    "cambios": [
+      "Estudio: cambiar entre 9:16, 16:9 y 1:1 ya no achica ni corta tus overlays; cada formato recuerda su acomodo.",
+      "Estudio: los overlays se escalan completos dentro de su caja y mantienen su forma al cambiar el tamaño (Shift = libre).",
+      "Actualizaciones rápidas: se instalan solas al reiniciar, sin ventanas ni permisos de administrador."
+    ]
+  },
+  {
     "version": "0.4.0",
     "fecha": "2026-12-28",
     "titulo": "Overlays con diseño propio y Estudio de overlays",

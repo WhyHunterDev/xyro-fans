@@ -442,7 +442,7 @@ $("#es-cajas").addEventListener("pointermove", (ev) => {
     if (arr.h.includes("s")) h = o.h + dy;
     if (arr.h.includes("w")) { w = o.w - dx; x = o.x + dx; }
     if (arr.h.includes("n")) { h = o.h - dy; y = o.y + dy; }
-    const fija = ev.shiftKey || c.tipo === "icono" || c.tipo === "imagen";
+    const fija = !ev.shiftKey && c.tipo !== "texto"; // overlays, imágenes e íconos mantienen su forma (Shift = libre)
     if (fija) {
       if (Math.abs(dx) > Math.abs(dy)) { const nh = w / arr.prop; if (arr.h.includes("n")) y = o.y + o.h - nh; h = nh; }
       else { const nw = h * arr.prop; if (arr.h.includes("w")) x = o.x + o.w - nw; w = nw; }
@@ -669,20 +669,35 @@ $("#es-add-ov").onclick = (ev) => {
 };
 document.addEventListener("click", () => (pop.hidden = true));
 $$("[data-add]").forEach((b) => (b.onclick = () => agregar(b.dataset.add)));
+// Cada formato guarda su propio acomodo: cambiar 9:16 → 16:9 → 9:16 deja todo como estaba.
 $$("#es-formato button").forEach((b) => (b.onclick = () => {
   const e = esc();
   if (!e || e.formato === b.dataset.f) return;
-  const [W0, H0] = TAM[e.formato];
-  const [W1, H1] = TAM[b.dataset.f];
-  const s = Math.min(W1 / W0, H1 / H0);
+  const viejo = e.formato;
+  const nuevo = b.dataset.f;
+  e.por = e.por || {};
+  e.por[viejo] = Object.fromEntries(e.capas.map((c) => [c.id, [c.x, c.y, c.w, c.h, c.tam || 0]]));
+  const [W0, H0] = TAM[viejo];
+  const [W1, H1] = TAM[nuevo];
+  const guardado = e.por[nuevo] || {};
   for (const c of e.capas) {
-    c.x = Math.round(c.x * (W1 / W0));
-    c.y = Math.round(c.y * (H1 / H0));
+    const g = guardado[c.id];
+    if (g) {
+      [c.x, c.y, c.w, c.h] = g;
+      if (g[4]) c.tam = g[4];
+      continue;
+    }
+    // Primera vez en este formato: mismo tamaño, misma posición relativa, sin salirse.
+    const s = Math.min(1, W1 / c.w, H1 / c.h);
     c.w = Math.round(c.w * s);
     c.h = Math.round(c.h * s);
     if (c.tam) c.tam = Math.round(c.tam * s);
+    const cx = ((c.x + c.w / 2) / W0) * W1;
+    const cy = ((c.y + c.h / 2) / H0) * H1;
+    c.x = Math.round(Math.max(0, Math.min(W1 - c.w, cx - c.w / 2)));
+    c.y = Math.round(Math.max(0, Math.min(H1 - c.h, cy - c.h / 2)));
   }
-  e.formato = b.dataset.f;
+  e.formato = nuevo;
   cambio();
 }));
 $("#es-sel").onchange = (ev) => {

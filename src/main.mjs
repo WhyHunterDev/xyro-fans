@@ -107,7 +107,15 @@ function limpiarEscena(e) {
     cubrir: c.cubrir ? true : undefined,
     emoji: c.tipo === "icono" ? txt(c.emoji, 8) : undefined,
   }));
-  return { id: txt(e?.id, 24).replace(/[^a-z0-9_-]/gi, "") || randomBytes(6).toString("hex"), nombre: txt(e?.nombre, 40) || "Escena", formato, capas };
+  // Acomodo guardado de cada formato: { "16:9": { idCapa: [x, y, w, h, tam] } }
+  const por = {};
+  for (const f of ["9:16", "16:9", "1:1"]) {
+    const m = e?.por?.[f];
+    if (!m || typeof m !== "object") continue;
+    por[f] = {};
+    for (const c of capas) if (Array.isArray(m[c.id])) por[f][c.id] = m[c.id].slice(0, 5).map((v) => num(v, -4000, 4000));
+  }
+  return { id: txt(e?.id, 24).replace(/[^a-z0-9_-]/gi, "") || randomBytes(6).toString("hex"), nombre: txt(e?.nombre, 40) || "Escena", formato, capas, por };
 }
 
 const enviarUI = (canal, payload) => {
@@ -487,7 +495,7 @@ function registrarIpc() {
     if (/^https:\/\//i.test(url) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//i.test(url)) shell.openExternal(url);
   });
   ipcMain.handle("copiar", (_e, txt) => clipboard.writeText(String(txt)));
-  ipcMain.handle("instalar", () => autoUpdater.quitAndInstall());
+  ipcMain.handle("instalar", () => autoUpdater.quitAndInstall(true, true)); // sin ventanas ni permisos de administrador, y se vuelve a abrir
   ipcMain.handle("overlayCfg", (_e, id, cambios, guardar = true) => {
     if (!OV_IDS.includes(id)) return null;
     const g = config.get("overlays") || {};
@@ -598,6 +606,7 @@ function actualizaciones() {
   });
   if (!app.isPackaged) return;
   autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.on("checking-for-update", () => avisar({ estado: "buscando" }));
   autoUpdater.on("update-not-available", () => avisar({ estado: "al_dia" }));
   autoUpdater.on("update-available", (i) => avisar({ estado: "descargando", version: i.version, pct: 0 }));

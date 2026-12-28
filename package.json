@@ -1,7 +1,7 @@
 {
   "name": "xyro-fans",
   "productName": "Xyro Fans",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Xyro Fans para Windows: tu comunidad, tus tops y tus lives de TikTok, Twitch y Kick en un solo lugar.",
   "author": "XyroStudio",
   "license": "UNLICENSED",
@@ -49,9 +49,11 @@
       "signExecutable": false
     },
     "nsis": {
-      "oneClick": false,
+      "oneClick": true,
       "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
+      "allowElevation": false,
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Xyro Fans",
