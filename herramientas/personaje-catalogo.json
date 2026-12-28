@@ -1,0 +1,234 @@
+{
+ "nota": "tapa: partes de base.glb que se ocultan; «pelo» oculta la prenda de esa ranura. color_pelo toma el color del pelo. Con algo en mano_objeto, los dedos Left* usan la pose de agarre_izq.",
+ "base": "base.glb",
+ "animaciones": "animaciones.glb",
+ "clips": [
+  "agarre_izq",
+  "reposo",
+  "saludo",
+  "celebrar",
+  "bailar",
+  "dormir",
+  "senalar"
+ ],
+ "prendas": [
+  {
+   "id": "torso_sudadera",
+   "ranura": "torso",
+   "archivo": "torso_sudadera.glb",
+   "tapa": [
+    "cuerpo_torso",
+    "cuerpo_brazos"
+   ],
+   "triangulos": 4986,
+   "colores": [
+    "color_1",
+    "color_2"
+   ]
+  },
+  {
+   "id": "torso_chaqueta",
+   "ranura": "torso",
+   "archivo": "torso_chaqueta.glb",
+   "tapa": [
+    "cuerpo_torso",
+    "cuerpo_brazos"
+   ],
+   "triangulos": 4618,
+   "colores": [
+    "color_1",
+    "color_2"
+   ]
+  },
+  {
+   "id": "piernas_jogger",
+   "ranura": "piernas",
+   "archivo": "piernas_jogger.glb",
+   "tapa": [
+    "cuerpo_piernas",
+    "cuerpo_short"
+   ],
+   "triangulos": 2598,
+   "colores": [
+    "color_1",
+    "color_2"
+   ]
+  },
+  {
+   "id": "pies_zapatillas",
+   "ranura": "pies",
+   "archivo": "pies_zapatillas.glb",
+   "tapa": [
+    "cuerpo_pies"
+   ],
+   "triangulos": 3124,
+   "colores": [
+    "color_1",
+    "color_2"
+   ]
+  },
+  {
+   "id": "pies_botas",
+   "ranura": "pies",
+   "archivo": "pies_botas.glb",
+   "tapa": [
+    "cuerpo_pies"
+   ],
+   "triangulos": 3284,
+   "colores": [
+    "color_1",
+    "color_2"
+   ]
+  },
+  {
+   "id": "cabeza_audifonos",
+   "ranura": "cabeza",
+   "archivo": "cabeza_audifonos.glb",
+   "tapa": [],
+   "triangulos": 2092,
+   "colores": [
+    "color_1",
+    "color_2"
+   ]
+  },
+  {
+   "id": "cabeza_gorro",
+   "ranura": "cabeza",
+   "archivo": "cabeza_gorro.glb",
+   "tapa": [
+    "pelo"
+   ],
+   "triangulos": 3318,
+   "colores": [
+    "color_1",
+    "color_2",
+    "color_pelo"
+   ]
+  },
+  {
+   "id": "cabeza_corona",
+   "ranura": "cabeza",
+   "archivo": "cabeza_corona.glb",
+   "tapa": [],
+   "triangulos": 1512,
+   "colores": [
+    "color_1",
+    "color_2"
+   ]
+  },
+  {
+   "id": "cara_gafas",
+   "ranura": "cara",
+   "archivo": "cara_gafas.glb",
+   "tapa": [],
+   "triangulos": 964,
+   "colores": [
+    "color_1",
+    "color_2"
+   ]
+  },
+  {
+   "id": "manos_guantes",
+   "ranura": "manos",
+   "archivo": "manos_guantes.glb",
+   "tapa": [
+    "cuerpo_manos"
+   ],
+   "triangulos": 2280,
+   "colores": [
+    "color_1",
+    "color_2"
+   ]
+  },
+  {
+   "id": "espalda_mochila",
+   "ranura": "espalda",
+   "archivo": "espalda_mochila.glb",
+   "tapa": [],
+   "triangulos": 2356,
+   "colores": [
+    "color_1",
+    "color_2"
+   ]
+  },
+  {
+   "id": "espalda_alas",
+   "ranura": "espalda",
+   "archivo": "espalda_alas.glb",
+   "tapa": [],
+   "triangulos": 2196,
+   "colores": [
+    "color_1",
+    "color_2"
+   ]
+  },
+  {
+   "id": "mano_objeto_microfono",
+   "ranura": "mano_objeto",
+   "archivo": "mano_objeto_microfono.glb",
+   "tapa": [],
+   "triangulos": 1100,
+   "colores": [
+    "color_1",
+    "color_2"
+   ]
+  },
+  {
+   "id": "torso_camiseta",
+   "ranura": "torso",
+   "archivo": "torso_camiseta.glb",
+   "tapa": [
+    "cuerpo_torso"
+   ],
+   "triangulos": 3770,
+   "colores": [
+    "color_1",
+    "color_2"
+   ]
+  },
+  {
+   "id": "piernas_cargo",
+   "ranura": "piernas",
+   "archivo": "piernas_cargo.glb",
+   "tapa": [
+    "cuerpo_short"
+   ],
+   "triangulos": 2710,
+   "colores": [
+    "color_1",
+    "color_2"
+   ]
+  },
+  {
+   "id": "pelo_melena",
+   "ranura": "pelo",
+   "archivo": "pelo_melena.glb",
+   "tapa": [],
+   "triangulos": 3440,
+   "colores": [
+    "color_1"
+   ]
+  },
+  {
+   "id": "pelo_puntas",
+   "ranura": "pelo",
+   "archivo": "pelo_puntas.glb",
+   "tapa": [],
+   "triangulos": 3268,
+   "colores": [
+    "color_1"
+   ]
+  },
+  {
+   "id": "pelo_coleta",
+   "ranura": "pelo",
+   "archivo": "pelo_coleta.glb",
+   "tapa": [],
+   "triangulos": 3880,
+   "colores": [
+    "color_1",
+    "color_2"
+   ]
+  }
+ ]
+}

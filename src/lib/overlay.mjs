@@ -85,7 +85,7 @@ export class OverlayServer {
       return fs.createReadStream(f).pipe(res);
     }
     // Overlays especiales 3D (los mismos de la galería web): /overlay/x/<id> y sus archivos comunes
-    const esp = /^\/overlay\/x\/([a-z0-9-]+)(\.html|\.js|\.css|\.json|\.webp)?$/.exec(url.pathname);
+    const esp = /^\/overlay\/x\/([a-z0-9_-]+)(\.html|\.js|\.css|\.json|\.webp|\.glb)?$/.exec(url.pathname);
     if (esp) {
       const ext = esp[2] || ".html";
       const f = path.join(this.dir, "especiales", esp[1] + ext);
@@ -93,8 +93,8 @@ export class OverlayServer {
         res.writeHead(404);
         return res.end("No existe");
       }
-      if (ext === ".webp") {
-        res.writeHead(200, { "content-type": "image/webp", "cache-control": "max-age=86400" });
+      if (ext === ".webp" || ext === ".glb") {
+        res.writeHead(200, { "content-type": ext === ".glb" ? "model/gltf-binary" : "image/webp", "cache-control": "max-age=86400" });
         return fs.createReadStream(f).pipe(res);
       }
       const tipos = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };

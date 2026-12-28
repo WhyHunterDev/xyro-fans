@@ -1,0 +1,181 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Vestir personaje · Xyro Club</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><script src="personaje.js"></script>
+<style>
+:root{color-scheme:dark;--tx:#f4f4f5;--sub:#b9b9c4;--ln:#ffffff1f;--s1:#17141f;--s2:#221d2e;--ac:#a855f7;--t:#12a9c4}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}body{margin:0;background:transparent;color:var(--tx);font:15px/1.4 system-ui,"Segoe UI",sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;height:100%}
+#esc{position:relative;min-height:0;border-radius:20px;overflow:hidden;background:radial-gradient(60% 46% at 50% 62%,color-mix(in srgb,var(--t) 52%,transparent),transparent),linear-gradient(180deg,#1c1728,#0d0b13)}
+#esc canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}#esc canvas:active{cursor:grabbing}
+#car{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:var(--sub)}
+#pan{display:flex;flex-direction:column;gap:12px;min-height:0}
+#ran{display:flex;flex-wrap:wrap;gap:6px}
+button,select{font:inherit;font-weight:600;font-size:14px;line-height:1.2;color:var(--tx);cursor:pointer}
+#ran button{border:1px solid var(--ln);background:var(--s1);border-radius:999px;padding:0 15px;min-height:44px}
+#ran button[aria-pressed=true]{background:linear-gradient(135deg,var(--ac),#7c3aed);border-color:transparent}
+#ops{flex:1;min-height:0;overflow:auto;display:grid;gap:14px;align-content:start;padding:4px}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.pr{position:relative;display:grid;justify-items:center;align-content:start;gap:3px;padding:8px 8px 11px;border-radius:16px;border:2px solid var(--ln);background:linear-gradient(170deg,var(--s2),var(--s1));text-align:center;min-height:128px;transition:transform .12s}
+.pr:active,.bt:active{transform:scale(.97)}
+.pr img{width:78px;height:78px;object-fit:contain}.pr small{font-weight:500;font-size:12px;color:var(--sub)}
+.pr[aria-pressed=true]{border-color:var(--ac)}.pr.no img{opacity:.6}
+.pr .x{height:78px;display:grid;place-items:center;font-size:30px;color:var(--sub)}
+.pr.r-rara{box-shadow:0 0 0 1px #38bdf855 inset}.pr.r-epica{box-shadow:0 0 0 1px #c084fc88 inset}.pr.r-legendaria{box-shadow:0 0 0 1px #fbbf2499 inset}
+.lb{margin:0 0 8px;font-weight:700}.co{display:flex;flex-wrap:wrap;gap:6px}
+.co button{width:44px;height:44px;padding:0;border-radius:50%;border:5px solid #17141f;background:var(--c);box-shadow:0 0 0 1px var(--ln)}
+.co button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ac)}
+:focus-visible{outline:3px solid #22d3ee;outline-offset:2px}
+#pie{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-height:48px}#pie p{flex:1 1 170px;margin:0;font-size:13px;color:var(--sub)}#pie p.mal{color:#fda4af}
+.bt{border:0;border-radius:14px;min-height:46px;padding:0 20px;font-weight:800;background:linear-gradient(135deg,#ff4d8d,var(--ac));transition:transform .12s}.bt:disabled{opacity:.45;cursor:default}
+select{min-height:46px;max-width:210px;border-radius:14px;border:1px solid var(--ln);background:var(--s1);padding:0 10px}
+@media(max-width:640px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,.85fr) minmax(0,1.15fr)}#ran{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}#ran button{flex:none}.gr{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head><body><main>
+<div id="esc"><canvas id="c"></canvas><div id="car" role="status"></div></div>
+<div id="pan"><div id="ran" role="group"></div><div id="ops"></div><div id="pie"></div></div></main>
+<script>
+"use strict";
+// Editor del personaje: el mismo en la web y en la app. No habla con el servidor: le pide a la página
+// que lo contiene «leer», «guardar» o «comprar» con postMessage, y ella responde el estado nuevo.
+const q = new URLSearchParams(location.search), $ = (i) => document.getElementById(i);
+const lang = ["es", "en", "pt"].includes(q.get("l")) ? q.get("l") : "es", com = q.get("de") === "comunidad";
+document.documentElement.lang = lang;
+const T = {
+  es: { cargando: "Cargando el personaje…", error: "No se pudo cargar el personaje. Vuelve a intentarlo.", cuerpo: "Cuerpo", pelo: "Pelo", torso: "Arriba", piernas: "Abajo", pies: "Calzado", cabeza: "Accesorio", cara: "Cara", manos: "Manos", espalda: "Espalda", mano_objeto: "Objeto", nada: { pelo: "Sin pelo", torso: "Básica", piernas: "Short", pies: "Descalzo", _: "Ninguno" }, piel: "Piel", ojos: "Ojos", color: "Color", guardar: "Guardar", guardado: "¡Guardado! Ya se ve así.", tuya: com ? "La tienen" : "La tienes", pts: "# pts", mis: "misiones #1/#2", abrir: "Desbloquear por # pts", seguro: "Sí, usar # pts", falta: "Te faltan # pts", faltaC: "Al fondo le faltan # pts", o: " o ", de: "Puntos de", prueba: "Te lo estás probando. Desbloquéalo para guardarlo.", fondo: "El fondo tiene # pts.", mal: "No se pudo. Vuelve a intentarlo.", nueva: "¡Desbloqueada!" },
+  en: { cargando: "Loading the character…", error: "The character could not load. Try again.", cuerpo: "Body", pelo: "Hair", torso: "Top", piernas: "Bottom", pies: "Shoes", cabeza: "Accessory", cara: "Face", manos: "Hands", espalda: "Back", mano_objeto: "Item", nada: { pelo: "No hair", torso: "Basic", piernas: "Shorts", pies: "Barefoot", _: "None" }, piel: "Skin", ojos: "Eyes", color: "Color", guardar: "Save", guardado: "Saved! This is the new look.", tuya: "Unlocked", pts: "# pts", mis: "missions #1/#2", abrir: "Unlock for # pts", seguro: "Yes, use # pts", falta: "You need # more pts", faltaC: "The fund needs # more pts", o: " or ", de: "Points from", prueba: "You are trying this on. Unlock it to save it.", fondo: "The fund has # pts.", mal: "Something went wrong. Try again.", nueva: "Unlocked!" },
+  pt: { cargando: "Carregando o personagem…", error: "Não foi possível carregar o personagem. Tente de novo.", cuerpo: "Corpo", pelo: "Cabelo", torso: "Em cima", piernas: "Embaixo", pies: "Calçado", cabeza: "Acessório", cara: "Rosto", manos: "Mãos", espalda: "Costas", mano_objeto: "Objeto", nada: { pelo: "Sem cabelo", torso: "Básica", piernas: "Short", pies: "Descalço", _: "Nenhum" }, piel: "Pele", ojos: "Olhos", color: "Cor", guardar: "Salvar", guardado: "Salvo! Já aparece assim.", tuya: "Desbloqueada", pts: "# pts", mis: "missões #1/#2", abrir: "Desbloquear por # pts", seguro: "Sim, usar # pts", falta: "Faltam # pts", faltaC: "Faltam # pts no fundo", o: " ou ", de: "Pontos de", prueba: "Você está provando. Desbloqueie para salvar.", fondo: "O fundo tem # pts.", mal: "Não deu certo. Tente de novo.", nueva: "Desbloqueada!" },
+}[lang];
+const NOM = {
+  es: { pelo_puntas: "Puntas", pelo_coleta: "Coleta", torso_sudadera: "Sudadera", torso_chaqueta: "Chaqueta", piernas_jogger: "Jogger", pies_zapatillas: "Zapatillas", pies_botas: "Botas", cabeza_audifonos: "Audífonos", pelo_melena: "Melena", torso_camiseta: "Camiseta", piernas_cargo: "Cargo", cabeza_gorro: "Gorro", cabeza_corona: "Corona", cara_gafas: "Gafas", manos_guantes: "Guantes", espalda_mochila: "Mochila", espalda_alas: "Alas", mano_objeto_microfono: "Micrófono" },
+  en: { pelo_puntas: "Spikes", pelo_coleta: "Ponytail", torso_sudadera: "Hoodie", torso_chaqueta: "Jacket", piernas_jogger: "Joggers", pies_zapatillas: "Sneakers", pies_botas: "Boots", cabeza_audifonos: "Headphones", pelo_melena: "Long hair", torso_camiseta: "T-shirt", piernas_cargo: "Cargo pants", cabeza_gorro: "Beanie", cabeza_corona: "Crown", cara_gafas: "Glasses", manos_guantes: "Gloves", espalda_mochila: "Backpack", espalda_alas: "Wings", mano_objeto_microfono: "Microphone" },
+  pt: { pelo_puntas: "Espetado", pelo_coleta: "Rabo de cavalo", torso_sudadera: "Moletom", torso_chaqueta: "Jaqueta", piernas_jogger: "Jogger", pies_zapatillas: "Tênis", pies_botas: "Botas", cabeza_audifonos: "Fones", pelo_melena: "Cabelo longo", torso_camiseta: "Camiseta", piernas_cargo: "Calça cargo", cabeza_gorro: "Gorro", cabeza_corona: "Coroa", cara_gafas: "Óculos", manos_guantes: "Luvas", espalda_mochila: "Mochila", espalda_alas: "Asas", mano_objeto_microfono: "Microfone" },
+}[lang];
+const TELA = ["#12a9c4", "#7a45e6", "#e5484d", "#ff8a1f", "#2f9e5b", "#f3f1ec", "#2a2d42", "#f06fa8", "#e9b52e"];
+const PELO = ["#4a2c1c", "#16131a", "#c8743a", "#e9c46a", "#b23a48", "#f3f1ec", "#2a8fd8", "#f06fa8"];
+const PIEL = ["#fbdcc4", "#eab793", "#d79a6e", "#b97a4e", "#8d5a3a", "#6b4129", "#4a2c1e"], OJOS = ["#2a8fd8", "#3f9b57", "#7a4a2a", "#7a45e6", "#d08a1e", "#5c6470"];
+// Color con el que aparece cada prenda la primera vez.
+const INICIO = { cabeza_corona: "#e9b52e", cara_gafas: "#2a2d42", mano_objeto_microfono: "#2a2d42", espalda_alas: "#f3f1ec" };
+const ORDEN = ["pelo", "torso", "piernas", "pies", "cabeza", "cara", "manos", "espalda", "mano_objeto"];
+const num = (n) => Number(n).toLocaleString(lang === "en" ? "en-US" : lang === "pt" ? "pt-BR" : "es-PE"), con = (t, n) => t.replace("#", num(n));
+
+// ---------- hablar con la página que nos contiene
+let sig = 0;
+const espera = new Map();
+addEventListener("message", (e) => {
+  if (e.source !== parent || !espera.has(e.data?.pj)) return;
+  const [ok, no] = espera.get(e.data.pj);
+  espera.delete(e.data.pj);
+  e.data.datos ? ok(e.data.datos) : no(new Error(e.data.error || ""));
+});
+const pedir = (accion, datos = {}) => new Promise((ok, no) => {
+  const id = ++sig;
+  espera.set(id, [ok, no]);
+  parent.postMessage({ pj: id, accion, datos }, "*");
+  setTimeout(() => espera.delete(id) && no(new Error("")), 20000);
+});
+
+let E = null, look = null, ran = "torso", pagar = "", confirma = false, ocupado = false, aviso = "", mal = false, P3 = null;
+const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
+const boton = (c, on, f) => { const b = el("button", c); b.type = "button"; b.setAttribute("aria-pressed", !!on); b.onclick = f; return b; };
+const info = (id) => E.prendas.find((p) => p.id === id);
+const ajena = () => ORDEN.map((r) => info(look.puesto[r]?.id)).filter((p) => p && !p.tiene);
+
+function cambia(f) {
+  f();
+  confirma = false;
+  aviso = "";
+  pintar();
+}
+function colores(titulo, lista, val, pon) {
+  const d = el("div"), g = el("div", "co");
+  d.append(el("p", "lb", titulo), g);
+  lista.forEach((c, i) => {
+    const b = boton("", c === val, () => cambia(() => pon(c)));
+    b.style.setProperty("--c", c);
+    b.setAttribute("aria-label", `${titulo} ${i + 1}`);
+    g.append(b);
+  });
+  return d;
+}
+function pintar() {
+  P3?.vestir(look);
+  $("esc").style.setProperty("--t", look.puesto.torso?.c1 || "#7a45e6");
+  const ranuras = ORDEN.filter((r) => E.prendas.some((p) => p.ranura === r));
+  $("ran").replaceChildren(...["cuerpo", ...ranuras].map((r) => { const b = boton("", r === ran, () => cambia(() => (ran = r))); b.textContent = T[r]; return b; }));
+  const o = $("ops");
+  if (ran === "cuerpo") o.replaceChildren(colores(T.piel, PIEL, look.piel, (c) => (look.piel = c)), colores(T.ojos, OJOS, look.ojos, (c) => (look.ojos = c)));
+  else {
+    const g = el("div", "gr"), puesta = look.puesto[ran];
+    for (const p of E.prendas.filter((x) => x.ranura === ran)) {
+      const b = boton(`pr r-${p.rareza}${p.tiene ? "" : " no"}`, puesta?.id === p.id, () => cambia(() => (look.puesto[ran] = { id: p.id, c1: (puesta?.id !== p.id && INICIO[p.id]) || puesta?.c1 || (ran === "pelo" ? PELO : TELA)[0] })));
+      const i = el("img");
+      i.src = `pj_${p.id}.webp`;
+      i.alt = "";
+      const como = [p.puntos && con(T.pts, p.puntos), p.misiones && T.mis.replace("#1", num(Math.min(E.misiones, p.misiones))).replace("#2", num(p.misiones))].filter(Boolean).join(T.o);
+      b.append(i, el("span", "", NOM[p.id] || p.id), el("small", "", p.tiene ? T.tuya : "🔒 " + como));
+      g.append(b);
+    }
+    const n = boton("pr", !puesta, () => cambia(() => delete look.puesto[ran]));
+    n.append(el("span", "x", "∅"), el("span", "", T.nada[ran] || T.nada._));
+    g.append(n);
+    o.replaceChildren(g);
+    if (puesta) o.append(colores(T.color, ran === "pelo" ? PELO : TELA, puesta.c1, (c) => (puesta.c1 = c)));
+  }
+  pie();
+}
+function pie() {
+  const f = $("pie"), falta = ajena()[0], txt = el("p", mal ? "mal" : ""), b = el("button", "bt");
+  b.type = "button";
+  txt.setAttribute("role", "status");
+  f.replaceChildren(txt);
+  if (falta?.puntos) {
+    if (!E.saldos.some((s) => s.id === pagar)) pagar = E.saldos[0]?.id || "";
+    const saldo = E.saldos.find((s) => s.id === pagar)?.saldo || 0, alcanza = saldo >= falta.puntos;
+    if (!com && E.saldos.length > 1) {
+      const s = el("select");
+      s.setAttribute("aria-label", T.de);
+      E.saldos.forEach((x) => { const op = el("option", "", `${x.nombre} · ${con(T.pts, x.saldo)}`); op.value = x.id; op.selected = x.id === pagar; s.append(op); });
+      s.onchange = () => { pagar = s.value; confirma = false; pie(); };
+      f.append(s);
+    }
+    txt.textContent = aviso || `${NOM[falta.id] || falta.id}. ${T.prueba}${com ? " " + con(T.fondo, saldo) : ""}`;
+    b.textContent = !alcanza ? con(com ? T.faltaC : T.falta, falta.puntos - saldo) : con(confirma ? T.seguro : T.abrir, falta.puntos);
+    b.disabled = ocupado || !alcanza;
+    b.onclick = () => {
+      if (!confirma) { confirma = true; aviso = ""; mal = false; return pie(); }
+      hacer("comprar", { prenda: falta.id, pagar }, T.nueva);
+    };
+  } else {
+    txt.textContent = aviso || (falta ? T.prueba : "");
+    b.textContent = T.guardar;
+    b.disabled = ocupado || !!falta || JSON.stringify(look) === JSON.stringify(E.look);
+    b.onclick = () => hacer("guardar", { look }, T.guardado);
+  }
+  f.append(b);
+}
+async function hacer(accion, datos, bien) {
+  ocupado = true;
+  pie();
+  try {
+    const n = await pedir(accion, datos);
+    E = n;
+    if (accion === "guardar") look = structuredClone(n.look);
+    aviso = bien;
+    mal = false;
+    P3?.clip("celebrar", 3);
+  } catch (e) {
+    aviso = (lang === "es" && e.message) || T.mal;
+    mal = true;
+  }
+  ocupado = confirma = false;
+  pintar();
+}
+$("car").textContent = T.cargando;
+Promise.all([pedir("leer"), PERSONAJE.crear($("c"), { girar: true, nitidez: 2 })]).then(async ([e, p]) => {
+  E = e;
+  look = structuredClone(e.look);
+  P3 = p;
+  pintar();
+  await p.vestir(look);
+  $("car").remove();
+  p.clip("saludo", 3);
+}).catch((e) => { console.error(e); $("car").textContent = (lang === "es" && e.message) || T.error; });
+</script></body></html>

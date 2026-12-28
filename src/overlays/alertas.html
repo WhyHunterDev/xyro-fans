@@ -56,6 +56,14 @@
 .est-orbita .fx::before{content:"";position:absolute;width:184px;height:184px;left:-92px;top:-92px;border-radius:50%;border:2px dashed rgba(255,255,255,.35)}
 @keyframes orbita{from{transform:rotate(0) translateX(92px)}to{transform:rotate(360deg) translateX(92px)}}
 
+/* Personaje: el de la comunidad celebra en vez de la foto. Su marco vive fuera de la alerta para no recargar el 3D. */
+#pj{position:fixed;left:50%;top:50%;width:380px;height:475px;margin:-318px 0 0 -190px;border:0;pointer-events:none;color-scheme:normal;opacity:0;transform:translateY(24px) scale(.8);transform-origin:50% 82%;transition:opacity .3s,transform .45s cubic-bezier(.2,1.4,.4,1)}
+#pj.on{opacity:1;transform:none}
+#pj.on.chico{transform:scale(.74)}
+.est-personaje{margin-top:250px}
+.est-personaje .cinta{margin-top:0}
+.est-personaje .chispa{top:-120px}
+
 /* Píldora: la clásica, en una línea */
 .est-pildora{grid-template-columns:auto 1fr;align-items:center;justify-items:start;text-align:left;column-gap:14px;row-gap:0;padding:12px 26px 12px 12px;border-radius:999px;min-width:min(340px,90vw);max-width:min(760px,94vw)}
 .est-pildora .cara{grid-row:1/4;width:60px;height:60px}
@@ -100,9 +108,9 @@
 const zona = document.getElementById("zona");
 const CINTA = { follow: "Nuevo seguidor", gift: "Regalo", sub: "Nuevo sub", union: "Se unió a tu comunidad", fan: "Fan en el live", carta: "Carta Vault" };
 const RAR = { comun: ["Común", 0], rara: ["Rara", 1], epica: ["Épica", 2], legendaria: ["Legendaria", 3] };
-const ESTILOS = ["busto", "moneda", "portal", "corazon", "orbita"];
+const ESTILOS = ["personaje", "busto", "moneda", "portal", "corazon", "orbita"];
 const BASE = {
-  follow: { on: true, estilo: "busto", tam: "normal", volumen: 80, sonido: "", min: 1 },
+  follow: { on: true, estilo: "personaje", tam: "normal", volumen: 80, sonido: "", min: 1 },
   gift: { on: true, estilo: "moneda", tam: "normal", volumen: 80, sonido: "", min: 1 },
   sub: { on: true, estilo: "portal", tam: "normal", volumen: 80, sonido: "", min: 1 },
   union: { on: true, estilo: "orbita", tam: "normal", volumen: 80, sonido: "", min: 1 },
@@ -143,6 +151,20 @@ function sonar(c, ev) {
   } catch {}
 }
 
+// El personaje se carga la primera vez que alguna alerta lo usa y se queda listo para las siguientes.
+let pj = null;
+function alistarPj() {
+  if (pj) return pj;
+  pj = document.createElement("iframe");
+  pj.id = "pj";
+  pj.src = "/overlay/x/personaje?vista=1";
+  document.body.prepend(pj);
+  return pj;
+}
+function sacarPj() {
+  pj?.classList.remove("on");
+}
+
 /** Carta que se voltea: dorso de Xyro → frente con la imagen y el color de su rareza. */
 function cartaVault(m) {
   const vc = XF.el("div", "vc");
@@ -171,9 +193,10 @@ function mostrar({ ev, nombre, det, foto, estilo: forzado, tam: tamForzado, cart
   const fx = XF.el("div", "fx");
   if (estilo === "orbita") fx.append(XF.el("i"), XF.el("i"), XF.el("i"));
   const cara = carta ? cartaVault(carta) : XF.el("div", "cara");
-  if (!carta) cara.append(XF.av(nombre, foto));
+  if (!carta && estilo !== "personaje") cara.append(XF.av(nombre, foto));
   const cinta = carta ? `Carta ${(RAR[carta.rareza] || RAR.comun)[0]}` : CINTA[ev];
-  d.append(fx, cara, XF.el("div", "cinta", cinta), XF.el("div", "nom", nombre), XF.el("div", "det", det || ""));
+  if (estilo !== "personaje") d.append(fx, cara);
+  d.append(XF.el("div", "cinta", cinta), XF.el("div", "nom", nombre), XF.el("div", "det", det || ""));
   if (estilo !== "pildora" && XF.cfg.animacion !== "ninguna") {
     for (let i = 0; i < 18; i++) {
       const s = XF.el("i", "chispa");
@@ -187,8 +210,17 @@ function mostrar({ ev, nombre, det, foto, estilo: forzado, tam: tamForzado, cart
   clearTimeout(tSale);
   clearTimeout(tFin);
   zona.replaceChildren(d);
+  if (estilo === "personaje") {
+    const f = alistarPj();
+    f.classList.toggle("chico", tam === "compacta");
+    f.classList.add("on");
+    f.contentWindow?.gesto?.(ev);
+  } else sacarPj();
   sonar(c, ev);
-  tSale = setTimeout(() => d.classList.replace("in", "out"), dur - 400);
+  tSale = setTimeout(() => {
+    d.classList.replace("in", "out");
+    sacarPj();
+  }, dur - 400);
   tFin = setTimeout(() => {
     d.remove();
     mostrando = false;
@@ -209,6 +241,9 @@ function encolar(a) {
   }
   siguiente();
 }
+
+// Que el personaje ya esté cargado cuando llegue la primera alerta.
+setTimeout(() => ["follow", "gift", "sub", "union", "fan"].some((ev) => cfgDe(ev).on && ["personaje", "sorpresa"].includes(cfgDe(ev).estilo)) && alistarPj(), 1500);
 
 XF.escuchar((m) => {
   if (m.canal === "evento") {

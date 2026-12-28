@@ -9,6 +9,7 @@ import updaterPkg from "electron-updater";
 import { Config } from "./lib/config.mjs";
 import { Api } from "./lib/api.mjs";
 import { Motor } from "./lib/motor.mjs";
+import { Mision } from "./lib/mision.mjs";
 import { Moderador, limpiarMod, rellenar } from "./lib/moderar.mjs";
 import { BotMod } from "./lib/botmod.mjs";
 import { OverlayServer } from "./lib/overlay.mjs";
@@ -113,7 +114,7 @@ const escenas = () => config.get("escenas") || [];
 
 // Alertas por evento (pestaña «Alertas»): estilo, tamaño, sonido propio y voz de cada una.
 const AL_EV = ["follow", "gift", "sub", "union", "fan", "carta"];
-const AL_ESTILOS = ["busto", "moneda", "portal", "corazon", "orbita", "pildora", "sorpresa"];
+const AL_ESTILOS = ["personaje", "busto", "moneda", "portal", "corazon", "orbita", "pildora", "sorpresa"];
 const AL_TAM = ["normal", "compacta", "sorpresa"];
 const AL_MSG = {
   follow: "{nombre} te empezó a seguir",
@@ -125,7 +126,7 @@ const AL_MSG = {
 };
 const AL_BASE = (ev) => ({
   on: ev !== "fan",
-  estilo: { follow: "busto", gift: "moneda", sub: "portal", union: "orbita", fan: "pildora", carta: "carta" }[ev],
+  estilo: { follow: "personaje", gift: "moneda", sub: "portal", union: "orbita", fan: "pildora", carta: "carta" }[ev],
   tam: ev === "fan" ? "compacta" : "normal",
   volumen: 80,
   sonido: "",
@@ -383,6 +384,7 @@ for (const c of Object.values(conectores)) {
       }
     }
     motor.entrada(e);
+    mision.entrada(e);
     enviarUI("feed", { ...e, en: Date.now() });
     if (e.tipo === "gift" || e.tipo === "sub" || e.tipo === "follow") overlay?.publicar("evento", e);
     // Chat para los overlays de los packs (solo lo que el overlay muestra)
@@ -490,11 +492,55 @@ async function refrescarPanel() {
   return panel;
 }
 
-// ---------- Xyrito, la mascota de la comunidad ----------
-let mascota = null; // { nombre, color, etapa, xp, desde, hasta, hoy }
+// ---------- El personaje de la comunidad ----------
+let mascota = null; // de aquí sale su nombre
+let personaje = null; // lo que lleva puesto: { piel, ojos, puesto }
+let personajeEn = 0;
 let mascotaEn = 0;
 function publicarDatos() {
-  overlay.setDatos({ ...datos, metas: panel?.metas || [], servidor: config.servidor, mascota });
+  overlay.setDatos({ ...datos, metas: panel?.metas || [], servidor: config.servidor, mascota, personaje, misiones });
+}
+
+// ---------- Misiones de comunidad ----------
+const mision = new Mision();
+let misiones = null; // { misiones, fragmentos, impulsos, … } de la base
+let misionEn = 0;
+let misionOcupada = false;
+function ponerMisiones(r) {
+  misiones = { ...r, sinCuenta: mision.sinCuenta.size };
+  delete misiones.resultados;
+  mision.poner(r.misiones);
+  misionEn = Date.now();
+  overlay.datos = { ...overlay.datos, misiones };
+  overlay.publicar("mision", { estado: misiones });
+  enviarUI("mision", misiones);
+}
+// Cada 6 s manda lo juntado; si no hay nada, mira cada minuto cómo va.
+async function vaciarMision() {
+  if (misionOcupada || !config.token) return;
+  const lote = mision.tomar();
+  if (!lote.length && Date.now() - misionEn < 60_000) return;
+  misionOcupada = true;
+  try {
+    const r = await api.mision(lote.length ? "aportar" : "leer", lote.length ? { aportes: lote } : {});
+    if (config.token) {
+      mision.respuesta(lote, r.resultados);
+      ponerMisiones(r);
+      for (const n of r.nuevas || []) enviarUI("aviso", `🎉 ¡Misión cumplida! Tu comunidad ganó ${n.fragmentos} ${n.fragmentos === 1 ? "fragmento" : "fragmentos"}.`);
+    }
+  } catch (e) {
+    misionEn = Date.now() - 45_000; // sin internet: reintenta en unos 15 s
+    if (e.status !== 401) mision.devolver(lote);
+  } finally {
+    misionOcupada = false;
+  }
+}
+// Quién está viendo: los que hicieron algo en los últimos 5 min y, en Twitch, los que siguen en el chat.
+function presentesMision() {
+  const vivo = (p) => conectores[p].ultimoEstado?.estado === "conectado" && conectores[p].live;
+  const lista = [...motor.activos.keys()].filter((k) => vivo(k.split(":")[0]));
+  if (vivo("twitch")) for (const u of conectores.twitch.presentes) lista.push(`twitch:${u}`);
+  return lista;
 }
 async function refrescarMascota() {
   if (!config.token || Date.now() - mascotaEn < 55_000) return;
@@ -502,10 +548,20 @@ async function refrescarMascota() {
   try {
     const r = await api.xyrito("leer");
     if (!r.mascota) return;
-    const subio = mascota && r.mascota.etapa > mascota.etapa;
     mascota = r.mascota;
     enviarUI("mascota", mascota);
-    if (subio) enviarUI("aviso", `🐺 ¡${mascota.nombre} evolucionó!`);
+  } catch {
+    /* sin internet: queda el anterior */
+  }
+}
+
+// Un moderador puede vestirlo desde la web: se vuelve a mirar cada 5 minutos.
+async function refrescarPersonaje() {
+  if (!config.token || Date.now() - personajeEn < 295_000) return;
+  personajeEn = Date.now();
+  try {
+    const r = await api.personaje("leer");
+    if (r.look) personaje = r.look;
   } catch {
     /* sin internet: queda el anterior */
   }
@@ -514,7 +570,7 @@ async function refrescarMascota() {
 async function refrescarDatos() {
   if (!config.token) return null;
   try {
-    [datos] = await Promise.all([api.yo(), refrescarMascota()]);
+    [datos] = await Promise.all([api.yo(), refrescarMascota(), refrescarPersonaje()]);
     publicarDatos();
     enviarUI("datos", datos);
   } catch (e) {
@@ -546,6 +602,7 @@ function estadoApp() {
     juego,
     guia: guia(),
     mascota,
+    misiones,
     overlay: overlay?.puerto ? `http://127.0.0.1:${overlay.puerto}` : null,
     conectores: Object.fromEntries(Object.entries(conectores).map(([k, c]) => [k, c.ultimoEstado ?? { estado: "apagado" }])),
     contadores: { ...motor.contadores, cola: motor.cola.length },
@@ -570,6 +627,11 @@ async function limpiarComunidad() {
   juego = null;
   mascota = null;
   mascotaEn = 0;
+  personaje = null;
+  personajeEn = 0;
+  misiones = null;
+  misionEn = 0;
+  mision.poner(null);
   pedidosVistos = null;
   overlay?.setDatos({});
 }
@@ -815,6 +877,31 @@ function registrarIpc() {
     publicarDatos();
     enviarUI("mascota", mascota);
     return mascota;
+  });
+  ipcMain.handle("personaje", async (_e, accion, d) => {
+    const a = String(accion);
+    if (!["leer", "guardar", "comprar"].includes(a)) throw new Error("Acción desconocida");
+    const r = await api.personaje(a, d && typeof d === "object" ? d : {});
+    if (r.ok === false || !r.look) throw new Error(r.motivo || "No se pudo.");
+    personaje = r.look;
+    personajeEn = Date.now();
+    publicarDatos();
+    return r;
+  });
+  ipcMain.handle("videos", async (_e, accion, d) => {
+    const a = String(accion);
+    if (!["leer", "agregar", "primero", "borrar", "ficha"].includes(a)) throw new Error("Acción desconocida");
+    const r = await api.videos(a, d && typeof d === "object" ? d : {});
+    if (r.ok === false) throw new Error(r.motivo || "No se pudo.");
+    return { videos: r.videos || [], ficha: r.ficha || {} };
+  });
+  ipcMain.handle("mision", async (_e, accion, d) => {
+    const a = String(accion);
+    if (!["leer", "impulso"].includes(a)) throw new Error("Acción desconocida");
+    const r = await api.mision(a, d && typeof d === "object" ? d : {});
+    if (r.ok === false) throw new Error(r.motivo || "No se pudo.");
+    ponerMisiones(r);
+    return misiones;
   });
   ipcMain.handle("guia", (_e, k, v) => {
     guiaSet(String(k), v);
@@ -1096,7 +1183,15 @@ app.whenReady().then(async () => {
   setInterval(vaciarCola, 4000);
   setInterval(() => {
     if (algunoEnVivo()) motor.tickMinuto();
+    mision.minuto(presentesMision());
   }, 60_000);
+  setInterval(vaciarMision, 6000);
+  // Top de creadores: mientras se lee un LIVE de TikTok, suma horas en vivo (Twitch y Kick los mide el servidor)
+  setInterval(() => {
+    const t = conectores.tiktok;
+    if (config.token && t.live && t.ultimoEstado?.estado === "conectado") api.vivo().catch(() => {});
+  }, 4 * 60_000);
+  vaciarMision();
   setInterval(refrescarDatos, 30_000);
   setInterval(refrescarPanel, 90_000);
   setInterval(refrescarJuego, 45_000);

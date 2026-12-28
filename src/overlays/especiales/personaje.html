@@ -1,0 +1,151 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Personaje · Xyro Club</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="xo.css"><script src="xo.js"></script><script src="personaje.js"></script>
+<style>
+#s{--cx:#22d3ee}
+.piso{position:absolute;left:110px;right:110px;bottom:92px;height:92px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--cx) 60%,transparent),transparent);opacity:.55;animation:piso 3s ease-in-out infinite}
+@keyframes piso{50%{transform:scale(1.08);opacity:.35}}
+.aura{position:absolute;left:40px;top:110px;width:640px;height:640px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--cx) 34%,transparent),color-mix(in srgb,var(--cx) 10%,transparent) 55%,transparent);opacity:.7}
+.anillo{position:absolute;left:60px;top:130px;width:600px;height:600px;border-radius:50%;display:none;animation:giro 9s linear infinite}
+@keyframes giro{to{transform:rotate(360deg)}}
+.a-neon .anillo,.a-fuego .anillo,.a-galaxia .anillo{display:block;-webkit-mask:radial-gradient(closest-side,transparent 88%,#000 90%,#000 96%,transparent 98%);mask:radial-gradient(closest-side,transparent 88%,#000 90%,#000 96%,transparent 98%)}
+.a-neon .anillo{background:conic-gradient(var(--cx),transparent 30%,#ff4d8d 50%,transparent 80%,var(--cx))}
+.a-fuego .anillo{background:conic-gradient(#ffb02e,#ff3d00 25%,transparent 45%,#ffb02e 60%,#ff3d00 85%,#ffb02e)}
+.a-galaxia .anillo{background:conic-gradient(#7c5cff,#22d3ee 25%,#1b1140 45%,#ff4d8d 70%,#7c5cff)}
+.pj{position:absolute;left:0;top:100px;width:720px;height:720px;transform-origin:50% 92%;cursor:pointer}
+.pj canvas{width:100%;height:100%;display:block}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.globo{position:absolute;left:400px;top:14px;max-width:310px;padding:18px 24px;border-radius:26px 26px 26px 6px;background:#fff;color:#14101f;font:800 27px/1.18 var(--f);box-shadow:0 16px 40px rgba(0,0,0,.45),0 0 0 4px var(--cx);transform-origin:0 100%;transform:scale(0);opacity:0;transition:transform .28s cubic-bezier(.2,1.5,.4,1),opacity .2s;overflow-wrap:anywhere}
+.globo.on{transform:scale(1);opacity:1}
+.placa{position:absolute;left:50%;bottom:0;transform:translateX(-50%);min-width:260px;padding:14px 26px 16px;border-radius:22px;text-align:center;background:linear-gradient(160deg,rgba(34,28,52,.94),rgba(12,9,22,.94));border:2px solid color-mix(in srgb,var(--cx) 55%,transparent);box-shadow:0 14px 36px rgba(0,0,0,.5)}
+.placa b{font:900 32px/1.1 var(--f)}
+.vista .placa,.vista .aura{display:none}.vista .globo{top:4px}
+</style></head><body>
+<div id="s"><div class="aura"></div><div class="anillo"></div><div class="piso"></div>
+<div class="pj" id="pj"><canvas id="c"></canvas></div><canvas id="fx" width="720" height="900"></canvas>
+<div class="globo" id="g"></div><div class="placa" id="pl"><b id="nom"></b></div></div>
+<script>
+// El personaje de la comunidad. En la app lee su ropa de /datos y reacciona al live.
+// En la web: ?vista=1&look=<JSON> (solo el personaje). ?aura=neon|fuego|galaxia
+const S = XO.escenario(720, 900);
+const vista = XO.q.has("vista"), editor = XO.q.has("editor") || XO.q.has("demo");
+const T = { es: { hola: "¡Hola, %u!", follow: "¡Bienvenido, %u!", gift: "¡Gracias, %u! 🎁", sub: "¡%u se une de verdad! 💜", mimo: ["¡Hola!", "¡Vamos!", "¡Qué buena comunidad!"] },
+  en: { hola: "Hi, %u!", follow: "Welcome, %u!", gift: "Thank you, %u! 🎁", sub: "%u joined for real! 💜", mimo: ["Hi!", "Let's go!", "Great community!"] },
+  pt: { hola: "Oi, %u!", follow: "Boas-vindas, %u!", gift: "Obrigado, %u! 🎁", sub: "%u entrou de verdade! 💜", mimo: ["Oi!", "Vamos!", "Que comunidade boa!"] } };
+const L = T[XO.p("l", "es")] || T.es;
+const BASE = { piel: "#eab793", ojos: "#2a8fd8", puesto: { pelo: { id: "pelo_puntas", c1: "#4a2c1c" }, torso: { id: "torso_sudadera", c1: "#12a9c4" }, piernas: { id: "piernas_jogger", c1: "#2a2d42" }, pies: { id: "pies_zapatillas", c1: "#f3f1ec" } } };
+if (vista) S.classList.add("vista");
+const aura = XO.p("aura");
+if (["neon", "fuego", "galaxia"].includes(aura)) S.classList.add("a-" + aura);
+
+// Chispas, corazones y zzz (pocas y baratas)
+const fx = document.getElementById("fx"), cx = fx.getContext("2d"), P = [];
+let tinte = "#22d3ee", dormido = false;
+function soltar(tipo, n) {
+  for (let i = 0; i < n && P.length < 70; i++)
+    P.push({ tipo, x: 360 + (Math.random() - 0.5) * 420, y: 430 + Math.random() * 260, vx: (Math.random() - 0.5) * 90, vy: -90 - Math.random() * 190, r: 5 + Math.random() * 11, v: 1, d: 0.45 + Math.random() * 0.4 });
+}
+let ta = 0, zz = 0, sp = 0;
+(function dib(ms) {
+  requestAnimationFrame(dib);
+  const t = (ms || 0) / 1000, dt = Math.min(0.05, t - ta);
+  ta = t;
+  if (dormido && t > zz) { zz = t + 1.9; P.push({ tipo: "z", x: 430, y: 180, vx: 24, vy: -46, r: 17 + Math.random() * 12, v: 1, d: 0.42 }); }
+  if (!dormido && t > sp) { sp = t + 0.55; soltar("luz", 1); }
+  if (!P.length && !fx.sucio) return;
+  cx.clearRect(0, 0, 720, 900);
+  fx.sucio = P.length > 0;
+  for (let i = P.length - 1; i >= 0; i--) {
+    const p = P[i];
+    p.v -= dt * p.d; p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.v <= 0) { P.splice(i, 1); continue; }
+    cx.globalAlpha = Math.min(1, p.v * 2) * (p.tipo === "luz" ? 0.8 : 1);
+    if (p.tipo === "z") { cx.fillStyle = "#fff"; cx.font = `900 ${p.r * 1.7}px Arial`; cx.fillText("z", p.x, p.y); }
+    else if (p.tipo === "amor") { cx.fillStyle = "#ff4d8d"; const r = p.r * 1.5; cx.beginPath(); cx.moveTo(p.x, p.y + r); cx.bezierCurveTo(p.x - r * 1.6, p.y - r * 0.2, p.x - r * 0.7, p.y - r * 1.2, p.x, p.y - r * 0.35); cx.bezierCurveTo(p.x + r * 0.7, p.y - r * 1.2, p.x + r * 1.6, p.y - r * 0.2, p.x, p.y + r); cx.fill(); }
+    else { cx.fillStyle = tinte; const r = p.r * 0.55; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.v * 4); cx.beginPath(); cx.moveTo(0, -r * 2); cx.lineTo(r, 0); cx.lineTo(0, r * 2); cx.lineTo(-r, 0); cx.fill(); cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(0, 0, r * 0.45, 0, 7); cx.fill(); cx.restore(); }
+  }
+  cx.globalAlpha = 1;
+})();
+
+const g = document.getElementById("g");
+const cola = [];
+let hablando = false;
+function decir(txt, seg = 4) {
+  if (cola.length > 5) return;
+  cola.push([txt, seg]);
+  if (!hablando) sigue();
+}
+function sigue() {
+  const x = cola.shift();
+  hablando = !!x;
+  if (!x) return;
+  g.textContent = x[0];
+  g.classList.add("on");
+  setTimeout(() => { g.classList.remove("on"); setTimeout(sigue, 320); }, x[1] * 1000);
+}
+let P3 = null, visto3 = "", ultima = Date.now();
+const listo = PERSONAJE.crear(document.getElementById("c"), { nitidez: 1 }).then((p) => (P3 = p));
+let yaVestido;
+const vestido = new Promise((ok) => (yaVestido = ok));
+listo.catch((e) => console.error("personaje", e));
+const despertar = () => {
+  ultima = Date.now();
+  if (dormido) { dormido = false; P3?.clip("reposo"); }
+};
+const GESTO = { follow: ["saludo", 3], hola: ["saludo", 3], gift: ["celebrar", 3.5], sub: ["bailar", 5] };
+// También la usan las alertas de la app (estilo «Personaje»).
+window.gesto = (tipo) => {
+  const pedido = Date.now();
+  despertar();
+  // Si todavía está cargando, hace el gesto apenas aparece (si no pasó mucho).
+  vestido.then(() => {
+    if (Date.now() - pedido > 4000) return;
+    P3.clip(...(GESTO[tipo] || GESTO.gift));
+    soltar(tipo === "gift" || tipo === "sub" ? "amor" : "luz", 12);
+  });
+};
+function reaccion(tipo, quien) {
+  window.gesto(tipo);
+  decir(L[tipo].replace("%u", String(quien || "").slice(0, 24)));
+}
+function poner(look, nombre) {
+  document.getElementById("nom").textContent = nombre || "";
+  document.getElementById("pl").style.display = nombre && XO.q.get("placa") !== "no" ? "" : "none";
+  const k = JSON.stringify(look);
+  if (k === visto3) return;
+  visto3 = k;
+  const c = look.puesto?.torso?.c1;
+  if (/^#[0-9a-f]{6}$/.test(c || "")) { tinte = c; S.style.setProperty("--cx", c); }
+  listo.then((p) => p.vestir(look)).then(yaVestido, () => {});
+}
+document.getElementById("pj").onclick = () => { window.gesto("hola"); if (!hablando) decir(L.mimo[(Math.random() * 3) | 0], 1.8); };
+const deUrl = () => { try { const l = JSON.parse(XO.q.get("look")); return l?.puesto ? l : BASE; } catch { return BASE; } };
+
+if (!XO.app || XO.q.has("look")) poner(deUrl(), XO.p("n"));
+else {
+  const cargar = async () => { const d = await XO.datos(); poner(d?.personaje || BASE, vista ? "" : d?.mascota?.nombre); };
+  cargar();
+  if (!vista && !editor) setInterval(() => { if (!dormido && Date.now() - ultima > 5 * 60000) { dormido = true; P3?.clip("dormir"); } }, 15000);
+  const visto = new Map();
+  new EventSource("/eventos").onmessage = (ev) => {
+    let m;
+    try { m = JSON.parse(ev.data); } catch { return; }
+    if (m.canal === "datos") return void cargar();
+    if (vista) return;
+    if (m.canal === "chat") {
+      despertar();
+      // Cualquiera puede llamarlo con !xyrito (una vez por minuto por persona)
+      if (/^!xyrito\b/i.test(m.texto || "") && Date.now() - (visto.get(m.usuario) || 0) > 60000) {
+        visto.set(m.usuario, Date.now());
+        reaccion("hola", m.nombre || m.usuario);
+      }
+    }
+    if (m.canal === "evento" && ["follow", "gift", "sub"].includes(m.tipo)) reaccion(m.tipo, m.nombre || m.usuario);
+  };
+}
+if (editor && !vista) {
+  const demo = [["follow", "Luna"], ["gift", "Diego_GG"], ["hola", "Valeria"], ["sub", "Mika"]];
+  let i = 0;
+  setTimeout(() => reaccion(...demo[i++ % 4]), 2500);
+  setInterval(() => reaccion(...demo[i++ % 4]), 7500);
+}
+</script></body></html>

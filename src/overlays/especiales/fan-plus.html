@@ -1,0 +1,75 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Mis Fan+ · Xyro Club</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="xo.css"><script src="xo.js"></script>
+<!-- Premio del creador: se abre con 3 Fan+ traídos. ?de=slug (&t=título&c=color&demo=1). No va en catalogo.json. -->
+<style>
+#s{perspective:1100px;display:grid;place-items:center}
+.caja{position:relative;width:680px;height:210px;transform-style:preserve-3d;animation:mece 8s ease-in-out infinite;transition:opacity .6s}
+.caja.no{opacity:0}
+@keyframes mece{0%,100%{transform:rotateX(8deg) rotateY(-9deg)}50%{transform:rotateX(3deg) rotateY(9deg)}}
+.placa{position:absolute;inset:0;border-radius:44px;background:linear-gradient(160deg,#2b2145,#120d1f 60%,#1d1236)}
+.grosor{position:absolute;inset:0;border-radius:44px;background:#0a0713;transform:translateZ(-22px);box-shadow:0 40px 70px rgba(0,0,0,.6)}
+.foto{position:absolute;left:28px;top:33px;width:144px;height:144px;border-radius:50%;padding:7px;transform:translateZ(46px);background:conic-gradient(from var(--ang,0deg),#fff3c4,#f5c451,#ff4d8d,#7c5cff,#fff3c4);animation:xo-giro 3s linear infinite;box-shadow:0 0 40px rgba(245,196,81,.55)}
+.foto>*{width:100%;height:100%;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#1a1330;font:900 62px/1 var(--fx);color:#ffd9e8}
+.txt{position:absolute;left:200px;right:120px;top:40px;transform:translateZ(34px)}
+.t{font:800 24px/1.2 var(--f);color:#ffb3d1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n{margin-top:8px;font:900 50px/1.15 var(--fx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(100deg,#e0f7ff,#7dd3fc,#fff,#a5b4fc,#f0abfc,#fff,#7dd3fc,#e0f7ff);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:corre 4s linear infinite}
+@keyframes corre{to{background-position:-220% 0}}
+.c{margin-top:8px;font:700 20px/1.2 var(--f);color:#b9adcf}
+.gema{position:absolute;right:26px;top:38px;width:92px;transform:translateZ(70px);filter:drop-shadow(0 0 18px #c04bff);animation:gira 5s ease-in-out infinite}
+@keyframes gira{0%,100%{transform:translateZ(70px) rotateY(-32deg)}50%{transform:translateZ(70px) rotateY(32deg) translateY(-8px)}}
+.txt.va{animation:llega .6s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes llega{from{opacity:0;transform:translateZ(120px) translateX(60px)}}
+</style></head><body><div id="s"></div>
+<script>
+const S = XO.escenario(800, 300);
+const caja = XO.el("div", "caja no");
+const placa = XO.el("div", "placa borde-vivo");
+const foto = XO.el("div", "foto"), txt = XO.el("div", "txt");
+const t = XO.el("div", "t"), n = XO.el("div", "n"), c = XO.el("div", "c");
+txt.append(t, n, c);
+const gema = XO.el("div", "gema");
+gema.innerHTML = '<svg viewBox="0 0 100 120"><path d="M50 2 92 38 50 48 8 38z" fill="#ffd1e3"/><path d="M50 2 92 38 50 48z" fill="#ff7ab0"/><path d="M8 38 50 48v70z" fill="#c04bff"/><path d="M92 38 50 48v70z" fill="#5b21b6"/><path d="M50 2 28 43l22 5 22-5z" fill="#fff" opacity=".3"/></svg>';
+caja.append(XO.el("div", "grosor"), placa, foto, txt, gema);
+S.append(caja);
+const slug = XO.p("de");
+const base = location.hostname === "127.0.0.1" ? "https://fans.xyrostudio.net" : "";
+let fans = [], i = -1, nombre = "";
+const DEMO = { abierto: true, nombre: "WhyTeam", fans: [{ alias: "Valeria" }, { alias: "Diego" }, { alias: "Musify" }] };
+async function leer() {
+  if (XO.q.has("demo")) return pon(DEMO);
+  try {
+    const r = await fetch(`${base}/api/fans/mis-fan-plus?c=${encodeURIComponent(slug)}`);
+    if (r.ok) pon(await r.json());
+  } catch {}
+}
+function pon(d) {
+  const vacio = !fans.length;
+  fans = d.abierto && Array.isArray(d.fans) ? d.fans : [];
+  nombre = d.nombre || "";
+  if (!fans.length) caja.classList.add("no");
+  else if (vacio) pasar();
+}
+function pasar() {
+  if (!fans.length) return;
+  i = (i + 1) % fans.length;
+  const f = fans[i], alias = String(f.alias || "Fan");
+  let img;
+  if (/^https:\/\//.test(f.foto || "")) {
+    img = new Image();
+    img.referrerPolicy = "no-referrer";
+    img.onerror = () => img.replaceWith(XO.el("span", "", alias.slice(0, 1).toUpperCase()));
+    img.src = f.foto;
+  } else img = XO.el("span", "", alias.slice(0, 1).toUpperCase());
+  foto.replaceChildren(img);
+  t.textContent = XO.p("t", `Apoya a ${nombre} con Fan+`);
+  n.textContent = alias;
+  c.textContent = fans.length > 1 ? `${i + 1} de ${fans.length} Fan+` : "";
+  txt.classList.remove("va");
+  void txt.offsetWidth;
+  txt.classList.add("va");
+  caja.classList.remove("no");
+}
+leer();
+setInterval(leer, 60000);
+setInterval(pasar, 7000);
+</script></body></html>

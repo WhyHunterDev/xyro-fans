@@ -17,6 +17,7 @@
   const RNOM = { comun: "común", rara: "rara", epica: "épica", legendaria: "legendaria" };
   const RIDX = { comun: 0, rara: 1, epica: 2, legendaria: 3 };
   const ESTILOS = [
+    ["personaje", "Personaje"],
     ["busto", "Busto"],
     ["moneda", "Moneda"],
     ["portal", "Portal"],

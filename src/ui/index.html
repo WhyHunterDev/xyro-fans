@@ -97,7 +97,7 @@
     <symbol id="i-inicio" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="8" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="15" width="7" height="6" rx="2"/></symbol>
     <symbol id="i-gestionar" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
     <symbol id="i-gente" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.5c.5-3.6 3-5.6 6.2-5.6s5.700 2 6.200 5.600M15.500 4.900a3.400 3.400 0 0 1 0 6.200M17.800 14.300c1.900.8 3.100 2.600 3.400 5.200"/></symbol>
-    <symbol id="i-lobo" viewBox="0 0 24 24"><path d="M4 3l4.200 3.600a9 9 0 0 1 7.600 0L20 3l.6 8.500-3.300 4.700L12 21l-5.300-4.800L3.400 11.500z"/><path d="M8.300 11.300l1.900 1M15.700 11.300l-1.900 1M10.800 16.300L12 17.300l1.200-1z"/></symbol>
+    <symbol id="i-persona" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4.500 21a7.500 7.500 0 0 1 15 0z"/></symbol>
     <symbol id="i-novedades" viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
     <symbol id="i-vivo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></symbol>
     <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></symbol>
@@ -123,7 +123,7 @@
     <nav>
       <button data-tab="comunidad" class="on"><svg class="ic"><use href="#i-inicio"/></svg><span>Inicio</span></button>
       <button data-grupo="gente"><svg class="ic"><use href="#i-gente"/></svg><span>Mi comunidad</span><span id="dot-premios" class="dot"></span></button>
-      <button data-tab="xyrito"><svg class="ic"><use href="#i-lobo"/></svg><span>Xyrito</span></button>
+      <button data-tab="xyrito"><svg class="ic"><use href="#i-persona"/></svg><span>Personaje</span></button>
       <button data-grupo="envivo"><svg class="ic"><use href="#i-vivo"/></svg><span>En vivo</span><span id="dot-vivo" class="dot"></span></button>
       <button data-grupo="obs"><svg class="ic"><use href="#i-overlays"/></svg><span>Overlays</span></button>
     </nav>
@@ -146,6 +146,7 @@
     <!-- Secciones de cada grupo del menú (una sola fila, sin pestañas dentro de pestañas) -->
     <div class="subnav" data-sub="gente" id="seg-g" hidden>
       <button data-tab="gestionar" data-g="g-publicar" class="on">📣 Publicar</button>
+      <button data-tab="gestionar" data-g="g-videos">🎬 Mis videos</button>
       <button data-tab="gestionar" data-g="g-premios">🎁 Premios<span id="n-pedidos" class="n-pedidos" hidden></span></button>
       <button data-tab="gestionar" data-g="g-votaciones">📊 Votaciones</button>
       <button data-tab="gestionar" data-g="g-metas">🎯 Metas</button>
@@ -155,6 +156,7 @@
     </div>
     <div class="subnav" data-sub="envivo" hidden>
       <button data-tab="vivo">🔴 Conexiones</button>
+      <button data-tab="misiones">🎯 Misiones<span id="dot-mision" class="dot"></span></button>
       <button data-tab="chat">💬 Chat y voz<span id="dot-voz" class="dot"></span></button>
       <button data-tab="bots">🛡️ Moderación<span id="dot-bot" class="dot"></span></button>
     </div>
@@ -173,11 +175,12 @@
         <button id="b-ver-web" class="btn sec" type="button">Ver en la web ↗</button>
       </header>
       <div class="ini-hero">
-        <button class="ini-xy" type="button" data-ir="xyrito" title="Ver a tu Xyrito"><span class="xy-marco" id="ini-xy"></span>
-          <span class="ini-xy-txt"><b id="ini-xy-n"></b><span class="muted chico" id="ini-xy-e"></span><span class="xy-barra"><i id="ini-xy-b"></i></span><span class="muted chico" id="ini-xy-f"></span></span></button>
+        <button class="ini-xy" type="button" data-ir="xyrito" title="Vestir a tu personaje"><span class="xy-marco" id="ini-xy"></span>
+          <span class="ini-xy-txt"><b id="ini-xy-n"></b><span class="muted chico">El personaje de tu comunidad. Toca para vestirlo.</span></span></button>
         <div class="rapidos">
           <button type="button" data-ir="gestionar" data-sec="g-publicar"><span>📣</span>Publicar</button>
           <button type="button" data-ir="gestionar" data-sec="g-votaciones"><span>📊</span>Votación</button>
+          <button type="button" data-ir="misiones"><span>🎯</span>Misiones</button>
           <button type="button" id="b-invitar"><span>💌</span>Invitar fans</button>
         </div>
       </div>
@@ -213,32 +216,53 @@
       </div>
     </div>
 
-    <!-- Xyrito, la mascota de la comunidad -->
+    <!-- El personaje de la comunidad: se viste con el mismo editor de la web -->
     <div class="tab" id="t-xyrito" hidden>
-      <header class="cab"><h2>Xyrito</h2><p class="muted">El lobo de tu comunidad. Crece con los puntos de todos tus fans y nunca retrocede.</p></header>
-      <div class="xy-cuerpo">
-        <div class="card xy-escena"><div class="xy-marco" id="xy-marco"></div></div>
-        <div class="xy-lado">
-          <div class="card">
-            <div class="xy-prog"><b id="xy-etapa"></b><span class="muted chico" id="xy-hoy"></span></div>
-            <div class="xy-barra"><i id="xy-barra"></i></div>
-            <p class="muted chico" id="xy-falta"></p>
-          </div>
-          <div class="card">
-            <label class="campo"><span>Nombre</span><input id="xy-nombre" maxlength="20" placeholder="Xyrito" spellcheck="false"></label>
-            <p class="al-lbl">Color</p>
-            <div class="xy-colores" id="xy-colores"></div>
-            <div class="fila fin"><p class="error" id="xy-error"></p><button id="xy-guardar" class="btn" type="button">Guardar</button></div>
-          </div>
-          <div class="card">
-            <div class="card-cab"><h3>En tu live</h3></div>
-            <p class="muted chico">Celebra cuando te siguen, te regalan o se suscriben. Si nadie escribe, se duerme. En el chat lo llaman con <b>!xyrito</b>.</p>
-            <div class="xy-colores" id="xy-aura"></div>
-            <button id="xy-copiar" class="btn" type="button">Copiar enlace para OBS</button>
-          </div>
+      <header class="cab"><h2>Personaje</h2><p class="muted">Representa a tu comunidad en tu página, en OBS y en las alertas. Su ropa se gana con misiones o con el fondo de puntos.</p></header>
+      <div class="xy-editor" id="xy-editor"></div>
+      <div class="xy-lado">
+        <div class="card">
+          <label class="campo"><span>Nombre</span><input id="xy-nombre" maxlength="20" placeholder="Xyrito" spellcheck="false"></label>
+          <div class="fila fin"><p class="error" id="xy-error"></p><button id="xy-guardar" class="btn sec" type="button">Guardar nombre</button></div>
+        </div>
+        <div class="card">
+          <div class="card-cab"><h3>En tu live</h3></div>
+          <p class="muted chico">Saluda, celebra y baila cuando te siguen, te regalan o se suscriben. Si nadie escribe, se duerme. En el chat lo llaman con <b>!xyrito</b>.</p>
+          <div class="xy-colores" id="xy-aura"></div>
+          <button id="xy-copiar" class="btn" type="button">Copiar enlace para OBS</button>
         </div>
       </div>
-      <div class="xy-etapas" id="xy-etapas"></div>
+    </div>
+
+    <!-- Misiones de comunidad -->
+    <div class="tab" id="t-misiones" hidden>
+      <header class="cab"><h2>Misiones</h2><p class="muted">Las pone Xyro Club, iguales para todas las comunidades. Avanzan solas cuando estás en vivo.</p></header>
+      <div class="mi-cuerpo">
+        <div class="mi-listas">
+          <div id="mi-eventos" class="mi-lista"></div>
+          <div class="mi-hoy"><h3>Misiones de hoy</h3><span class="muted chico" id="mi-reloj"></span></div>
+          <div id="mi-dia" class="mi-lista"></div>
+          <p class="mi-sin" id="mi-sin" hidden></p>
+          <div class="fila"><button id="mi-avisar" class="btn mini" type="button">Copiar aviso para el chat</button><span class="muted chico" id="mi-nota"></span></div>
+        </div>
+        <div class="mi-lado">
+          <div class="card">
+            <div class="card-cab"><h3>💎 Fragmentos</h3><b class="mi-fn" id="mi-frag-n"></b></div>
+            <div class="mi-frag" id="mi-frag"></div>
+            <p class="muted chico" id="mi-frag-t"></p>
+            <button id="mi-impulso" class="btn" type="button">🚀 Usar impulso</button>
+            <p class="muted chico">10 fragmentos dan +10 de Poder por 7 días.</p>
+            <ul class="mi-activos" id="mi-activos"></ul>
+          </div>
+          <div class="card">
+            <h3>Muéstralas en tu live</h3>
+            <p class="muted chico">La barra de OBS va pasando por las misiones y celebra cuando cumplen una.</p>
+            <button id="mi-obs" class="btn sec" type="button">Copiar enlace para OBS</button>
+          </div>
+          <p class="muted chico">Suman los fans con su cuenta de TikTok, Twitch o Kick conectada. La meta crece con tus fans activos, así que cuesta lo mismo por persona en una comunidad chica o grande. Se cumple entre 3 o más.</p>
+        </div>
+      </div>
+      <p class="error" id="mi-error" role="alert"></p>
     </div>
 
     <!-- Gestionar -->
@@ -259,6 +283,27 @@
         <div class="card">
           <div class="card-cab"><h3>Tus publicaciones</h3></div>
           <ul id="l-pubs" class="pubs"></ul>
+        </div>
+      </section>
+
+      <section class="gsec" id="g-videos" hidden>
+        <div class="card">
+          <div class="card-cab"><h3>Agrega un video a tu página</h3><button id="vi-ver" class="btn mini sec" type="button">Ver mi página</button></div>
+          <p class="muted chico">Copia el enlace del video en TikTok, YouTube, Twitch o Kick y pégalo aquí. Quien entre a tu comunidad lo ve primero.</p>
+          <div class="fila"><input id="vi-url" maxlength="500" placeholder="https://www.tiktok.com/@tu_usuario/video/…" spellcheck="false" aria-label="Enlace del video"><button id="vi-agregar" class="btn" type="button">Agregar</button></div>
+          <p class="error" id="vi-error"></p>
+          <ul id="vi-lista" class="vi-lista"></ul>
+        </div>
+        <div class="card">
+          <div class="card-cab"><h3>Sobre ti</h3></div>
+          <p class="muted chico">Todo es opcional y se ve en público. El correo sirve para que las marcas te escriban.</p>
+          <div class="form-grid">
+            <label class="ancho">Preséntate<textarea id="vi-bio" maxlength="600" rows="4" placeholder="Quién eres, qué haces en tus lives y por qué quedarse"></textarea></label>
+            <label class="ancho">Tu Discord<input id="vi-discord" maxlength="90" placeholder="https://discord.gg/tu-invitacion" spellcheck="false"></label>
+            <label>Tu página web<input id="vi-web" maxlength="200" placeholder="https://…" spellcheck="false"></label>
+            <label>Correo para marcas<input id="vi-correo" type="email" maxlength="120" placeholder="contacto@…" spellcheck="false"></label>
+          </div>
+          <div class="fila fin"><p class="error" id="vi-ferror"></p><button id="vi-guardar" class="btn" type="button">Guardar</button></div>
         </div>
       </section>
 
@@ -498,10 +543,12 @@
         <div class="al-lista">
           <div class="vt-stats" id="vt-stats"></div>
           <div class="al-grupo"><p class="al-grupo-t">Tus cartas</p><div class="vt-grid" id="vt-grid"></div></div>
+          <div class="al-grupo" id="vt-grupo-club" hidden><p class="al-grupo-t">Cartas de Xyro Club · salen en todas las comunidades</p><div class="vt-grid" id="vt-grid-club"></div></div>
           <div class="al-grupo"><p class="al-grupo-t">Cómo funciona</p>
             <div class="card vt-como">
               <p>💜 Los fans ganan puntos en tu comunidad (chat del live, comentarios, regalos). Abrir un sobre gasta puntos, pero <b>no les baja el nivel ni el ranking</b>.</p>
               <p>🎲 Cada sobre trae 1 carta. Probabilidad: Común 60 % · Rara 28 % · Épica 10 % · Legendaria 2 %. Si una rareza no tiene cartas, se reparte entre las demás.</p>
+              <p>🃏 Tus sobres ya traen 12 cartas de Xyro Club (escudos, insignias, regalos y trofeos). Tus cartas propias se suman a esas.</p>
               <p>🔢 Con stock, cada carta sale numerada (#3 de 50) y se agota. Sin stock, sale siempre.</p>
               <p>📺 Cuando alguien saca una rara o mejor, sale en tu live con la alerta «Carta Vault» (la configuras en <a href="#" id="vt-ir-alertas">Alertas</a>).</p>
             </div></div>
@@ -510,6 +557,7 @@
           <div class="card vt-ed" id="vt-ed">
             <div class="card-cab"><h3 id="vt-ed-t">Nueva carta</h3></div>
             <div class="vt-ed-prev"><div class="vt-carta" id="vt-ed-carta"></div></div>
+            <p class="muted chico vt-club-nota" id="vt-club-nota" hidden>Esta carta la hizo Xyro Club y sale en los sobres de todas las comunidades. No se cambia; tus cartas propias se suman a estas.</p>
             <button id="vt-img" class="btn mini sec" type="button">🖼 Elegir imagen</button>
             <label class="campo"><span>Nombre</span><input id="vt-nombre" maxlength="40" placeholder="Dragón dorado"></label>
             <label class="campo"><span>Descripción (opcional)</span><input id="vt-desc" maxlength="120" placeholder="Solo para los más fieles"></label>
@@ -664,6 +712,8 @@
 <script src="vault.js"></script>
 <script src="juego.js"></script>
 <script src="xyrito.js"></script>
+<script src="videos.js"></script>
+<script src="misiones.js"></script>
 <script src="especiales-catalogo.js"></script>
 <script src="especiales.js"></script>
 </body>

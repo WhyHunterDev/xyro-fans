@@ -30,16 +30,28 @@ test("servidor: /overlay/x/<id>, archivos comunes y nada fuera de la carpeta", a
     assert.equal((await get("/overlay/x/xo.js")).status, 200);
     assert.equal((await get("/overlay/x/catalogo.json")).status, 200);
     assert.equal((await get("/overlay/x/xyrito")).status, 200);
-    for (let i = 1; i <= 5; i++) {
-      r = await get(`/overlay/x/xyrito-${i}.webp`);
+    for (const [f, tipo] of [["personaje", "text/html"], ["personaje-editor", "text/html"], ["pj_base.glb", "model/gltf-binary"], ["pj_torso_sudadera.webp", "image/webp"]]) {
+      r = await get(`/overlay/x/${f}`);
       assert.equal(r.status, 200);
-      assert.equal(r.headers.get("content-type"), "image/webp");
+      assert.ok(r.headers.get("content-type").startsWith(tipo), f);
     }
     assert.equal((await get("/overlay/x/no-existe")).status, 404);
     assert.equal((await get("/overlay/x/..%2Fmain")).status, 404);
     assert.equal((await get("/overlay/top")).status, 200);
   } finally {
     srv.cerrar();
+  }
+});
+
+test("personaje: cada prenda tiene modelo, miniatura, nombre en 3 idiomas y fila en el SQL", () => {
+  const { prendas } = JSON.parse(fs.readFileSync(path.join(dir, "../../herramientas/personaje-catalogo.json"), "utf8"));
+  const editor = fs.readFileSync(path.join(dir, "especiales/personaje-editor.html"), "utf8");
+  const ruta = path.join(dir, "../../../supabase/fans-personaje.sql");
+  const sql = fs.existsSync(ruta) ? fs.readFileSync(ruta, "utf8") : null; // en xyro-fans solo está la app
+  for (const p of prendas) {
+    for (const e of ["glb", "webp"]) assert.ok(fs.existsSync(path.join(dir, `especiales/pj_${p.id}.${e}`)), `${p.id}.${e}`);
+    assert.ok(editor.split(`${p.id}: "`).length - 1 >= 3, p.id);
+    if (sql) assert.ok(sql.includes(`('${p.id}', '${p.ranura}'`), p.id);
   }
 });
 

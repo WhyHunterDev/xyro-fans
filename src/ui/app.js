@@ -71,6 +71,7 @@ function pintar() {
   if (E.panel) pintarPanel(E.panel);
   window.XyroJuego?.pintar();
   window.XyroXyrito?.pintar();
+  window.XyroMisiones?.pintar();
   pintarOverlays();
   pintarContadores(E.contadores);
   pintarUpd();
@@ -720,6 +721,8 @@ X.on.puntos((h) => {
 });
 
 (async () => {
+  // Espera a que carguen los demás archivos (estudio.js, misiones.js…): pintar() los usa.
+  if (document.readyState !== "complete") await new Promise((r) => addEventListener("load", r, { once: true }));
   E = await X.estado();
   pintar();
   $("#l-puntos").append(el("li", "vacio", "Conecta un live para ver la actividad aquí."));

@@ -48,6 +48,19 @@ export class Api {
   xyrito(accion, datos = {}) {
     return this.req("/api/fans/app/xyrito", { method: "POST", body: { accion, datos } });
   }
+  personaje(accion, datos = {}) {
+    return this.req("/api/fans/app/personaje", { method: "POST", body: { accion, datos } });
+  }
+  videos(accion, datos = {}) {
+    return this.req("/api/fans/app/videos", { method: "POST", body: { accion, datos } });
+  }
+  mision(accion, datos = {}) {
+    return this.req("/api/fans/app/mision", { method: "POST", body: { accion, datos } });
+  }
+  /** Horas en vivo de TikTok para el top de creadores. */
+  vivo() {
+    return this.req("/api/fans/app/vivo", { method: "POST", body: {} });
+  }
   eventos(eventos) {
     return this.req("/api/fans/eventos", { method: "POST", body: { eventos } });
   }
