@@ -1,8 +1,8 @@
 {
   "name": "xyro-fans",
-  "productName": "Xyro Fans",
-  "version": "0.4.1",
-  "description": "Xyro Fans para Windows: tu comunidad, tus tops y tus lives de TikTok, Twitch y Kick en un solo lugar.",
+  "productName": "Xyro Stream",
+  "version": "0.5.0",
+  "description": "Xyro Stream para Windows: tu comunidad, tus tops y tus lives de TikTok, Twitch y Kick en un solo lugar.",
   "author": "XyroStudio",
   "license": "UNLICENSED",
   "private": true,
@@ -23,7 +23,7 @@
   },
   "build": {
     "appId": "net.xyrostudio.fans",
-    "productName": "Xyro Fans",
+    "productName": "Xyro Stream",
     "copyright": "© XyroStudio",
     "directories": {
       "output": "dist",
@@ -45,7 +45,7 @@
         }
       ],
       "icon": "build/icon.png",
-      "artifactName": "XyroFans-Setup.${ext}",
+      "artifactName": "XyroStream-Setup.${ext}",
       "signExecutable": false
     },
     "nsis": {
@@ -56,8 +56,8 @@
       "deleteAppDataOnUninstall": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Xyro Fans",
-      "artifactName": "XyroFans-Setup.${ext}",
+      "shortcutName": "Xyro Stream",
+      "artifactName": "XyroStream-Setup.${ext}",
       "language": "3082"
     },
     "publish": [

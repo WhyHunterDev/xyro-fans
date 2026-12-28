@@ -1,4 +1,4 @@
-// Llamadas al servidor de Xyro Fans (la web). Usa fetch de Node/Electron.
+// Llamadas al servidor de Xyro Stream (la web). Usa fetch de Node/Electron.
 export class Api {
   constructor(config, version) {
     this.config = config;

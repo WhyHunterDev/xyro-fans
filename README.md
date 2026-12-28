@@ -1,11 +1,11 @@
-# Xyro Fans para Windows
+# Xyro Stream para Windows
 
 App de escritorio del creador. Muestra su comunidad (fans, tops, actividad, nuevos) y,
 cuando transmite, lee sus lives de **TikTok, Twitch y Kick** y suma puntos a sus fans en
-Xyro Fans. Trae overlays para OBS (top de fans, alertas y cartel del código).
+Xyro Stream. Trae overlays para OBS (top de fans, alertas y cartel del código).
 
 ## Cómo se vincula
-1. El creador entra a `/fans/panel` en la web → «App Xyro Fans para Windows» → **Sacar código** (8 letras, 10 min, un solo uso).
+1. El creador entra a `/fans/panel` en la web → «App Xyro Stream para Windows» → **Sacar código** (8 letras, 10 min, un solo uso).
 2. Lo escribe en la app. La web le da a esa PC un token propio (en la base solo queda su hash, tabla `fans_apps`).
 3. La app manda los eventos a `POST /api/fans/eventos` con ese token. Una app solo puede sumar en la comunidad de su creador.
 4. El fan escribe una vez su código de 4 dígitos en el chat del live; la base recuerda su usuario (`vinculos_live`).
@@ -32,6 +32,6 @@ Overlays locales: `http://127.0.0.1:4777/overlay/top`, `/overlay/alertas`, `/ove
 
 ## Instalador
 Se arma en GitHub Actions (`.github/workflows/xyro-fans-windows.yml`, Windows) porque wine no corre en la nube.
-Sale `XyroFans-Setup.exe` + `latest.yml`; se suben al release fijo `xyro-fans` de `WhyHunterDev/xyro-fans`
+Sale `XyroStream-Setup.exe` + `latest.yml`; se suben al release fijo `xyro-fans` de `WhyHunterDev/xyro-fans`
 (se reemplazan los archivos en cada versión; la app se actualiza sola leyendo `latest.yml` de ahí).
-Descarga directa: https://github.com/WhyHunterDev/xyro-fans/releases/download/xyro-fans/XyroFans-Setup.exe
+Descarga directa: https://github.com/WhyHunterDev/xyro-fans/releases/download/xyro-fans/XyroStream-Setup.exe

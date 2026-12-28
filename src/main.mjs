@@ -1,4 +1,4 @@
-// Xyro Fans para Windows — proceso principal.
+// Xyro Stream para Windows — proceso principal.
 import { app, BrowserWindow, ipcMain, shell, clipboard, safeStorage, net, Menu, dialog, nativeImage } from "electron";
 import { randomBytes } from "node:crypto";
 import os from "node:os";
@@ -19,6 +19,10 @@ import { Kick } from "./conectores/kick.mjs";
 const { autoUpdater } = updaterPkg;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const VERSION = app.getVersion();
+
+// La app se llamó «Xyro Fans» hasta la 0.4.1. Sus datos (sesión, ajustes, overlays, medios)
+// siguen en la carpeta vieja para que nadie pierda nada al pasar a Xyro Stream.
+app.setPath("userData", path.join(app.getPath("appData"), "Xyro Fans"));
 
 if (!app.requestSingleInstanceLock()) app.quit();
 
@@ -562,7 +566,7 @@ function crearVentana() {
     minWidth: 940,
     minHeight: 620,
     backgroundColor: "#09090B",
-    title: "Xyro Fans",
+    title: "Xyro Stream",
     icon: path.join(__dirname, "..", "build", "icon.png"),
     autoHideMenuBar: true,
     webPreferences: {

@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.5.0",
+    "fecha": "2026-12-28",
+    "titulo": "Ahora somos Xyro Stream",
+    "cambios": [
+      "Xyro Fans ahora se llama Xyro Stream: tu app para el live con Fans, Overlays, Bots, Chat unido y Stats.",
+      "Tu sesión, tus ajustes y tus overlays siguen igual; no tienes que hacer nada.",
+      "Tu comunidad sigue en Fans, con el mismo link para tu bio."
+    ]
+  },
+  {
     "version": "0.4.1",
     "fecha": "2026-12-28",
     "titulo": "Estudio más fino y actualizaciones rápidas",
