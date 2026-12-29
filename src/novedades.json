@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.14.0",
+    "fecha": "2026-12-29",
+    "titulo": "Juega con tu gente",
+    "cambios": [
+      "Invita a tu partida privada de Xyro Royal con un enlace: quien lo abre ve cómo entrar y el código.",
+      "Nueva alerta para tu live: los logros de quienes juegan con tu comunidad.",
+      "En Juegos ves la ropa que puedes ganar y cuál ya es tuya.",
+      "Tu comunidad ahora sale en «Tus comunidades».",
+      "La app abre en Juegos."
+    ]
+  },
+  {
+    "version": "0.13.0",
+    "fecha": "2026-12-29",
+    "titulo": "Nuevo juego: Expedición Xyro",
+    "cambios": [
+      "Expedición Xyro: tres islas llenas de juguetes de cuerda, mejoras para elegir y un jefe, Don Cuerda. Es la primera versión y se juega de a uno.",
+      "Reto de la semana: las mismas islas para todos, hasta el lunes.",
+      "Xyro Royal 0.8.0: mapa con más zonas, partidas privadas con código, armas nuevas con su recarga y rótulos animados."
+    ]
+  },
+  {
     "version": "0.12.0",
     "fecha": "2026-12-29",
     "titulo": "Todo más simple",

@@ -14,7 +14,8 @@ import { Moderador, limpiarMod, rellenar } from "./lib/moderar.mjs";
 import { BotMod } from "./lib/botmod.mjs";
 import { OverlayServer } from "./lib/overlay.mjs";
 import { Cuenta, enlaceCorto, SLUG_RE, rpcJugador } from "./lib/cuenta.mjs";
-import { Isla, BASE as ISLA_BASE } from "./lib/isla.mjs";
+import { Isla, JUEGOS } from "./lib/isla.mjs";
+import { conLaPropia, limpiarAvisos } from "./lib/logros.mjs";
 import { PERFIL, URL_PERFIL, normal, nuevoCodigo, perfilKick, perfilTwitch } from "./lib/perfiles.mjs";
 import { TikTok } from "./conectores/tiktok.mjs";
 import { Twitch } from "./conectores/twitch.mjs";
@@ -114,7 +115,7 @@ function limpiarOv(id, cambios) {
 const escenas = () => config.get("escenas") || [];
 
 // Alertas por evento (pestaña «Alertas»): estilo, tamaño, sonido propio y voz de cada una.
-const AL_EV = ["follow", "gift", "sub", "union", "fan", "mvp", "carta"];
+const AL_EV = ["follow", "gift", "sub", "union", "fan", "mvp", "logro", "carta"];
 const AL_ESTILOS = ["personaje", "busto", "moneda", "portal", "corazon", "orbita", "pildora", "sorpresa"];
 const AL_TAM = ["normal", "compacta", "sorpresa"];
 const AL_MSG = {
@@ -124,16 +125,17 @@ const AL_MSG = {
   union: "{nombre} se unió a tu comunidad",
   fan: "{nombre} dice: {mensaje}",
   mvp: "¡{nombre} llegó al live! Es MVP de Xyro Club.",
+  logro: "{nombre} {logro}",
   carta: "{nombre} sacó la carta {carta}. ¡Es {rareza}!",
 };
 const AL_BASE = (ev) => ({
   on: ev !== "fan",
-  estilo: { follow: "personaje", gift: "moneda", sub: "portal", union: "orbita", fan: "pildora", mvp: "portal", carta: "carta" }[ev],
+  estilo: { follow: "personaje", gift: "moneda", sub: "portal", union: "orbita", fan: "pildora", mvp: "portal", logro: "personaje", carta: "carta" }[ev],
   tam: ev === "fan" ? "compacta" : "normal",
   volumen: 80,
   sonido: "",
   sonidoNombre: "",
-  voz: ev === "gift" || ev === "sub" || ev === "mvp" || ev === "carta",
+  voz: ev === "gift" || ev === "sub" || ev === "mvp" || ev === "logro" || ev === "carta",
   msg: AL_MSG[ev],
   min: 1,
 });
@@ -207,17 +209,23 @@ const enviarUI = (canal, payload) => {
   if (win && !win.isDestroyed()) win.webContents.send(canal, payload);
 };
 
-// ---------- Xyro Royal (el juego) ----------
-// Va en la carpeta local, no en la de datos: pesa y no debe viajar con el perfil de Windows.
-const isla = new Isla({
-  dir: path.join(process.env.LOCALAPPDATA || app.getPath("userData"), "Xyro Royal"),
-  base: (!app.isPackaged && process.env.XYRO_ISLA_URL) || ISLA_BASE,
-  fetch: (url, o) => net.fetch(url, o),
-  avisar: (s) => enviarUI("isla", s),
-  // El juego escucha los regalos del live en este puerto (solo dentro de esta PC)
-  args: () => (overlay?.puerto ? ["-xyro", String(overlay.puerto)] : []),
-  pase: async () => ({ XYRO_JUGADOR: await paseJugador() }),
-});
+// ---------- Juegos: Xyro Royal y Expedición Xyro ----------
+// Van en la carpeta local, no en la de datos: pesan y no deben viajar con el perfil de Windows.
+const crearJuego = (id, args) =>
+  new Isla({
+    juego: JUEGOS[id],
+    dir: path.join(process.env.LOCALAPPDATA || app.getPath("userData"), JUEGOS[id].carpeta),
+    base: (!app.isPackaged && process.env.XYRO_ISLA_URL) || JUEGOS[id].base,
+    fetch: (url, o) => net.fetch(url, o),
+    avisar: (s) => enviarUI("isla", { ...s, juego: id }),
+    args,
+    pase: async () => ({ XYRO_JUGADOR: await paseJugador() }),
+  });
+const juegos = {
+  // Royal escucha los regalos del live en este puerto (solo dentro de esta PC)
+  royal: crearJuego("royal", () => (overlay?.puerto ? ["-xyro", String(overlay.puerto)] : [])),
+  expedicion: crearJuego("expedicion", () => []),
+};
 
 // ---------- Cuenta del jugador ----------
 // Para jugar hace falta cuenta, con o sin comunidad. El pase (xj_...) solo sirve para el juego y va cifrado en esta PC.
@@ -501,6 +509,27 @@ async function revisarVault() {
     }
   } catch {
     /* sin internet: se reintenta */
+  }
+}
+
+// ---------- Lo que logran los fans jugando ----------
+// El juego lo manda al servidor; aquí se lee solo mientras el creador está en vivo.
+let logroDesde = null; // hora del servidor de la última revisión
+let logroPausa = 0;
+async function revisarLogros() {
+  if (!config.token || !algunoEnVivo()) return void (logroDesde = null);
+  if (Date.now() < logroPausa) return;
+  try {
+    const r = await rpcJugador("fans_juego_avisos", { p_token: config.token, p_desde: logroDesde });
+    const primera = !logroDesde;
+    logroDesde = r?.ahora || logroDesde;
+    if (primera) return; // al empezar el live no repite lo de antes
+    for (const v of limpiarAvisos(r?.avisos)) {
+      overlay.publicar("logro", v);
+      enviarUI("logro", v);
+    }
+  } catch (e) {
+    if (e.status === 404) logroPausa = Date.now() + 10 * 60_000; // el servidor aún no lo tiene
   }
 }
 
@@ -796,7 +825,20 @@ function registrarIpcCuenta() {
       rpcJugador("fans_jugador_inicio", { p_token }).catch(() => null),
       rpcJugador("fans_royal", { p_token, p_accion: "leer" }).catch(() => null),
     ]);
-    return { ...(r || {}), monedas: r?.monedas ?? royal?.monedas ?? null, jugador: estadoApp().jugador };
+    return {
+      ...(r || {}),
+      comunidades: conLaPropia(r?.comunidades, config.token ? config.get("comunidad") : null),
+      monedas: r?.monedas ?? royal?.monedas ?? null,
+      prendas: royal?.prendas || null,
+      ...(royal && "clan" in royal ? { clan: royal.clan || "" } : {}),
+      jugador: estadoApp().jugador,
+    };
+  });
+  // La comunidad con la que juega: sus logros salen en el live de ese creador
+  ipcMain.handle("clan", async (_e, slug) => {
+    const r = await rpcJugador("fans_jugador_clan", { p_token: await paseJugador(), p_slug: String(slug || "") });
+    if (r?.ok === false) throw new Error(r.motivo || "No se pudo.");
+    return true;
   });
   ipcMain.handle("slugLibre", async (_e, slug) => {
     if (!cuenta?.valida) throw new Error("Vuelve a entrar con Google.");
@@ -1016,11 +1058,13 @@ function registrarIpc() {
   ipcMain.handle("abrir", (_e, url) => {
     if (/^https:\/\//i.test(url) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//i.test(url)) shell.openExternal(url);
   });
-  ipcMain.handle("isla", async (_e, a) => {
+  ipcMain.handle("isla", async (_e, a, id = "royal", sala) => {
+    const isla = Object.hasOwn(juegos, id) ? juegos[id] : null;
+    if (!isla) throw new Error("Ese juego no existe.");
     if (a === "estado") return isla.estado();
     if (a === "consultar") return isla.consultar();
     if (a === "instalar") return isla.instalar();
-    if (a === "jugar") return isla.jugar();
+    if (a === "jugar") return isla.jugar(id === "royal" ? String(sala || "") : "");
     if (a === "quitar") return isla.quitar();
     if (a === "cancelar") return isla.cancelar(), isla.estado();
     throw new Error("Acción desconocida");
@@ -1135,6 +1179,7 @@ function registrarIpc() {
     const n = { usuario: "fan_de_prueba", nombre: "Fan de prueba", plataforma: "tiktok" };
     if (ev === "union") overlay.publicar("puntos", { ...n, codigo: true, tipo: "vinculo", puntos: 10, fan: { alias: "Fan de prueba", nivel: 1 } });
     else if (ev === "mvp") overlay.publicar("mvp", { nombre: "Fan de prueba" });
+    else if (ev === "logro") overlay.publicar("logro", { tipo: "victoria", jugador: "Fan de prueba", texto: "ganó en Xyro Royal" });
     else if (ev === "carta") overlay.publicar("carta", { alias: "Fan de prueba", carta: "Dragón dorado", rareza: "legendaria", numero: 1, stock: 10, imagen: [...vaultImg.values()][0] || "" });
     else if (ev === "fan") overlay.publicar("puntos", { ...n, tipo: "comentario_live", texto: "¡Qué buen live!", puntos: 2, fan: { alias: "Fan de prueba", nivel: 7 } });
     else if (AL_EV.includes(ev)) overlay.publicar("evento", { ...n, tipo: ev, cantidad: 30, detalle: ev === "gift" ? "Rosa x30" : ev === "sub" ? "sub" : undefined });
@@ -1294,6 +1339,7 @@ app.whenReady().then(async () => {
   setInterval(refrescarPanel, 90_000);
   setInterval(refrescarJuego, 45_000);
   setInterval(revisarVault, 8000);
+  setInterval(revisarLogros, 6000);
   setInterval(() => vaultListar().catch(() => {}), 10 * 60_000);
   if (config.token) vaultListar().then(revisarVault).catch(() => {});
 });

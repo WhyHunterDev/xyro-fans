@@ -1,13 +1,16 @@
-// Xyro Royal: el juego se baja aparte de la app, solo si alguien lo quiere jugar.
-// El release público lleva xyro-royal.json { version, archivo, bytes, instalado, sha256 } y el .zip.
+// Los juegos (Xyro Royal y Expedición Xyro) se bajan aparte de la app, solo si alguien los quiere jugar.
+// El release público de cada uno lleva su ficha .json { version, archivo, bytes, instalado, sha256 } y el .zip.
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
 
-export const BASE = "https://github.com/WhyHunterDev/xyro-fans/releases/download/xyro-royal";
-const EXE = "XyroRoyal.exe";
+const RELEASES = "https://github.com/WhyHunterDev/xyro-fans/releases/download";
+export const JUEGOS = {
+  royal: { carpeta: "Xyro Royal", base: `${RELEASES}/xyro-royal`, exe: "XyroRoyal.exe", json: "xyro-royal.json" },
+  expedicion: { carpeta: "Expedicion Xyro", base: `${RELEASES}/expedicion-xyro`, exe: "ExpedicionXyro.exe", json: "expedicion-xyro.json" },
+};
 const MAX = 2 * 1024 ** 3;
 const VERSION_RE = /^\d+\.\d+\.\d+$/;
 
@@ -25,6 +28,10 @@ export const masNueva = (a, b) => {
   for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
   return false;
 };
+
+/** Código de una partida privada: 6 caracteres, sin I, L, O, 0 ni 1 (los que usa el juego). */
+export const SALA_RE = /^[A-HJKMNP-Z2-9]{6}$/;
+export const entraConSala = (v) => !!v && !masNueva("0.9.0", v);
 
 const correr = (exe, args) =>
   new Promise((ok, mal) => {
@@ -48,9 +55,9 @@ const abrirExe = (exe, args = [], env = {}) =>
   });
 
 export class Isla {
-  constructor({ dir, base = BASE, fetch, avisar = () => {}, extraer = descomprimir, abrir = abrirExe, args = () => [], pase = async () => ({}) }) {
+  constructor({ dir, juego = JUEGOS.royal, base = juego.base, fetch, avisar = () => {}, extraer = descomprimir, abrir = abrirExe, args = () => [], pase = async () => ({}) }) {
     // pase(): variables con la cuenta del jugador; si no hay cuenta, lanza el motivo y el juego no se abre
-    Object.assign(this, { dir, base, fetch, avisar, extraer, abrir, args, pase });
+    Object.assign(this, { dir, juego, base, fetch, avisar, extraer, abrir, args, pase });
     this.fase = "nada"; // nada | bajando | instalando
     this.pct = 0;
     this.ficha = null;
@@ -61,7 +68,7 @@ export class Isla {
   instalada() {
     let vs = [];
     try {
-      vs = fs.readdirSync(this.dir).filter((v) => VERSION_RE.test(v) && fs.existsSync(path.join(this.dir, v, EXE)));
+      vs = fs.readdirSync(this.dir).filter((v) => VERSION_RE.test(v) && fs.existsSync(path.join(this.dir, v, this.juego.exe)));
     } catch {}
     return vs.reduce((a, b) => (!a || masNueva(b, a) ? b : a), null);
   }
@@ -69,7 +76,7 @@ export class Isla {
   estado() {
     const v = this.instalada();
     return {
-      fase: this.fase, pct: this.pct, version: v, jugando: this.jugando,
+      fase: this.fase, pct: this.pct, version: v, publicada: this.ficha?.version ?? null, jugando: this.jugando,
       nueva: this.ficha && (!v || masNueva(this.ficha.version, v)) ? this.ficha.version : null,
       megas: this.ficha ? Math.round(this.ficha.bytes / 1e6) : null,
     };
@@ -80,7 +87,7 @@ export class Isla {
   }
 
   async consultar() {
-    const r = await this.fetch(`${this.base}/xyro-royal.json`, { cache: "no-store", signal: AbortSignal.timeout(15000) });
+    const r = await this.fetch(`${this.base}/${this.juego.json}`, { cache: "no-store", signal: AbortSignal.timeout(15000) });
     if (r.status === 404) throw new Error("El juego todavía no está disponible.");
     if (!r.ok) throw new Error("No se pudo consultar el juego. Prueba más tarde.");
     this.ficha = limpiarFicha(await r.json());
@@ -112,7 +119,7 @@ export class Isla {
       this.fase = "instalando";
       this.emitir();
       await this.extraer(zip, path.join(tmp, "juego"));
-      if (!fs.existsSync(path.join(tmp, "juego", EXE))) throw new Error("La descarga vino incompleta. Prueba otra vez.");
+      if (!fs.existsSync(path.join(tmp, "juego", this.juego.exe))) throw new Error("La descarga vino incompleta. Prueba otra vez.");
       const final = path.join(this.dir, f.version);
       await fsp.rm(final, { recursive: true, force: true });
       await this.mover(path.join(tmp, "juego"), final);
@@ -183,7 +190,8 @@ export class Isla {
     if (this.fase === "bajando") this.corte?.abort("usuario");
   }
 
-  async jugar() {
+  // sala: código de una partida privada. Solo lo entiende Xyro Royal desde la 0.9.0.
+  async jugar(sala) {
     const v = this.instalada();
     if (!v) throw new Error("Primero descarga el juego.");
     if (this.jugando) return this.estado();
@@ -196,7 +204,7 @@ export class Isla {
       throw e;
     }
     try {
-      const p = await this.abrir(path.join(this.dir, v, EXE), this.args(), env);
+      const p = await this.abrir(path.join(this.dir, v, this.juego.exe), [...this.args(), ...(entraConSala(v) && SALA_RE.test(sala || "") ? ["-sala", sala] : [])], env);
       p.once("exit", () => {
         this.jugando = false;
         this.emitir();

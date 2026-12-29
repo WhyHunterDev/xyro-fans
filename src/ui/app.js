@@ -77,8 +77,7 @@ function pintar() {
   $("#sw-auto").hidden = !E.vinculado;
   if (eraVinculado !== E.vinculado) {
     eraVinculado = E.vinculado;
-    if (E.vinculado) irA("comunidad");
-    else irA("isla");
+    irA("isla");
     window.XyroInicio?.cargar();
   }
   const c = com();

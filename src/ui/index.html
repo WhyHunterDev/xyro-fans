@@ -137,18 +137,40 @@
     <div class="tab" id="t-isla">
       <article class="juego-hero">
         <img src="isla.jpg" alt="">
+        <img class="juego-logo" src="royal-logo.webp" alt="">
         <div class="juego-pie">
-          <div><h2>Xyro Royal</h2><p>20 caen en la isla, queda uno.</p></div>
-          <div class="isla-ctl" data-completa="1"></div>
+          <div><h2>Xyro Royal</h2><p>20 caen en la isla, queda uno.</p><p id="royal-modos" hidden>Incluye Expedición: islas, enemigos y un jefe.</p></div>
+          <div class="isla-ctl" data-juego="royal" data-completa="1"></div>
+        </div>
+      </article>
+      <section class="card sala">
+        <div><h3>Juega con tu gente</h3><p class="muted">En Xyro Royal abre «Sala», crea una y pega aquí su código. Entran hasta 10 personas.</p></div>
+        <form id="sala-f" class="sala-f">
+          <input id="sala-cod" maxlength="7" placeholder="Código" aria-label="Código de tu partida privada" autocomplete="off" spellcheck="false">
+          <button id="sala-entrar" class="btn sec" type="button" disabled hidden>Entrar a esa sala</button>
+          <button id="sala-copiar" class="btn" type="submit" disabled>Copiar invitación</button>
+          <button id="sala-avisar" class="btn sec" type="button" disabled hidden>Publicar en mi comunidad</button>
+        </form>
+      </section>
+      <article class="juego-hero menor" id="h-expedicion">
+        <img src="expedicion.jpg" alt="">
+        <div class="juego-pie">
+          <div><h2>Expedición Xyro</h2><p>Tres islas de juguetes de cuerda y un jefe. Para un jugador.</p></div>
+          <div class="isla-ctl" data-juego="expedicion" data-completa="1"></div>
         </div>
       </article>
       <div class="ini-2">
         <section class="card yo-pj">
           <div class="xy-marco" id="yo-pj"></div>
-          <div><h3>Tu personaje</h3><p class="muted" id="yo-monedas"></p><button id="yo-vestir" class="btn sec" type="button">Vestir</button></div>
+          <div><h3>Tu personaje</h3><p class="muted">Es el mismo en todos los juegos y en tu perfil.</p><b id="yo-monedas"></b><button id="yo-vestir" class="btn sec" type="button">Vestir</button></div>
         </section>
         <section class="card"><h3>Tus comunidades</h3><ul class="coms" data-max="3"></ul></section>
       </div>
+      <section class="card">
+        <div class="card-cab"><h3>Ropa por ganar</h3><button class="btn sec mini" id="b-planes" type="button">Ver VIP y MVP</button></div>
+        <p class="muted">Se gana con las misiones de tu comunidad. La exclusiva viene con Xyro MVP. Ninguna da ventaja al jugar.</p>
+        <ul class="premios-pj" id="premios-pj"></ul>
+      </section>
     </div>
 
     <!-- Comunidades donde estás -->

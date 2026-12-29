@@ -85,8 +85,9 @@
 .r-rara{--rc:#38bdf8;--rc2:#1d4ed8;--rc-rgb:56,189,248}
 .r-epica{--rc:#c084fc;--rc2:#7c3aed;--rc-rgb:192,132,252}
 .r-legendaria{--rc:#fbbf24;--rc2:#ea580c;--rc-rgb:251,191,36}
-/* Saludo a un MVP: todo en dorado */
-.ev-mvp{--ac:#f5c451;--ac2:#fff1c2;--ac-rgb:245,196,81;--ac2-rgb:255,241,194}
+/* Saludo a un MVP y logros jugando: todo en dorado */
+.ev-mvp,.ev-logro{--ac:#f5c451;--ac2:#fff1c2;--ac-rgb:245,196,81;--ac2-rgb:255,241,194}
+.a.ev-mvp:not(.est-pildora) .cinta,.a.ev-logro:not(.est-pildora) .cinta{color:#3b1d00}
 .est-carta{--ac:var(--rc);--ac2:var(--rc);--ac-rgb:var(--rc-rgb);--ac2-rgb:var(--rc-rgb)}
 .est-carta .fx{top:110px}
 .est-carta .fx::before{content:"";position:absolute;width:560px;height:560px;left:-280px;top:-280px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(var(--rc-rgb),.5) 0 7deg,transparent 7deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent 100%);mask:radial-gradient(closest-side,#000 25%,transparent 100%);animation:gira 10s linear infinite}
@@ -126,7 +127,8 @@ function encajar(estilo) {
   lienzo.style.transform = s < 1 ? `scale(${s})` : "";
 }
 addEventListener("resize", () => encajar());
-const CINTA = { follow: "Nuevo seguidor", gift: "Regalo", sub: "Nuevo sub", union: "Se unió a tu comunidad", fan: "Fan en el live", mvp: "MVP en el live", carta: "Carta Vault" };
+const CINTA = { follow: "Nuevo seguidor", gift: "Regalo", sub: "Nuevo sub", union: "Se unió a tu comunidad", fan: "Fan en el live", mvp: "MVP en el live", logro: "Xyro Royal", carta: "Carta Vault" };
+const LOGRO = { victoria: "¡Victoria!", racha: "¡En racha!", jefe: "¡Jefe vencido!", isla: "Expedición", nivel_pase: "Sube de nivel", logro: "Logro" };
 const RAR = { comun: ["Común", 0], rara: ["Rara", 1], epica: ["Épica", 2], legendaria: ["Legendaria", 3] };
 const ESTILOS = ["personaje", "busto", "moneda", "portal", "corazon", "orbita"];
 const BASE = {
@@ -136,6 +138,7 @@ const BASE = {
   union: { on: true, estilo: "orbita", tam: "normal", volumen: 80, sonido: "", min: 1 },
   fan: { on: false, estilo: "pildora", tam: "compacta", volumen: 40, sonido: "", min: 1 },
   mvp: { on: true, estilo: "portal", tam: "normal", volumen: 80, sonido: "", min: 1 },
+  logro: { on: true, estilo: "personaje", tam: "normal", volumen: 80, sonido: "", min: 1 },
   carta: { on: true, estilo: "carta", tam: "normal", volumen: 80, sonido: "", min: 1 },
 };
 const cfgDe = (ev) => ({ ...BASE[ev], ...((XF.estilo.alertas || {})[ev] || {}) });
@@ -155,7 +158,7 @@ function sonar(c, ev) {
   }
   try {
     const ctx = XF.ctx || (XF.ctx = new AudioContext());
-    const notas = ev === "carta" || ev === "mvp" ? [523, 659, 784, 1047, 1319] : ev === "gift" || ev === "sub" ? [660, 880, 1320, 1760] : ev === "union" ? [523, 784, 1047] : [740, 990];
+    const notas = ev === "carta" || ev === "mvp" || ev === "logro" ? [523, 659, 784, 1047, 1319] : ev === "gift" || ev === "sub" ? [660, 880, 1320, 1760] : ev === "union" ? [523, 784, 1047] : [740, 990];
     notas.forEach((f, i) => {
       const o = ctx.createOscillator();
       const g = ctx.createGain();
@@ -202,7 +205,7 @@ function cartaVault(m) {
   return vc;
 }
 
-function mostrar({ ev, nombre, det, foto, estilo: forzado, tam: tamForzado, carta, mudo }) {
+function mostrar({ ev, nombre, det, cinta: titulo, foto, estilo: forzado, tam: tamForzado, carta, mudo }) {
   const c = cfgDe(ev);
   let estilo = ev === "carta" ? "carta" : forzado || c.estilo;
   if (estilo === "sorpresa") estilo = ESTILOS[Math.floor(Math.random() * ESTILOS.length)];
@@ -215,7 +218,7 @@ function mostrar({ ev, nombre, det, foto, estilo: forzado, tam: tamForzado, cart
   if (estilo === "orbita") fx.append(XF.el("i"), XF.el("i"), XF.el("i"));
   const cara = carta ? cartaVault(carta) : XF.el("div", "cara");
   if (!carta && estilo !== "personaje") cara.append(XF.av(nombre, foto));
-  const cinta = carta ? `Carta ${(RAR[carta.rareza] || RAR.comun)[0]}` : CINTA[ev];
+  const cinta = carta ? `Carta ${(RAR[carta.rareza] || RAR.comun)[0]}` : titulo || CINTA[ev];
   if (estilo !== "personaje") d.append(fx, cara);
   d.append(XF.el("div", "cinta", cinta), XF.el("div", "nom", nombre), XF.el("div", "det", det || ""));
   if (estilo !== "pildora" && XF.cfg.animacion !== "ninguna") {
@@ -265,7 +268,7 @@ function encolar(a) {
 }
 
 // Que el personaje ya esté cargado cuando llegue la primera alerta.
-setTimeout(() => ["follow", "gift", "sub", "union", "fan", "mvp"].some((ev) => cfgDe(ev).on && ["personaje", "sorpresa"].includes(cfgDe(ev).estilo)) && alistarPj(), 1500);
+setTimeout(() => ["follow", "gift", "sub", "union", "fan", "mvp", "logro"].some((ev) => cfgDe(ev).on && ["personaje", "sorpresa"].includes(cfgDe(ev).estilo)) && alistarPj(), 1500);
 
 XF.escuchar((m) => {
   if (m.canal === "evento") {
@@ -284,6 +287,7 @@ XF.escuchar((m) => {
     }
   }
   if (m.canal === "mvp") return encolar({ ev: "mvp", nombre: m.nombre || "Un MVP", det: "llegó al live" });
+  if (m.canal === "logro") return encolar({ ev: "logro", nombre: m.jugador || "Alguien", det: m.texto || "", cinta: LOGRO[m.tipo] });
   if (m.canal === "carta") {
     const r = RAR[m.rareza];
     if (!r || r[1] < (Number(cfgDe("carta").min) || 1)) return;
@@ -305,6 +309,7 @@ if (XF.demo) {
     { ev: "sub", nombre: "Valeria" },
     { ev: "union", nombre: "Mika", det: "desde tiktok · +10 pts" },
     { ev: "mvp", nombre: "Camila", det: "llegó al live" },
+    { ev: "logro", nombre: "Mika", det: "ganó en Xyro Royal", cinta: LOGRO.victoria },
     { ev: "carta", nombre: "Diego_GG", det: "sacó «Dragón dorado» · #1 de 10", carta: { carta: "Dragón dorado", rareza: "legendaria" } },
   ];
   let i = 0;

@@ -8,6 +8,7 @@
     { ev: "union", sec: "Tu comunidad", titulo: "Se unió a tu comunidad", desc: "Cuando un fan escribe su código en tu chat y entra a tu comunidad.", ico: "💜" },
     { ev: "fan", sec: "Chat", titulo: "Fan en el live", desc: "Cuando un fan de tu comunidad escribe en el chat (máximo una cada 2 segundos).", ico: "💬" },
     { ev: "mvp", sec: "MVP", titulo: "Llegó un MVP", desc: "Cuando alguien con Xyro MVP da su primera señal en tu live. Sale una vez por live.", ico: "👑" },
+    { ev: "logro", sec: "Juegos", titulo: "Logros de tus jugadores", desc: "Cuando alguien que juega con tu comunidad gana una partida, vence a un jefe o consigue un logro en Xyro Royal.", ico: "🏆" },
     { ev: "carta", sec: "Cartas Vault", titulo: "Carta Vault", desc: "Cuando un fan abre un sobre y saca una carta rara o mejor.", ico: "🃏" },
   ];
   const RARS = [
@@ -32,7 +33,7 @@
     ["compacta", "Compacta · 4 s"],
     ["sorpresa", "Sorpresa"],
   ];
-  const DET = { gift: "envió Rosa x30", union: "desde tiktok · +10 pts", fan: "Nivel 7 · +2 pts", follow: "", sub: "", mvp: "llegó al live", carta: "sacó «Dragón dorado» · #1 de 10" };
+  const DET = { gift: "envió Rosa x30", union: "desde tiktok · +10 pts", fan: "Nivel 7 · +2 pts", follow: "", sub: "", mvp: "llegó al live", logro: "ganó en Xyro Royal", carta: "sacó «Dragón dorado» · #1 de 10" };
   let cfg = {}; // ev -> ajustes
   let actual = "follow";
   let frame = null;
@@ -305,7 +306,7 @@
     msg.maxLength = 160;
     msg.value = c.msg;
     msg.placeholder = "{nombre} te empezó a seguir";
-    const ayuda = el("p", "muted chico", e.ev === "gift" ? "Usa {nombre} y {regalo}. Se lee con la voz que elegiste en «Chat y voz»." : e.ev === "fan" ? "Usa {nombre} y {mensaje}. Se lee con la voz que elegiste en «Chat y voz»." : e.ev === "carta" ? "Usa {nombre}, {carta} y {rareza}. Se lee con la voz que elegiste en «Chat y voz»." : "Usa {nombre}. Se lee con la voz que elegiste en «Chat y voz».");
+    const ayuda = el("p", "muted chico", e.ev === "gift" ? "Usa {nombre} y {regalo}. Se lee con la voz que elegiste en «Chat y voz»." : e.ev === "fan" ? "Usa {nombre} y {mensaje}. Se lee con la voz que elegiste en «Chat y voz»." : e.ev === "carta" ? "Usa {nombre}, {carta} y {rareza}. Se lee con la voz que elegiste en «Chat y voz»." : e.ev === "logro" ? "Usa {nombre} y {logro}. Se lee con la voz que elegiste en «Chat y voz»." : "Usa {nombre}. Se lee con la voz que elegiste en «Chat y voz».");
     const vcaja = el("div", "al-vcaja");
     vcaja.append(msg, ayuda);
     vcaja.hidden = !c.voz;
@@ -315,7 +316,7 @@
     };
     msg.oninput = () => guardar(e.ev, { msg: msg.value });
     const oir = boton("btn mini sec", el("span", "", "🔊 Escuchar"));
-    oir.onclick = () => window.XyroVoz?.decir(llenar(e.ev, { nombre: "Luna Gamer", regalo: "Rosa x30", mensaje: "¡qué buen live!", carta: "Dragón dorado", rareza: "legendaria" }), true);
+    oir.onclick = () => window.XyroVoz?.decir(llenar(e.ev, { nombre: "Luna Gamer", regalo: "Rosa x30", mensaje: "¡qué buen live!", carta: "Dragón dorado", rareza: "legendaria", logro: "ganó en Xyro Royal" }), true);
     vcaja.append(oir);
     cuerpo.append(vz, vcaja);
 
@@ -337,6 +338,7 @@
       .replace(/\{nombre\}/g, d.nombre || "alguien")
       .replace(/\{regalo\}/g, String(d.regalo || "un regalo").replace(/ x1$/, "").replace(/ x(\d+)$/, ", $1 veces"))
       .replace(/\{mensaje\}/g, d.mensaje || "")
+      .replace(/\{logro\}/g, d.logro || "consiguió un logro")
       .replace(/\{carta\}/g, d.carta || "una carta")
       .replace(/\{rareza\}/g, d.rareza || "")
       .slice(0, 220);
@@ -372,6 +374,7 @@
     }
   });
 
+  X.on.logro((a) => decirAlerta("logro", { nombre: a.jugador, logro: a.texto }));
   X.on.carta((a) => {
     if ((RIDX[a.rareza] ?? 0) < (cfg.carta?.min || 1)) return;
     decirAlerta("carta", { nombre: a.alias, carta: a.carta, rareza: RNOM[a.rareza] || "" });

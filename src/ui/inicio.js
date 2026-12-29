@@ -27,6 +27,47 @@
     muneco($("#cr-pj"), D?.look);
   };
 
+  // Lo que se puede ganar: [prenda, nombre, rareza, misiones cumplidas]. 0 = exclusiva de MVP.
+  const ROPA = [
+    ["cabeza_gorro", "Gorro", "comun", 1], ["pies_botas", "Botas", "comun", 1], ["cara_gafas", "Gafas", "rara", 5], ["cabeza_audifonos", "Audífonos", "rara", 5],
+    ["torso_chaqueta", "Chaqueta", "rara", 15], ["espalda_mochila", "Mochila", "rara", 15], ["mano_objeto_microfono", "Micrófono", "epica", 15],
+    ["espalda_alas", "Alas", "epica", 40], ["cabeza_corona", "Corona", "legendaria", 40],
+    ["cabeza_halo", "Halo", "mvp", 0], ["torso_armadura", "Armadura", "mvp", 0], ["espalda_cristal", "Alas de cristal", "mvp", 0],
+  ];
+  function pintarRopa() {
+    if (!E?.overlay) return;
+    const tengo = new Set(D?.prendas || []);
+    $("#premios-pj").replaceChildren(
+      ...ROPA.map(([id, nombre, rareza, n]) => {
+        const li = el("li", `rar-${rareza}${tengo.has(id) ? " lo-tengo" : ""}`);
+        const img = el("img");
+        img.src = `${E.overlay}/overlay/x/pj_${id}.webp`;
+        img.alt = "";
+        li.append(img, el("b", "", nombre), el("span", "", tengo.has(id) ? "Ya es tuya" : n ? `${n} ${n === 1 ? "misión" : "misiones"}` : "Con MVP"));
+        return li;
+      }),
+    );
+  }
+
+  // ---------- Invitar a una partida privada ----------
+  const codigo = () => $("#sala-cod").value.toUpperCase().replace(/[\s-]/g, "");
+  const CODIGO = /^[A-HJKMNP-Z2-9]{6}$/; // el que da el juego
+  const enlaceSala = () => `${E.enlace || "https://club.xyrostudio.net"}/jugar?sala=${codigo()}`;
+  $("#sala-cod").oninput = () => {
+    const i = $("#sala-cod");
+    i.value = codigo();
+    for (const b of ["#sala-copiar", "#sala-avisar", "#sala-entrar"]) $(b).disabled = !CODIGO.test(i.value);
+  };
+  $("#sala-f").onsubmit = (e) => {
+    e.preventDefault();
+    if (!CODIGO.test(codigo())) return;
+    X.copiar(`Juega Xyro Royal conmigo. Entra aquí: ${enlaceSala()}`).then(() => toast("Invitación copiada. Pégala en tu chat o en Discord."));
+  };
+  $("#sala-avisar").onclick = (e) =>
+    accion(e.currentTarget, "publicar", { texto: `Estoy en una partida privada de Xyro Royal. Código: ${codigo()}\n${enlaceSala()}` }, null, "Publicado. Tu comunidad ya lo ve.");
+  $("#sala-entrar").onclick = () => X.isla("jugar", "royal", codigo()).catch((e) => toast(errTxt(e)));
+  $("#b-planes").onclick = () => X.abrir(`${FANS}/fans/plus`);
+
   function lista(ul) {
     const cs = D?.comunidades;
     const max = Number(ul.dataset.max) || 99;
@@ -48,7 +89,27 @@
         b.type = "button";
         b.setAttribute("aria-label", `Abrir ${c.nombre}`);
         b.onclick = () => X.abrir(`${FANS}/fans/${encodeURIComponent(c.slug)}`);
-        li.append(avatar(c.nombre, c.foto, true), info, b);
+        li.append(avatar(c.nombre, c.foto, true), info);
+        // Con cuál juega: sus logros salen en el live de ese creador
+        if (D.clan != null && !ul.dataset.max) {
+          const es = D.clan === c.slug;
+          const j = el("button", es ? "btn" : "btn sec", es ? "Juegas con esta" : "Jugar con esta");
+          j.type = "button";
+          j.setAttribute("aria-pressed", es);
+          j.onclick = async () => {
+            j.disabled = true;
+            try {
+              await X.clan(es ? "" : c.slug);
+              D.clan = es ? "" : c.slug;
+              toast(es ? "Ahora juegas sin comunidad." : `Ahora juegas con ${c.nombre}.`);
+            } catch (e) {
+              toast(errTxt(e));
+            }
+            pintar();
+          };
+          li.append(j);
+        }
+        li.append(b);
         return li;
       }),
     );
@@ -65,6 +126,8 @@
   function pintar() {
     $("#yo-monedas").textContent = D?.monedas == null ? "" : `${fmt(D.monedas)} XyroCoins`;
     $$(".coms").forEach(lista);
+    $("#sala-avisar").hidden = !E?.vinculado;
+    pintarRopa();
     munecos();
   }
 

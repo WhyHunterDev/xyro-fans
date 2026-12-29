@@ -495,11 +495,10 @@ main{padding:22px 28px 40px}
 
 .al-prev{position:sticky;top:0;padding:12px;gap:12px}
 .al-prev-cab{display:flex;gap:8px;align-items:center}
-.al-tabs{flex:1;display:flex;gap:2px;padding:4px;border-radius:12px;background:#0d0d11;border:1px solid var(--line2)}
+.al-tabs{flex:1;min-width:0;display:flex;gap:2px;padding:4px;border-radius:12px;background:#0d0d11;border:1px solid var(--line2)}
 .al-tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;border-radius:9px;padding:7px 6px;font-size:13px;color:var(--muted);min-width:0}
 .al-tabs button .tx{display:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.al-tabs button.on{flex:3;background:#a855f733;color:var(--neon2)}
-.al-tabs button.on .tx{display:inline}
+.al-tabs button.on{background:#a855f733;color:var(--neon2)}
 .al-prev-cab .icono-btn{border-color:var(--line2);width:38px;height:38px}
 .al-escena{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:9/14;display:grid;align-items:center;background:
   radial-gradient(60% 40% at 30% 25%,#7c3aed55,transparent 70%),
@@ -795,6 +794,7 @@ nav button.on{background:#9b7bff33;color:var(--ink)}nav button.on .ic{color:var(
 .ini-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .juego-hero{position:relative;border-radius:22px;overflow:hidden;display:grid;align-items:end;min-height:clamp(260px,46vh,430px)}
 .juego-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%}
+.juego-hero.menor{min-height:clamp(200px,32vh,300px)}
 .juego-pie{position:relative;display:flex;align-items:center;gap:20px;padding:18px 24px;background:#0b0b0ee0}
 .juego-pie>div:first-child{flex:1;min-width:0}.juego-pie h2{font-size:28px;letter-spacing:-.02em}.juego-pie p{color:#d4d4d8}
 .juego-pie .isla-ctl{min-width:190px;justify-items:end}.juego-pie .isla-fila{justify-content:flex-end}
@@ -856,3 +856,20 @@ nav button.on{background:#9b7bff33;color:var(--ink)}nav button.on .ic{color:var(
 .card-cab>.btn.mini{margin-left:auto}
 .yo-pj{grid-template-columns:172px minmax(0,1fr)}.yo-pj .xy-marco{height:215px;margin:-8px 0}
 main,.ch-voz,.ch-lista-caja{scrollbar-color:#3a3a46 transparent}
+
+/* Juegos: logo, sala privada y ropa por ganar */
+.juego-hero .juego-logo{inset:20px auto auto 24px;width:clamp(150px,20vw,230px);height:auto;object-fit:contain}
+.sala{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px 24px;padding:18px 24px}
+.sala>div{display:grid;gap:4px}
+.sala-f{display:flex;gap:10px;flex-wrap:wrap}
+.sala-f input{width:130px;min-height:44px;text-align:center;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.sala-f input::placeholder{letter-spacing:0;font-weight:500;text-transform:none}
+.sala-f .btn{min-height:44px}
+.premios-pj{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.premios-pj li{--r:#8b8b98;display:grid;justify-items:center;gap:2px;padding:12px 8px;border-radius:16px;text-align:center;background:linear-gradient(180deg,color-mix(in srgb,var(--r) 30%,var(--s1)),var(--s2))}
+.premios-pj .rar-rara{--r:#38a5f8}.premios-pj .rar-epica{--r:#b265ff}.premios-pj .rar-legendaria{--r:#f7a823}.premios-pj .rar-mvp{--r:#f5d76b}
+.premios-pj img{width:84px;height:84px;object-fit:contain}
+.premios-pj b{font-size:14px}.premios-pj span{font-size:12.5px;color:#d4d4d8}
+.premios-pj .lo-tengo span{color:#86efac;font-weight:600}
+@media (max-width:900px){.premios-pj{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:1180px){.sala{grid-template-columns:minmax(0,1fr)}}

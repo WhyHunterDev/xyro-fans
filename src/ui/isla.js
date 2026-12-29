@@ -1,14 +1,14 @@
-// Xyro Royal: descargar y jugar. Sale en la pestaña Juegos y, para quien no tiene comunidad, al entrar con su cuenta.
+// Descargar y jugar cada juego. Cada caja .isla-ctl dice cuál es en data-juego.
 "use strict";
-(() => {
-  const cajas = $$(".isla-ctl");
+for (const [juego, titulo] of [["royal", "Xyro Royal"], ["expedicion", "Expedición Xyro"]]) (() => {
+  const cajas = $$(`.isla-ctl[data-juego="${juego}"]`);
   let S = null;
   let error = "";
 
   async function pedir(a) {
     error = "";
     try {
-      S = await X.isla(a);
+      S = await X.isla(a, juego);
     } catch (e) {
       error = errTxt(e);
     }
@@ -30,7 +30,7 @@
       const barra = el("progress", "isla-barra");
       barra.max = 100;
       if (S.fase === "bajando") barra.value = S.pct;
-      barra.setAttribute("aria-label", "Descarga de Xyro Royal");
+      barra.setAttribute("aria-label", `Descarga de ${titulo}`);
       const fila = el("div", "isla-fila");
       fila.append(el("span", "muted chico", S.fase === "bajando" ? `Descargando… ${S.pct} %` : "Instalando…"));
       if (S.fase === "bajando") fila.append(boton("link", "Cancelar", "cancelar"));
@@ -48,7 +48,18 @@
     return [fila];
   }
 
+  // Expedición pasa a ser un modo de Xyro Royal desde la 0.9.0: su tarjeta se va sola.
+  const conModos = (v) => !!v && (v.split(".")[0] > 0 || v.split(".")[1] >= 9);
+  function pintarModos() {
+    if (juego !== "royal") return;
+    const junto = conModos(S?.publicada) || conModos(S?.version);
+    $("#royal-modos").hidden = !junto;
+    $("#h-expedicion").hidden = junto;
+    $("#sala-entrar").hidden = !conModos(S?.version) || !!S.jugando;
+  }
+
   function pintar() {
+    pintarModos();
     cajas.forEach((c) => {
       c.replaceChildren(...piezas(c.dataset.completa === "1"));
       if (error) {
@@ -60,8 +71,9 @@
   }
 
   X.on.isla((s) => {
+    if (s.juego !== juego) return;
     S = s;
     pintar();
   });
-  pedir("estado").then(() => X.isla("consultar").then((s) => ((S = s), pintar())).catch(() => {}));
+  pedir("estado").then(() => X.isla("consultar", juego).then((s) => ((S = s), pintar())).catch(() => {}));
 })();

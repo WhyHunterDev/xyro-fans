@@ -10,7 +10,7 @@ export const SUPABASE_KEY = "sb_publishable_6B0zdYv_udou2rK72MyDcg_qTtWoEaQ";
 
 export const SLUG_RE = /^[a-z0-9][a-z0-9_-]{2,29}$/;
 const RESERVADOS = new Set([
-  "panel", "nueva", "api", "login", "admin", "app", "descargar", "explorar", "plus", "pro", "top", "yo",
+  "panel", "nueva", "api", "login", "admin", "app", "descargar", "explorar", "jugar", "plus", "pro", "top", "yo",
   // páginas de club.xyrostudio.net: ahí vive el enlace corto de cada comunidad (src/lib/streams.ts de la web)
   "auth", "campaigns", "creadores", "dashboard", "fans", "legal", "overlays", "streams", "xyro",
 ]);

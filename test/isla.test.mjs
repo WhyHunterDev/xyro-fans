@@ -6,22 +6,22 @@ import { EventEmitter } from "node:events";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { Isla, limpiarFicha, masNueva } from "../src/lib/isla.mjs";
+import { Isla, JUEGOS, limpiarFicha, masNueva, SALA_RE, entraConSala } from "../src/lib/isla.mjs";
 
 const ZIP = Buffer.alloc(300000, 7);
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const ficha = (o = {}) => ({ version: "0.1.0", archivo: "XyroRoyal-0.1.0.zip", bytes: ZIP.length, instalado: 1000, sha256: sha(ZIP), ...o });
 
-function armar(t, { f = ficha(), cuerpo = () => new Response(ZIP), extraer } = {}) {
+function armar(t, { f = ficha(), cuerpo = () => new Response(ZIP), extraer, juego = JUEGOS.royal } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "isla-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const s = { f, avisos: [] };
+  const s = { f, avisos: [], pedidos: [] };
   s.isla = new Isla({
-    dir, base: "https://x.test",
-    fetch: async (u, o) => (u.endsWith(".json") ? Response.json(s.f) : cuerpo(o)),
+    dir, juego, base: "https://x.test",
+    fetch: async (u, o) => (s.pedidos.push(u), u.endsWith(".json") ? Response.json(s.f) : cuerpo(o)),
     avisar: (e) => s.avisos.push(e),
-    extraer: extraer || (async (_z, d) => fs.writeFileSync(path.join(d, "XyroRoyal.exe"), "x")),
-    abrir: async (_exe, args, env) => ((s.args = args), (s.env = env), (s.p = new EventEmitter())),
+    extraer: extraer || (async (_z, d) => fs.writeFileSync(path.join(d, juego.exe), "x")),
+    abrir: async (exe, args, env) => ((s.exe = exe), (s.args = args), (s.env = env), (s.p = new EventEmitter())),
     pase: async () => {
       if (s.sinCuenta) throw new Error("Entra con tu cuenta de Xyro Club para jugar.");
       return { XYRO_JUGADOR: "xj_prueba" };
@@ -110,4 +110,23 @@ test("isla: sin cuenta no se abre, y con cuenta recibe el pase", async (t) => {
   assert.equal((await s.isla.jugar()).jugando, true);
   assert.equal(s.env.XYRO_JUGADOR, "xj_prueba");
   assert.ok(!s.args.join(" ").includes("xj_"));
+});
+
+test("juegos: cada uno usa su ficha, su programa y su carpeta", async (t) => {
+  const s = armar(t, { f: ficha({ archivo: "ExpedicionXyro-0.1.0.zip" }), juego: JUEGOS.expedicion });
+  assert.equal((await s.isla.instalar()).version, "0.1.0");
+  await s.isla.jugar();
+  assert.equal(path.basename(s.exe), "ExpedicionXyro.exe");
+  assert.deepEqual(s.pedidos, ["https://x.test/expedicion-xyro.json", "https://x.test/ExpedicionXyro-0.1.0.zip"]);
+  assert.match(JUEGOS.expedicion.base, /\/expedicion-xyro$/);
+  assert.notEqual(JUEGOS.royal.carpeta, JUEGOS.expedicion.carpeta);
+});
+
+test("la sala solo se pasa a un juego que la entiende y con un código válido", () => {
+  assert.equal(entraConSala("0.8.0"), false);
+  assert.equal(entraConSala("0.9.0"), true);
+  assert.equal(entraConSala("1.0.0"), true);
+  assert.equal(entraConSala(null), false);
+  assert.ok(SALA_RE.test("K7QM2P"));
+  for (const c of ["K7QM2", "K7QM2O", "k7qm2p", "K7QM21", "-xyro1"]) assert.ok(!SALA_RE.test(c), c);
 });
