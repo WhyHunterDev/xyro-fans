@@ -48,21 +48,49 @@ const TIPO = {
   checkin: "entró a la comunidad hoy",
   reto: "completó los retos del día",
 };
-const webUrl = () => (E?.comunidad ? `${E.servidor}/fans/${E.comunidad.slug}` : E?.servidor + "/fans/panel");
+const FANS = "https://fans.xyrostudio.net";
+const com = () => E?.datos?.comunidad || E?.comunidad || {};
+const webUrl = () => `${FANS}/fans/${com().slug || ""}`; // la página, para abrirla
+const enlaceFans = () => E?.enlace || webUrl(); // el enlace corto, para compartirlo
+const sinHttps = (u) => u.replace(/^https:\/\//, "");
+const copiarEnlace = () =>
+  X.copiar(enlaceFans()).then(() => {
+    toast("Enlace copiado. Pégalo en tu descripción.");
+    X.guia("enlace", true);
+  });
 
 // ---------- Vistas ----------
+let eraVinculado = null;
 function pintar() {
-  $("#v-vincular").hidden = E.vinculado;
-  $("#v-app").hidden = !E.vinculado;
+  const dentro = E.vinculado || !!E.jugador;
+  $("#v-vincular").hidden = dentro;
+  $("#v-app").hidden = !dentro;
   $("#ver").textContent = E.version;
-  if (!E.vinculado) {
-    if (!$("#p-entrar").hidden || !$("#p-jugador").hidden) pasoInicio();
+  if (!dentro) {
+    if ($("#p-esperando").hidden) pasoVin("p-entrar");
+    eraVinculado = null;
     return;
   }
-  const c = E.datos?.comunidad || E.comunidad || {};
+  // Con comunidad salen «Mi comunidad» y «Mi live»; sin ella, «Crear mi comunidad».
+  $("#n-crear").hidden = E.vinculado;
+  $$("[data-grupo]").forEach((b) => (b.hidden = !E.vinculado));
+  $("#sw-auto").hidden = !E.vinculado;
+  if (eraVinculado !== E.vinculado) {
+    eraVinculado = E.vinculado;
+    if (E.vinculado) irA("comunidad");
+    else irA("isla");
+    window.XyroInicio?.cargar();
+  }
+  const c = com();
+  const yo = { nombre: E.jugador?.nombre || c.nombre || "Mi cuenta", foto: E.jugador ? E.jugador.foto : c.foto_url };
+  $("#yo-nombre").textContent = yo.nombre;
+  $("#yo-foto").replaceWith(Object.assign(avatar(yo.nombre, yo.foto), { id: "yo-foto" }));
+  pintarAjustes(yo, c);
+  pintarUpd();
+  pintarCrear();
+  if (!E.vinculado) return;
   $("#com-nombre").textContent = c.nombre || "Mi comunidad";
-  $("#com-slug").textContent = c.slug ? `/fans/${c.slug}` : "";
-  $("#com-foto").replaceWith(Object.assign(avatar(c.nombre, c.foto_url), { id: "com-foto" }));
+  $("#com-foto").replaceWith(Object.assign(avatar(c.nombre, c.foto_url, true), { id: "com-foto" }));
   for (const p of ["tiktok", "twitch", "kick"]) {
     const box = $(`.plat[data-p="${p}"]`);
     const inp = $("input", box);
@@ -70,16 +98,63 @@ function pintar() {
     pintarConector({ estado: "apagado", ...(E.conectores?.[p] || {}), plataforma: p });
   }
   $("#a-auto").checked = !!E.autoConectar;
-  pintarAjustes(c);
+  pintarEnlace();
+  pintarNivel();
   if (E.panel) pintarPanel(E.panel);
   window.XyroJuego?.pintar();
   window.XyroXyrito?.pintar();
   window.XyroMisiones?.pintar();
   pintarOverlays();
   pintarContadores(E.contadores);
-  pintarUpd();
   if (E.datos) pintarDatos(E.datos);
 }
+
+function pintarNivel() {
+  const n = E.nivel;
+  $("#c-nivel").hidden = !n;
+  if (!n) return;
+  $("#nv-gema").dataset.n = Math.min(4, n.nivel);
+  $("#nv-t").textContent = `Nivel ${n.nivel}`;
+  $("#nv-s").textContent = n.sigue ? `${n.faltan === 1 ? "Falta 1 boost" : `Faltan ${n.faltan} boosts`} para el nivel ${n.sigue}` : "Es el nivel más alto";
+  $("#nv-b").style.width = `${Math.max(2, n.pct)}%`;
+}
+
+function pintarEnlace() {
+  const c = com();
+  $("#en-foto").replaceWith(Object.assign(avatar(c.nombre, c.foto_url), { id: "en-foto", className: "avatar xl" }));
+  $("#en-url").textContent = sinHttps(enlaceFans());
+  const REDES = [
+    ["tiktok", "TikTok", E.canales?.tiktok ? `https://www.tiktok.com/@${E.canales.tiktok}` : "https://www.tiktok.com/"],
+    ["twitch", "Twitch", "https://www.twitch.tv/settings/profile"],
+    ["kick", "Kick", E.canales?.kick ? `https://kick.com/${E.canales.kick}` : "https://kick.com/"],
+  ];
+  $("#en-redes").replaceChildren(
+    ...REDES.map(([id, n, url]) => {
+      const d = el("div", "card");
+      const t = el("b", "red-n", n);
+      t.prepend(el("i", id));
+      const b = el("button", "btn sec", `Abrir ${n}`);
+      b.type = "button";
+      b.onclick = () => X.abrir(url);
+      d.append(t, b);
+      return d;
+    }),
+  );
+}
+$("#en-copiar").onclick = copiarEnlace;
+$("#b-copiar-enlace").onclick = copiarEnlace;
+$("#en-ir").onclick = () => irA("comunidad");
+$("#b-ver-web").onclick = () => X.abrir(webUrl());
+$("#b-portada").onclick = () => X.abrir(`${webUrl()}/ajustes`);
+$("#lv-alertas").onclick = () => $("#al-copiar").click();
+$("#lv-mision").onclick = () => $("#mi-obs").click();
+$("#lv-top").onclick = () => X.copiar(`${E.overlay}/overlay/top`).then(() => toast("Enlace copiado. En OBS: Fuente → Navegador → pega el enlace."));
+$("#b-votar").onclick = () => {
+  // Lo que ya escribió pasa a ser la pregunta
+  const t = $("#p-texto").value.trim();
+  irA("gestionar", "g-votaciones");
+  if (t) $("#vo-texto").value = t.slice(0, 200);
+};
 
 function pintarUpd() {
   const u = E.actualizacion || {};
@@ -176,9 +251,6 @@ function pintarConector(e) {
   if (E?.conectores) E.conectores[e.plataforma] = e;
   const live = Object.values(E?.conectores || {}).some((c) => c.estado === "conectado" && c.live);
   $("#dot-vivo").classList.toggle("live", live);
-  const algun = Object.values(E?.conectores || {}).some((c) => c.estado === "conectado");
-  $("#b-conectar-top").classList.toggle("en-vivo", live);
-  $("#t-live-txt").textContent = live ? "Estás EN VIVO" : algun ? "Conectado, esperando el live" : "Conectar mi LIVE";
 }
 
 function pintarContadores(c) {
@@ -204,8 +276,7 @@ $("#f-vincular").addEventListener("submit", async (ev) => {
   try {
     E = await X.vincular(codigo);
     pintar();
-    toast("¡Listo! Tu PC quedó vinculada.");
-    pasoVin("p-entrar");
+    toast("¡Listo! Ya estás en tu comunidad.");
   } catch (e) {
     $("#vin-error").textContent = errTxt(e);
   } finally {
@@ -218,41 +289,9 @@ $("#i-codigo").addEventListener("input", (e) => {
 });
 
 // ---------- Entrar con Google y crear la comunidad ----------
-const pasoVin = (id) => ["p-entrar", "p-esperando", "p-elegir", "p-jugador", "p-crear"].forEach((p) => ($("#" + p).hidden = p !== id));
-function pasoInicio() {
-  const j = E?.jugador;
-  pasoVin(j ? "p-jugador" : "p-entrar");
-  if (!j) return;
-  $("#ju-nombre").textContent = j.nombre;
-  const a = avatar(j.nombre, j.foto);
-  a.id = "ju-foto";
-  $("#ju-foto").replaceWith(a);
-}
-let entrando = null; // la cuenta de Google que acaba de entrar y aún no eligió
-$("#b-streamer").onclick = () => abrirCrear(entrando);
-$("#b-jugador").onclick = async (ev) => {
-  const b = ev.currentTarget;
-  $("#el-error").textContent = "";
-  b.disabled = true;
-  try {
-    E = await X.soyJugador();
-    pasoInicio();
-  } catch (e) {
-    $("#el-error").textContent = errTxt(e);
-  } finally {
-    b.disabled = false;
-  }
-};
-$("#b-ju-salir").onclick = async () => {
-  E = await X.salirJugador();
-  pasoInicio();
-};
-const subPaso = (n) => {
-  ["c1", "c2", "c3"].forEach((c, i) => ($("#" + c).hidden = i !== n - 1));
-  $$(".puntitos i").forEach((d, i) => d.classList.toggle("on", i < n));
-  $("#crear-error").textContent = "";
-};
-const nueva = { nombre: "", slug: "", slugTocado: false, foto: null, fotoGoogle: false, googleFoto: null };
+const pasoVin = (id) => ["p-entrar", "p-esperando"].forEach((p) => ($("#" + p).hidden = p !== id));
+let creando = false; // volvió a entrar con Google desde «Crear mi comunidad»
+const nueva = { nombre: "", slug: "", slugTocado: false, foto: null, fotoGoogle: false, lista: false };
 const SLUG_OK = /^[a-z0-9][a-z0-9_-]{2,29}$/;
 function slugDe(n) {
   let s = n
@@ -270,7 +309,7 @@ let slugTimer = null;
 function revisarSlug() {
   const st = $("#slug-estado");
   const s = nueva.slug;
-  $("#b-c1").disabled = true;
+  $("#b-crear").disabled = true;
   clearTimeout(slugTimer);
   st.className = "slug-estado";
   if (!s) {
@@ -289,7 +328,7 @@ function revisarSlug() {
       if (s !== nueva.slug) return;
       st.textContent = libre ? "✓ libre" : "✗ ocupado";
       st.className = "slug-estado " + (libre ? "ok" : "mal");
-      $("#b-c1").disabled = !(libre && nueva.nombre.trim().length >= 2);
+      $("#b-crear").disabled = !(libre && nueva.nombre.trim().length >= 2);
     } catch (e) {
       st.textContent = "";
       $("#crear-error").textContent = errTxt(e);
@@ -302,23 +341,27 @@ function pintarFoto(nodo) {
   if (nueva.foto && /^(https:|data:image\/)/.test(nueva.foto)) nodo.style.backgroundImage = `url("${nueva.foto.replace(/["\\]/g, "")}")`;
   else nodo.textContent = (nueva.nombre || "?").trim().charAt(0).toUpperCase();
 }
-function abrirCrear(c) {
-  pasoVin("p-crear");
-  $("#cu-nombre").textContent = c.nombre || c.email || "creador";
-  const av = avatar(c.nombre, c.foto);
-  av.id = "cu-foto";
-  $("#cu-foto").replaceWith(av);
-  nueva.googleFoto = c.foto || null;
-  $("#b-foto-google").hidden = !nueva.googleFoto;
+// Con la cuenta recién confirmada se crea directo; si pasó más de una hora, se confirma otra vez.
+function pintarCrear() {
+  if (E.vinculado) return;
+  const c = E.cuenta;
+  $("#cr-entrar").hidden = !!c;
+  $("#cr-datos").hidden = !c;
+  if (!c) return void (nueva.lista = false);
+  if (nueva.lista) return;
+  nueva.lista = true;
   if (!nueva.nombre && c.nombre) {
-    nueva.nombre = c.nombre;
-    $("#i-nombre").value = c.nombre;
-    nueva.slug = slugDe(c.nombre);
+    nueva.nombre = c.nombre.slice(0, 60);
+    nueva.slug = slugDe(nueva.nombre);
+    $("#i-nombre").value = nueva.nombre;
     $("#i-slug").value = nueva.slug;
   }
-  subPaso(1);
+  if (!nueva.foto && c.foto) {
+    nueva.foto = c.foto;
+    nueva.fotoGoogle = true;
+  }
+  pintarFoto($("#foto-prev"));
   revisarSlug();
-  setTimeout(() => $("#i-nombre").focus(), 50);
 }
 const entrarGoogle = async () => {
   $("#vin-error").textContent = "";
@@ -330,10 +373,19 @@ const entrarGoogle = async () => {
   }
 };
 $("#b-google").onclick = entrarGoogle;
-$("#b-ju-crear").onclick = entrarGoogle;
+$("#cr-google").onclick = async () => {
+  $("#crear-error").textContent = "";
+  try {
+    await X.entrarGoogle();
+    creando = true;
+    $("#cr-espera").hidden = false;
+  } catch (e) {
+    $("#crear-error").textContent = errTxt(e);
+  }
+};
 $("#b-cancelar-login").onclick = () => {
   X.cancelarLogin();
-  pasoInicio();
+  pasoVin("p-entrar");
 };
 $("#b-con-codigo").onclick = () => {
   $("#f-vincular").hidden = !$("#f-vincular").hidden;
@@ -345,6 +397,7 @@ $("#i-nombre").addEventListener("input", (e) => {
     nueva.slug = slugDe(nueva.nombre);
     $("#i-slug").value = nueva.slug;
   }
+  if (!nueva.foto) pintarFoto($("#foto-prev"));
   revisarSlug();
 });
 $("#i-slug").addEventListener("input", (e) => {
@@ -353,10 +406,6 @@ $("#i-slug").addEventListener("input", (e) => {
   e.target.value = nueva.slug;
   revisarSlug();
 });
-$("#b-c1").onclick = () => {
-  subPaso(2);
-  pintarFoto($("#foto-prev"));
-};
 const elegirFoto = async () => {
   try {
     const f = await X.elegirFoto();
@@ -370,74 +419,58 @@ const elegirFoto = async () => {
   }
 };
 $("#b-foto").onclick = elegirFoto;
-$("#b-foto-subir").onclick = elegirFoto;
-$("#b-foto-google").onclick = () => {
-  nueva.foto = nueva.googleFoto;
-  nueva.fotoGoogle = true;
-  pintarFoto($("#foto-prev"));
-};
-$("#b-c2-atras").onclick = () => subPaso(1);
-$("#b-c2").onclick = () => {
-  subPaso(3);
-  pintarFoto($("#r-foto"));
-  $("#r-nombre").textContent = nueva.nombre.trim();
-  $("#r-enlace").textContent = `fans.xyrostudio.net/fans/${nueva.slug}`;
-};
-$("#b-c3-atras").onclick = () => subPaso(2);
-$("#b-crear").onclick = async () => {
+$("#cr-datos").onsubmit = async (ev) => {
+  ev.preventDefault();
   const b = $("#b-crear");
+  if (b.disabled) return;
   b.disabled = true;
   b.textContent = "Creando…";
+  $("#crear-error").textContent = "";
   try {
     E = await X.crearComunidad({ nombre: nueva.nombre.trim(), slug: nueva.slug, fotoGoogle: nueva.fotoGoogle, conFoto: !!nueva.foto });
     pintar();
-    toast("🎉 ¡Tu comunidad ya existe! Comparte tu enlace con tus fans.");
+    irA("enlace");
   } catch (e) {
     $("#crear-error").textContent = errTxt(e);
+    E = await X.estado(); // si venció la cuenta, pide confirmarla
+    pintar();
   } finally {
     b.disabled = false;
-    b.textContent = "✨ Crear mi comunidad";
+    b.textContent = "Crear mi comunidad";
   }
 };
 X.on.cuenta((c) => {
-  if (!c) return pasoInicio();
+  $("#cr-espera").hidden = true;
+  pasoVin("p-entrar");
   if (c.error) {
-    pasoVin("p-entrar");
-    $("#vin-error").textContent = c.error;
+    $(creando ? "#crear-error" : "#vin-error").textContent = c.error;
+    creando = false;
     return;
   }
-  if (c.listo) {
-    E = c.estado;
-    pintar();
-    pasoVin("p-entrar");
-    toast("¡Listo! Entraste y tu PC quedó vinculada.");
-    return;
-  }
-  entrando = c;
-  $("#el-nombre").textContent = (c.nombre || c.email || "").split(" ")[0];
-  $("#el-error").textContent = "";
-  pasoVin("p-elegir");
+  E = c.estado;
+  pintar();
+  if (creando && !E.vinculado) irA("crear");
+  creando = false;
 });
-$("#b-ver-web").onclick = () => X.abrir(webUrl());
 
-// Menú: 5 botones + Ajustes. Los que agrupan (data-grupo) abren la última sección usada de su fila.
+// Menú. Un botón puede estar en la fila de un grupo (Mi comunidad, Mi live) o llevar a una pantalla
+// de más adentro (data-en = grupo, data-de = sección que queda marcada). «enlace» va sin fila.
+const deGrupo = (g, x) => x && $$(".subnav button", g).find((b) => b.dataset.tab === x || b.dataset.o === x || b.dataset.g?.split(" ").includes(x));
 $$("[data-tab]").forEach((b) =>
   b.addEventListener("click", () => {
-    const sub = b.closest(".subnav");
-    $$(".subnav").forEach((x) => (x.hidden = x !== sub));
-    if (sub) $$("button", sub).forEach((x) => x.classList.toggle("on", x === b));
-    $$(".lado button").forEach((x) => x.classList.toggle("on", x === b || (!!sub && x.dataset.grupo === sub.dataset.sub)));
+    const g = b.closest(".grupo") || (b.dataset.en && $(`.grupo[data-sub="${b.dataset.en}"]`));
+    const marca = b.closest(".subnav") ? b : g && deGrupo(g, b.dataset.de);
+    $$(".grupo").forEach((x) => (x.hidden = x !== g || !marca));
+    if (marca) $$(".subnav button", g).forEach((x) => x.classList.toggle("on", x === marca));
+    $$(".lado button").forEach((x) => x.classList.toggle("on", x === b || (!!g && x.dataset.grupo === g.dataset.sub)));
     $$(".tab").forEach((t) => (t.hidden = t.id !== `t-${b.dataset.tab}`));
-    if (b.dataset.g) $$(".gsec").forEach((s) => (s.hidden = s.id !== b.dataset.g));
+    if (b.dataset.g) $$(".gsec").forEach((s) => (s.hidden = !b.dataset.g.split(" ").includes(s.id)));
     if (b.dataset.tab === "actualizaciones") pintarNovedades();
     $("main").scrollTop = 0;
   }),
 );
 $$("[data-grupo]").forEach((b) =>
-  b.addEventListener("click", () => {
-    const sub = $(`.subnav[data-sub="${b.dataset.grupo}"]`);
-    ($("button.on", sub) || $("button", sub)).click();
-  }),
+  b.addEventListener("click", () => $(`.grupo[data-sub="${b.dataset.grupo}"] .subnav button.on`).click()),
 );
 $$("#seg-top button").forEach((b) =>
   b.addEventListener("click", () => {
@@ -506,8 +539,6 @@ $$(".plat").forEach((box) => {
 });
 
 // ---------- Actualizaciones ----------
-$("#b-conectar-top").onclick = () => irA("vivo");
-$("#com-chip").onclick = () => irA("gestionar", "g-perfil");
 $("#b-plegar").onclick = () => {
   const m = $("#v-app").classList.toggle("plegado");
   localStorage.setItem("xs-plegado", m ? "1" : "");
@@ -559,12 +590,11 @@ $("#b-desvincular").onclick = async (ev) => {
 
 // ---------- Ir a una pestaña ----------
 function irA(tab, sec) {
-  const b = (sec && $(`#seg-g button[data-g="${sec}"]`)) || $(`[data-tab="${tab}"]`);
-  if (b) b.click();
-  if (sec) {
-    if (sec === "g-votaciones") $("#vo-texto").focus();
-    if (sec === "g-publicar") $("#p-texto").focus();
-  }
+  const b = (sec && deGrupo($(".grupo[data-sub=gente]"), sec)) || $(`.subnav [data-tab="${tab}"]`) || $(`[data-tab="${tab}"]`);
+  b?.click();
+  if (sec === "g-votaciones") $("#vo-texto").focus();
+  else if (sec && b?.dataset.g?.includes(" ")) $("#" + sec).scrollIntoView({ block: "start" });
+  if (tab === "comunidad" && sec === "publicar") $("#p-texto").focus();
 }
 $$("[data-ir]").forEach((b) => (b.onclick = () => irA(b.dataset.ir, b.dataset.sec)));
 
@@ -585,20 +615,14 @@ async function accion(btn, nombre, datos, errSel, okMsg) {
     if (btn) btn.disabled = false;
   }
 }
-$("#p-texto").addEventListener("input", (e) => ($("#p-cuenta").textContent = `${e.target.value.length}/2000`));
-$$("[data-idea]").forEach(
-  (b) =>
-    (b.onclick = () => {
-      $("#p-texto").value = b.dataset.idea;
-      $("#p-cuenta").textContent = `${b.dataset.idea.length}/2000`;
-    }),
-);
+const contarTexto = () => ($("#p-cuenta").textContent = $("#p-texto").value.length > 1500 ? `${$("#p-texto").value.length}/2000` : "");
+$("#p-texto").addEventListener("input", contarTexto);
 $("#b-publicar").onclick = async (ev) => {
   const texto = $("#p-texto").value.trim();
   if (!texto) return ($("#p-error").textContent = "Escribe algo para tu comunidad.");
   if (await accion(ev.currentTarget, "publicar", { texto }, "#p-error", "¡Publicado! Tus fans ya lo ven.")) {
     $("#p-texto").value = "";
-    $("#p-cuenta").textContent = "0/2000";
+    contarTexto();
   }
 };
 $("#b-meta").onclick = async (ev) => {
@@ -671,7 +695,7 @@ function pintarPanel(P) {
   // Publicaciones
   const ul = $("#l-pubs");
   ul.replaceChildren();
-  if (!P.publicaciones?.length) ul.append(el("li", "vacio", "Aún no publicas nada. ¡Tu primera publicación sale en la web de tu comunidad!"));
+  if (!P.publicaciones?.length) ul.append(el("li", "vacio", "Aún no publicas nada. Tu primera publicación sale en la página de tu comunidad."));
   for (const x of P.publicaciones || []) {
     const li = el("li");
     const top = el("div", "pub-cab");
@@ -708,15 +732,15 @@ function pintarPanel(P) {
   const cv = $("#pf-canales");
   cv.replaceChildren(el("p", "muted chico", "Canales verificados:"));
   const N = { tiktok: "TikTok", twitch: "Twitch", kick: "Kick" };
-  if (!P.canales?.length) cv.append(el("span", "chip-ver no", "Ninguno aún · verifícalos en En vivo"));
+  if (!P.canales?.length) cv.append(el("span", "chip-ver no", "Ninguno aún · conéctalos en Mi live"));
   for (const k of P.canales || []) cv.append(el("span", `chip-ver ${k.plataforma}`, `✓ ${N[k.plataforma] || k.plataforma} · ${k.usuario}`));
 }
 
 // ---------- Ajustes ----------
-function pintarAjustes(c) {
-  $("#aj-nombre").textContent = c.nombre || "Mi comunidad";
-  $("#aj-slug").textContent = c.slug ? `/fans/${c.slug}` : "";
-  $("#aj-foto").replaceWith(Object.assign(avatar(c.nombre, c.foto_url), { id: "aj-foto" }));
+function pintarAjustes(yo, c) {
+  $("#aj-nombre").textContent = yo.nombre;
+  $("#aj-slug").textContent = c.slug ? `Tu comunidad: ${c.nombre || c.slug}` : "Entraste con Google";
+  $("#aj-foto").replaceWith(Object.assign(avatar(yo.nombre, yo.foto), { id: "aj-foto" }));
   const P = E.prefs || {};
   $$("[data-pref]").forEach((i) => {
     if (document.activeElement !== i) i.checked = !!P[i.dataset.pref];
@@ -727,8 +751,6 @@ $$("[data-pref]").forEach((i) =>
     E = await X.ajuste(i.dataset.pref, i.checked);
   }),
 );
-$("#aj-web").onclick = () => X.abrir(webUrl());
-$("#aj-copiar").onclick = () => X.copiar(webUrl()).then(() => toast("Enlace copiado. Compártelo en tus redes."));
 $("#aj-discord").onclick = () => X.abrir("https://discord.gg/R39CwRC2bP");
 $("#aj-datos").onclick = () => X.abrirDatos();
 
@@ -738,6 +760,7 @@ X.on.estado((e) => {
   pintar();
 });
 X.on.datos((d) => {
+  if (!E || !d) return;
   E.datos = d;
   pintarDatos(d);
 });
@@ -745,6 +768,10 @@ X.on.conector(pintarConector);
 X.on.panel((P) => {
   E.panel = P;
   pintarPanel(P);
+});
+X.on.nivel((n) => {
+  E.nivel = n;
+  pintarNivel();
 });
 X.on.contadores(pintarContadores);
 X.on.aviso(toast);

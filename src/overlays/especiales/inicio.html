@@ -47,7 +47,7 @@ ponerU(XO.p("u"));
 XO.datos().then((d) => {
   if (!d?.comunidad) return;
   if (!XO.q.get("s")) sub.textContent = d.comunidad.nombre;
-  if (!XO.q.get("u")) ponerU(`${String(d.servidor || "").replace(/^https?:\/\//, "")}/fans/${d.comunidad.slug}`);
+  if (!XO.q.get("u")) ponerU(String(d.enlace || `${d.servidor || ""}/fans/${d.comunidad.slug}`).replace(/^https?:\/\//, ""));
 });
 // Túnel de anillos de neón que vienen hacia ti + estrellas
 const N = 26, est = Array.from({ length: 260 }, () => [Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random()]);

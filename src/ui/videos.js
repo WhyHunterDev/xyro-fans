@@ -79,7 +79,6 @@
   };
   $("#vi-agregar").onclick = agregar;
   $("#vi-url").addEventListener("keydown", (e) => e.key === "Enter" && !$("#vi-agregar").disabled && agregar());
-  $("#vi-ver").onclick = () => X.abrir(webUrl().replace("//creators.xyrostudio.net", "//fans.xyrostudio.net") + "#videos");
   $("#vi-guardar").onclick = (ev) => {
     const d = Object.fromEntries(CAMPOS.map((k) => [k, $(`#vi-${k}`).value.trim()]));
     // Muchos pegan el enlace sin https://

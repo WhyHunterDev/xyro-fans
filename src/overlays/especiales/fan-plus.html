@@ -1,6 +1,6 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Mis Xyro+ · Xyro Club</title>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Mis fans con plan · Xyro Club</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="xo.css"><script src="xo.js"></script>
-<!-- Premio del creador: se abre con 3 Xyro+ traídos. ?de=slug (&t=título&c=color&demo=1). No va en catalogo.json. -->
+<!-- Premio del creador: se abre con 3 fans con plan. ?de=slug (&t=título&c=color&demo=1). No va en catalogo.json. -->
 <style>
 #s{perspective:1100px;display:grid;place-items:center}
 .caja{position:relative;width:680px;height:210px;transform-style:preserve-3d;animation:mece 8s ease-in-out infinite;transition:opacity .6s}
@@ -61,9 +61,9 @@ function pasar() {
     img.src = f.foto;
   } else img = XO.el("span", "", alias.slice(0, 1).toUpperCase());
   foto.replaceChildren(img);
-  t.textContent = XO.p("t", `Apoya a ${nombre} con Xyro+`);
+  t.textContent = XO.p("t", `Apoya a ${nombre}`);
   n.textContent = alias;
-  c.textContent = fans.length > 1 ? `${i + 1} de ${fans.length} Xyro+` : "";
+  c.textContent = fans.length > 1 ? `${i + 1} de ${fans.length}` : "";
   txt.classList.remove("va");
   void txt.offsetWidth;
   txt.classList.add("va");

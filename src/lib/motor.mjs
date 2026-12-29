@@ -22,6 +22,7 @@ export class Motor {
     this.ultimoLike = new Map();
     this.activos = new Map(); // plat:usuario -> ms (última actividad, para minutos vistos)
     this.noVinculados = new Map(); // plat:usuario -> ms hasta cuándo no reintentar
+    this.mvp = new Map(); // alias del MVP -> ms de su última señal en el live
     this.contadores = { mensajes: 0, likes: 0, regalos: 0, enviados: 0, vinculos: 0 };
   }
 
@@ -109,6 +110,15 @@ export class Motor {
     if (this.cola.length > 5000) this.cola.length = 5000;
   }
 
+  /** true la primera vez que un MVP da señales en el live. Si pasa 3 horas callado, cuenta como un live nuevo. */
+  llegaMvp(fan) {
+    if (fan?.plan !== "mvp" || !fan.alias) return false;
+    const t = this.ahora();
+    const llega = t - (this.mvp.get(fan.alias) ?? -Infinity) > 3 * 3_600_000;
+    this.mvp.set(fan.alias, t);
+    return llega;
+  }
+
   /** Procesa la respuesta del servidor para cada evento enviado. */
   respuesta(eventos, resultados) {
     const hechos = [];
@@ -119,7 +129,7 @@ export class Motor {
       if (r.ok) {
         this.contadores.enviados++;
         if (e.codigo) this.contadores.vinculos++;
-        hechos.push({ ...e, puntos: r.puntos ?? 0, fan: r.fan ?? null });
+        hechos.push({ ...e, puntos: r.puntos ?? 0, fan: r.fan ?? null, saludo: this.llegaMvp(r.fan) });
       } else if (r.motivo === "fan no vinculado") {
         this.noVinculados.set(k, this.ahora() + 10 * 60_000);
       }

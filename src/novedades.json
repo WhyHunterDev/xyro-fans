@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.12.0",
+    "fecha": "2026-12-29",
+    "titulo": "Todo más simple",
+    "cambios": [
+      "Menú corto: Juegos, Comunidades y, si tienes una, Mi comunidad y Mi live.",
+      "Cualquiera puede crear su comunidad, haga live o no. Se hace en una sola pantalla.",
+      "Tu enlace ahora es corto: club.xyrostudio.net y el nombre de tu comunidad. Ponlo en tu descripción.",
+      "En Juegos ves tu personaje, tus XyroCoins y las comunidades donde estás.",
+      "Mi comunidad junta publicaciones, videos, premios, fans y apariencia. Mi live junta conexiones, chat, alertas, overlays y moderación.",
+      "Tus enlaces de OBS siguen siendo los mismos."
+    ]
+  },
+  {
     "version": "0.11.1",
     "fecha": "2026-12-29",
     "titulo": "Alerta Quiéreme y regalos en 3D",

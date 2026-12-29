@@ -42,7 +42,7 @@ window.XF = {
     return a;
   },
   enlace(d) {
-    return d?.comunidad ? `${String(d.servidor || "").replace(/^https?:\/\//, "")}/fans/${d.comunidad.slug}` : "";
+    return d?.comunidad ? String(d.enlace || `${d.servidor || ""}/fans/${d.comunidad.slug}`).replace(/^https?:\/\//, "") : "";
   },
   async datos() {
     if (XF.demo) return { ...DEMO, estilo: XF.estilo };

@@ -83,7 +83,7 @@
     pintar();
   };
   $("#mi-obs").onclick = () => X.copiar(`${E.overlay}/overlay/x/mision`).then(() => toast("Enlace copiado. En OBS: Fuente → Navegador, 1000×260."));
-  $("#mi-avisar").onclick = () => X.copiar(`🎯 ¡Tenemos misiones de comunidad! Entra a ${webUrl().replace("//creators.xyrostudio.net", "//fans.xyrostudio.net")}, conecta tu cuenta y ayúdanos a cumplirlas.`).then(() => toast("Mensaje copiado. Pégalo en tu chat."));
+  $("#mi-avisar").onclick = () => X.copiar(`🎯 ¡Tenemos misiones de comunidad! Entra a ${enlaceFans()}, conecta tu cuenta y ayúdanos a cumplirlas.`).then(() => toast("Mensaje copiado. Pégalo en tu chat."));
   X.on.mision((d) => {
     if (!E) return;
     E.misiones = d;

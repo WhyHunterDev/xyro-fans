@@ -17,13 +17,13 @@
   }
   // Los marcos 3D solo viven mientras su pestaña se ve (ahorra CPU en pleno live)
   function marcos() {
-    const ver = (caja, tab, ...m) => {
-      if (!$(tab).hidden) return marco(caja, ...m);
+    const ver = (caja, ...m) => {
+      if (caja.offsetParent) return marco(caja, ...m);
       caja.replaceChildren();
       delete caja.dataset.src;
     };
-    ver($("#ini-xy"), "#t-comunidad", "personaje?vista=1", "Personaje");
-    ver($("#xy-editor"), "#t-xyrito", "personaje-editor?de=comunidad", "Vestir personaje");
+    ver($("#ini-xy"), "personaje?vista=1", "Personaje");
+    ver($("#xy-editor"), "personaje-editor?de=comunidad", "Vestir personaje");
   }
   // El editor pide leer, guardar o comprar; aquí se manda al servidor con el token de la app.
   addEventListener("message", async (e) => {
@@ -78,10 +78,6 @@
   };
   $("#xy-copiar").onclick = () =>
     X.copiar(`${E.overlay}/overlay/x/personaje${aura ? `?aura=${aura}` : ""}`).then(() => toast("Enlace copiado. En OBS: Fuente → Navegador, 720×900."));
-  $("#b-invitar").onclick = () =>
-    X.copiar(`💜 Únete a mi comunidad, gana puntos y ayuda a vestir a ${nombre()}: ${webUrl().replace("//creators.xyrostudio.net", "//fans.xyrostudio.net")}`).then(() =>
-      toast("Mensaje copiado. Pégalo en tu bio, tus redes o tu chat."),
-    );
   X.on.mascota((m) => {
     E.mascota = m;
     pintar();

@@ -7,6 +7,7 @@
     { ev: "sub", sec: "Suscripciones", titulo: "Nuevo sub", desc: "Subs de Twitch y Kick, y súper fans de TikTok.", ico: "⭐" },
     { ev: "union", sec: "Tu comunidad", titulo: "Se unió a tu comunidad", desc: "Cuando un fan escribe su código en tu chat y entra a tu comunidad.", ico: "💜" },
     { ev: "fan", sec: "Chat", titulo: "Fan en el live", desc: "Cuando un fan de tu comunidad escribe en el chat (máximo una cada 2 segundos).", ico: "💬" },
+    { ev: "mvp", sec: "MVP", titulo: "Llegó un MVP", desc: "Cuando alguien con Xyro MVP da su primera señal en tu live. Sale una vez por live.", ico: "👑" },
     { ev: "carta", sec: "Cartas Vault", titulo: "Carta Vault", desc: "Cuando un fan abre un sobre y saca una carta rara o mejor.", ico: "🃏" },
   ];
   const RARS = [
@@ -31,7 +32,7 @@
     ["compacta", "Compacta · 4 s"],
     ["sorpresa", "Sorpresa"],
   ];
-  const DET = { gift: "envió Rosa x30", union: "desde tiktok · +10 pts", fan: "Nivel 7 · +2 pts", follow: "", sub: "", carta: "sacó «Dragón dorado» · #1 de 10" };
+  const DET = { gift: "envió Rosa x30", union: "desde tiktok · +10 pts", fan: "Nivel 7 · +2 pts", follow: "", sub: "", mvp: "llegó al live", carta: "sacó «Dragón dorado» · #1 de 10" };
   let cfg = {}; // ev -> ajustes
   let actual = "follow";
   let frame = null;
@@ -362,6 +363,7 @@
   });
   let ultimoFan = 0;
   X.on.puntos((h) => {
+    if (h.saludo) decirAlerta("mvp", { nombre: h.fan.alias });
     if (h.codigo) return decirAlerta("union", { nombre: h.fan?.alias || h.usuario });
     const texto = ultimoTexto.get(`${h.plataforma}:${String(h.usuario).toLowerCase()}`);
     if (h.tipo === "comentario_live" && texto && Date.now() - ultimoFan > 2500) {

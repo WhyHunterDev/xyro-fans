@@ -33,7 +33,7 @@ const ICO = { follow: XP.icono, gift: "🎁", sub: "👑" };
 const cola = [];
 let ocupado = false;
 let burst = -1e9;
-let marca = null; // Comunidad Pro: logo en la medalla y sonidos propios
+let marca = null; // Marca de la comunidad: logo en la medalla y sonidos propios
 XP.pro.then((m) => (marca = m));
 function siguiente() {
   if (ocupado || !cola.length) return;

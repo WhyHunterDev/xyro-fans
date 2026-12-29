@@ -13,7 +13,7 @@ import { Mision } from "./lib/mision.mjs";
 import { Moderador, limpiarMod, rellenar } from "./lib/moderar.mjs";
 import { BotMod } from "./lib/botmod.mjs";
 import { OverlayServer } from "./lib/overlay.mjs";
-import { Cuenta, SLUG_RE, rpcJugador } from "./lib/cuenta.mjs";
+import { Cuenta, enlaceCorto, SLUG_RE, rpcJugador } from "./lib/cuenta.mjs";
 import { Isla, BASE as ISLA_BASE } from "./lib/isla.mjs";
 import { PERFIL, URL_PERFIL, normal, nuevoCodigo, perfilKick, perfilTwitch } from "./lib/perfiles.mjs";
 import { TikTok } from "./conectores/tiktok.mjs";
@@ -114,7 +114,7 @@ function limpiarOv(id, cambios) {
 const escenas = () => config.get("escenas") || [];
 
 // Alertas por evento (pestaña «Alertas»): estilo, tamaño, sonido propio y voz de cada una.
-const AL_EV = ["follow", "gift", "sub", "union", "fan", "carta"];
+const AL_EV = ["follow", "gift", "sub", "union", "fan", "mvp", "carta"];
 const AL_ESTILOS = ["personaje", "busto", "moneda", "portal", "corazon", "orbita", "pildora", "sorpresa"];
 const AL_TAM = ["normal", "compacta", "sorpresa"];
 const AL_MSG = {
@@ -123,16 +123,17 @@ const AL_MSG = {
   sub: "{nombre} se suscribió. ¡Gracias!",
   union: "{nombre} se unió a tu comunidad",
   fan: "{nombre} dice: {mensaje}",
+  mvp: "¡{nombre} llegó al live! Es MVP de Xyro Club.",
   carta: "{nombre} sacó la carta {carta}. ¡Es {rareza}!",
 };
 const AL_BASE = (ev) => ({
   on: ev !== "fan",
-  estilo: { follow: "personaje", gift: "moneda", sub: "portal", union: "orbita", fan: "pildora", carta: "carta" }[ev],
+  estilo: { follow: "personaje", gift: "moneda", sub: "portal", union: "orbita", fan: "pildora", mvp: "portal", carta: "carta" }[ev],
   tam: ev === "fan" ? "compacta" : "normal",
   volumen: 80,
   sonido: "",
   sonidoNombre: "",
-  voz: ev === "gift" || ev === "sub" || ev === "carta",
+  voz: ev === "gift" || ev === "sub" || ev === "mvp" || ev === "carta",
   msg: AL_MSG[ev],
   min: 1,
 });
@@ -334,8 +335,8 @@ function anotarMod(r) {
   registroMod.length = Math.min(registroMod.length, 200);
 }
 const enlaceComunidad = () => {
-  const c = config.get("comunidad");
-  return c?.slug ? `${config.servidor.replace("creators.", "fans.")}/fans/${c.slug}` : "";
+  const c = datos?.comunidad || config.get("comunidad"); // «datos» trae el enlace nuevo si lo cambió en la web
+  return c?.slug ? enlaceCorto(c.slug) : "";
 };
 function moderar(e) {
   const r = moderador.revisar(e);
@@ -454,6 +455,7 @@ async function vaciarCola() {
     const r = await api.eventos(lote);
     const hechos = motor.respuesta(lote, r.resultados);
     for (const h of hechos) {
+      if (h.saludo) overlay.publicar("mvp", { nombre: h.fan.alias });
       if (h.puntos > 0 || h.codigo) {
         enviarUI("puntos", h);
         overlay.publicar("puntos", h);
@@ -530,6 +532,17 @@ function guiaSet(k, v) {
   enviarUI("guia", guia());
 }
 
+// Nivel de la comunidad (boosts). Cambia poco: se mira cada 5 minutos.
+let nivel = null;
+let nivelEn = 0;
+async function refrescarNivel() {
+  const slug = (datos?.comunidad || config.get("comunidad"))?.slug;
+  if (!config.token || !slug || (nivel && Date.now() - nivelEn < 295_000)) return;
+  nivelEn = Date.now();
+  nivel = await api.nivel(slug).catch(() => nivel);
+  enviarUI("nivel", nivel);
+}
+
 async function refrescarPanel() {
   if (!config.token) return null;
   try {
@@ -548,7 +561,7 @@ let personaje = null; // lo que lleva puesto: { piel, ojos, puesto }
 let personajeEn = 0;
 let mascotaEn = 0;
 function publicarDatos() {
-  overlay.setDatos({ ...datos, metas: panel?.metas || [], servidor: config.servidor, mascota, personaje, misiones });
+  overlay.setDatos({ ...datos, metas: panel?.metas || [], servidor: config.servidor, enlace: enlaceComunidad(), mascota, personaje, misiones });
 }
 
 // ---------- Misiones de comunidad ----------
@@ -620,7 +633,7 @@ async function refrescarPersonaje() {
 async function refrescarDatos() {
   if (!config.token) return null;
   try {
-    [datos] = await Promise.all([api.yo(), refrescarMascota(), refrescarPersonaje()]);
+    [datos] = await Promise.all([api.yo(), refrescarMascota(), refrescarPersonaje(), refrescarNivel()]);
     publicarDatos();
     enviarUI("datos", datos);
   } catch (e) {
@@ -637,6 +650,9 @@ function estadoApp() {
     version: VERSION,
     vinculado: !!config.token,
     jugador: jugador() && { nombre: jugador().nombre, foto: jugador().foto },
+    cuenta: datosCuenta(),
+    enlace: enlaceComunidad(),
+    nivel,
     comunidad: config.get("comunidad"),
     servidor: config.servidor,
     canales: config.get("canales", {}),
@@ -664,7 +680,12 @@ function estadoApp() {
 
 // ---------- Entrar con Google (en el navegador) y crear la comunidad ----------
 let loginPendiente = null; // { estado, vence }
-let cuenta = null; // Cuenta con el token de acceso (solo mientras crea la comunidad)
+let cuenta = null; // Cuenta con el token de acceso (dura 1 hora; sirve para crear la comunidad)
+const datosCuenta = () => {
+  if (!cuenta?.valida) return null;
+  const { nombre, foto } = cuenta.info;
+  return { nombre, foto: /^https:\/\//.test(foto) && foto.length <= 500 ? foto : null };
+};
 let fotoPendiente = null; // Buffer JPEG elegido por el creador
 
 // Borra todo lo de la comunidad anterior (canales, verificados, actividad) para que otra cuenta no lo vea.
@@ -676,6 +697,7 @@ async function limpiarComunidad() {
   for (const k of Object.keys(motor.contadores)) motor.contadores[k] = 0;
   datos = null;
   panel = null;
+  nivel = null;
   juego = null;
   mascota = null;
   mascotaEn = 0;
@@ -741,8 +763,12 @@ function alVolverLogin(estado, at) {
         const e = await vincularConCuenta();
         enviarUI("cuenta", { listo: true, estado: e });
       } else {
-        const i = cuenta.info;
-        enviarUI("cuenta", { nombre: i.nombre, email: i.email, foto: /^https:\/\//.test(i.foto) && i.foto.length <= 500 ? i.foto : null });
+        // Sin comunidad entra igual: juega, ve sus comunidades y crea la suya cuando quiera.
+        const r = await cuenta.entrarJugador(equipoPc());
+        if (!r?.token) throw new Error("No se pudo entrar. Intenta otra vez.");
+        await salirJugador();
+        guardarJugador(r);
+        enviarUI("cuenta", { listo: true, estado: estadoApp() });
       }
     } catch (e) {
       cuenta = null;
@@ -763,22 +789,17 @@ function registrarIpcCuenta() {
   ipcMain.handle("cancelarLogin", () => {
     loginPendiente = null;
   });
-  // Espectadores: entran solo para jugar, sin crear comunidad
-  ipcMain.handle("soyJugador", async () => {
-    if (!cuenta?.valida) throw new Error("Tu sesión venció. Vuelve a entrar con Google.");
-    const r = await cuenta.entrarJugador(equipoPc());
-    if (!r?.token) throw new Error("No se pudo entrar. Intenta otra vez.");
-    await salirJugador();
-    guardarJugador(r);
-    cuenta = null;
-    return estadoApp();
-  });
-  ipcMain.handle("salirJugador", async () => {
-    await salirJugador();
-    return estadoApp();
+  // Inicio de cualquier persona: XyroCoins, personaje y las comunidades donde está
+  ipcMain.handle("inicio", async () => {
+    const p_token = await paseJugador();
+    const [r, royal] = await Promise.all([
+      rpcJugador("fans_jugador_inicio", { p_token }).catch(() => null),
+      rpcJugador("fans_royal", { p_token, p_accion: "leer" }).catch(() => null),
+    ]);
+    return { ...(r || {}), monedas: r?.monedas ?? royal?.monedas ?? null, jugador: estadoApp().jugador };
   });
   ipcMain.handle("slugLibre", async (_e, slug) => {
-    if (!cuenta) throw new Error("Vuelve a entrar con Google.");
+    if (!cuenta?.valida) throw new Error("Vuelve a entrar con Google.");
     return cuenta.slugLibre(String(slug || ""));
   });
   ipcMain.handle("elegirFoto", async () => {
@@ -905,6 +926,7 @@ function registrarIpc() {
     await vaciarCola().catch(() => {});
     await limpiarComunidad();
     config.token = null;
+    cuenta = null;
     vaultHay = false;
     vaultImg.clear();
     return estadoApp();
@@ -1112,6 +1134,7 @@ function registrarIpc() {
   ipcMain.handle("probarAlertaEv", (_e, ev) => {
     const n = { usuario: "fan_de_prueba", nombre: "Fan de prueba", plataforma: "tiktok" };
     if (ev === "union") overlay.publicar("puntos", { ...n, codigo: true, tipo: "vinculo", puntos: 10, fan: { alias: "Fan de prueba", nivel: 1 } });
+    else if (ev === "mvp") overlay.publicar("mvp", { nombre: "Fan de prueba" });
     else if (ev === "carta") overlay.publicar("carta", { alias: "Fan de prueba", carta: "Dragón dorado", rareza: "legendaria", numero: 1, stock: 10, imagen: [...vaultImg.values()][0] || "" });
     else if (ev === "fan") overlay.publicar("puntos", { ...n, tipo: "comentario_live", texto: "¡Qué buen live!", puntos: 2, fan: { alias: "Fan de prueba", nivel: 7 } });
     else if (AL_EV.includes(ev)) overlay.publicar("evento", { ...n, tipo: ev, cantidad: 30, detalle: ev === "gift" ? "Rosa x30" : ev === "sub" ? "sub" : undefined });

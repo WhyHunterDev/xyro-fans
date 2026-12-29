@@ -1,4 +1,4 @@
-// Sonidos de alerta de Comunidad Pro. Los cuatro de la casa se generan aquí (sin archivos); también acepta la URL de uno propio.
+// Sonidos de alerta de la comunidad. Los cuatro de la casa se generan aquí (sin archivos); también acepta la URL de uno propio.
 //   XSON.tocar("cristal" | "laser" | "monedas" | "epico" | "https://…")
 (() => {
   let ctx = null;

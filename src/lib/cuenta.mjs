@@ -9,7 +9,14 @@ export const SUPABASE_URL = process.env.XYRO_FANS_SUPABASE_URL || "https://ncksv
 export const SUPABASE_KEY = "sb_publishable_6B0zdYv_udou2rK72MyDcg_qTtWoEaQ";
 
 export const SLUG_RE = /^[a-z0-9][a-z0-9_-]{2,29}$/;
-const RESERVADOS = new Set(["panel", "nueva", "api", "login", "admin", "app", "descargar", "explorar", "plus", "pro"]);
+const RESERVADOS = new Set([
+  "panel", "nueva", "api", "login", "admin", "app", "descargar", "explorar", "plus", "pro", "top", "yo",
+  // páginas de club.xyrostudio.net: ahí vive el enlace corto de cada comunidad (src/lib/streams.ts de la web)
+  "auth", "campaigns", "creadores", "dashboard", "fans", "legal", "overlays", "streams", "xyro",
+]);
+
+/** El enlace que el creador pone en su descripción. */
+export const enlaceCorto = (slug) => (RESERVADOS.has(slug) ? `https://fans.xyrostudio.net/fans/${slug}` : `https://club.xyrostudio.net/${slug}`);
 
 /** «Luna Gamer ✨» → «luna-gamer» (para el enlace de la comunidad). */
 export function slugDe(nombre) {

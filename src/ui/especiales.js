@@ -91,7 +91,7 @@
       chips.append(b);
     }
     const pk = P.packs.find((x) => x.id === packSel) || P.packs[0];
-    $("#pk-desc").textContent = pk.desc + (pk.pro ? " Se usa en OBS con Comunidad Pro." : "");
+    $("#pk-desc").textContent = pk.desc + (pk.pro ? " Se abre cuando tu comunidad llega al nivel 3." : "");
     lista.replaceChildren(...piezasDe(pk).map(tarjeta));
   }
   function tarjeta(o) {

@@ -109,7 +109,7 @@ function pintar() {
       const i = el("img");
       i.src = `pj_${p.id}.webp`;
       i.alt = "";
-      const como = p.pro ? "Comunidad Pro" : [p.puntos && con(T.pts, p.puntos), p.misiones && T.mis.replace("#1", num(Math.min(E.misiones, p.misiones))).replace("#2", num(p.misiones))].filter(Boolean).join(T.o);
+      const como = p.pro ? (com ? { es: "Nivel 3 de la comunidad", en: "Community level 3", pt: "Nível 3 da comunidade" } : { es: "Con Xyro MVP", en: "With Xyro MVP", pt: "Com Xyro MVP" })[lang] : [p.puntos && con(T.pts, p.puntos), p.misiones && T.mis.replace("#1", num(Math.min(E.misiones, p.misiones))).replace("#2", num(p.misiones))].filter(Boolean).join(T.o);
       b.append(i, el("span", "", NOM[p.id] || p.id), el("small", "", p.tiene ? T.tuya : "🔒 " + como));
       g.append(b);
     }

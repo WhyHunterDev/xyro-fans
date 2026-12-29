@@ -18,9 +18,6 @@
     { n: "¿Qué día?", texto: "¿Qué día hacemos el live especial?", op: ["Viernes", "Sábado", "Domingo"] },
   ];
 
-  // Enlace para compartir: el de la comunidad (fans.), no el del servidor de la app.
-  const enlaceFans = () => webUrl().replace("//creators.xyrostudio.net", "//fans.xyrostudio.net");
-
   const boton = (cls, txt, fn) => {
     const b = el("button", cls, txt);
     b.type = "button";
@@ -132,10 +129,24 @@
     $("#n-pedidos").hidden = !n;
     $("#n-pedidos").textContent = n;
     $("#dot-premios").classList.toggle("hay", n > 0);
-    $("#c-pedidos").hidden = !n;
-    $("#c-pedidos").textContent = n === 1 ? `🎁 ${pedidos[0].alias} pidió «${pedidos[0].titulo}». Entregar ›` : `🎁 ${n} fans pidieron premios. Entregar ›`;
+    // En Resumen, los 3 primeros con su botón
+    const box = $("#c-pedidos");
+    if (!n) box.replaceChildren(el("li", "vacio", "Nadie espera un premio ahora."));
+    else {
+      box.replaceChildren(...pedidos.slice(0, 3).map((p) => {
+        const li = el("li");
+        const info = el("div", "f-info");
+        info.append(el("b", "", p.alias || "Fan"), el("span", "muted chico", p.titulo));
+        li.append(avatar(p.alias, p.foto_url), info, boton("btn mini", "Entregado", (ev) => hacer(ev.currentTarget, "pedido", { id: p.id, estado: "entregado" }, "Marcado como entregado.")));
+        return li;
+      }));
+      if (n > 3) {
+        const li = el("li");
+        li.append(boton("link", `Ver los ${n}`, () => irA("gestionar", "g-premios")));
+        box.append(li);
+      }
+    }
   }
-  $("#c-pedidos").onclick = () => irA("gestionar", "g-premios");
 
   function muestraPack() {
     const d = el("div", "pack");
@@ -220,6 +231,21 @@
     const g = E.guia || {};
     return [
       {
+        id: "enlace",
+        t: "Pon tu enlace en tu descripción",
+        gana: "Pon el enlace en tu descripción. Quien lo toca entra desde el celular, gratis y sin bajar nada.",
+        ok: !!g.enlace,
+        extra: () => {
+          const d = el("div", "guia-msg");
+          d.append(el("span", "muted chico", "Para decir o pegar en tu live:"), el("p", "", mensajeLive()));
+          return d;
+        },
+        acc: [
+          ["Copiar mi enlace", () => copiarGuia(enlaceFans(), "Enlace copiado. Pégalo en tu descripción.")],
+          ["Copiar el mensaje", () => copiarGuia(mensajeLive(), "Mensaje copiado."), 1],
+        ],
+      },
+      {
         id: "live",
         t: "Conecta tu live",
         gana: "Desde ahí cada comentario, regalo y minuto de tus fans suma puntos solo.",
@@ -258,21 +284,6 @@
           $("#vo-ideas .chip-btn").click();
         }]],
       },
-      {
-        id: "enlace",
-        t: "Invita a tus fans",
-        gana: "Pon el enlace en tu bio y dilo en el live. Entrar es gratis para ellos.",
-        ok: !!g.enlace,
-        extra: () => {
-          const d = el("div", "guia-msg");
-          d.append(el("span", "muted chico", "Para decir o pegar en tu live:"), el("p", "", mensajeLive()));
-          return d;
-        },
-        acc: [
-          ["Copiar mi enlace", () => copiarGuia(enlaceFans(), "Enlace copiado. Pégalo en tu bio.")],
-          ["Copiar el mensaje", () => copiarGuia(mensajeLive(), "Mensaje copiado."), 1],
-        ],
-      },
     ];
   };
   const conGuia = (g) => {
@@ -297,7 +308,7 @@
     box.hidden = !ver;
     if (!ver) return;
     const actual = ps.find((p) => p.id === abierto) || ps.find((p) => !p.ok);
-    const f = JSON.stringify([ps.map((p) => p.ok), actual?.id, webUrl(), E.overlay]);
+    const f = JSON.stringify([ps.map((p) => p.ok), actual?.id, enlaceFans(), E.overlay]);
     if (f === firma && box.children.length) return; // no redibuja cada 30 s
     firma = f;
     const cab = el("div", "guia-cab");

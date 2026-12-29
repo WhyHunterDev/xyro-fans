@@ -38,8 +38,7 @@ contextBridge.exposeInMainWorld("xyro", {
   instalar: () => ipcRenderer.invoke("instalar"),
   probarAlerta: () => ipcRenderer.invoke("probarAlerta"),
   entrarGoogle: () => ipcRenderer.invoke("entrarGoogle"),
-  soyJugador: () => ipcRenderer.invoke("soyJugador"),
-  salirJugador: () => ipcRenderer.invoke("salirJugador"),
+  inicio: () => ipcRenderer.invoke("inicio"),
   cancelarLogin: () => ipcRenderer.invoke("cancelarLogin"),
   slugLibre: (slug) => ipcRenderer.invoke("slugLibre", slug),
   elegirFoto: () => ipcRenderer.invoke("elegirFoto"),
@@ -71,5 +70,6 @@ contextBridge.exposeInMainWorld("xyro", {
     guia: escuchar("guia"),
     mascota: escuchar("mascota"),
     mision: escuchar("mision"),
+    nivel: escuchar("nivel"),
   },
 });

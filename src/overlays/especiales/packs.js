@@ -10,7 +10,7 @@
     oro: { nombre: "Obsidiana Dorada", c1: "#f3e5ab", c2: "#d4af37", c3: "#6b5310", fondo: "#0b0a0d", part: "polvo", letra: '"Segoe UI Variable","Segoe UI",sans-serif', titulo: '"Georgia","Times New Roman",serif', icono: "👑" },
     astral: { nombre: "Eclipse Astral", c1: "#ff9e44", c2: "#a855f7", c3: "#3b0764", fondo: "#090517", part: "estrellas", letra: '"Segoe UI Variable","Segoe UI",sans-serif', titulo: '"Bahnschrift","Arial Black",sans-serif', icono: "🌙" },
     mecha: { nombre: "Mecha Carbono", c1: "#ff5500", c2: "#94a3b8", c3: "#1f2937", fondo: "#111318", part: "chispas", letra: '"Bahnschrift","Segoe UI",sans-serif', titulo: '"Bahnschrift","Arial Black",sans-serif', icono: "⚙️" },
-    // Exclusivos de Comunidad Pro (pro: true). «marca» usa los colores y el logo de cada comunidad.
+    // Exclusivos de comunidades de nivel 3 (pro: true). «marca» usa los colores y el logo de cada comunidad.
     trono: { pro: true, nombre: "Trono Estelar", c1: "#ffe7a3", c2: "#8b5cff", c3: "#2e1065", fondo: "#07051a", part: "estrellas", letra: '"Segoe UI Variable","Segoe UI",sans-serif', titulo: '"Georgia","Times New Roman",serif', icono: "👑" },
     prisma: { pro: true, nombre: "Prisma Vivo", c1: "#9ff5ff", c2: "#ff8be0", c3: "#6d5bff", fondo: "#080714", part: "prismas", letra: '"Segoe UI Variable","Segoe UI",sans-serif', titulo: '"Bahnschrift","Arial Black",sans-serif', icono: "💎" },
     marca: { pro: true, nombre: "Tu marca", c1: "#ff4d8d", c2: "#7c5cff", c3: "#1e1b4b", fondo: "#08060f", part: "prismas", letra: '"Segoe UI Variable","Segoe UI",sans-serif', titulo: '"Bahnschrift","Arial Black",sans-serif', icono: "⭐" },
@@ -197,7 +197,7 @@
     };
     return true;
   }
-  // Comunidad Pro: colores, logo y sonidos de la comunidad. Se lee una vez al abrir.
+  // Marca de la comunidad (desde el nivel 1): colores, logo y sonidos de la comunidad. Se lee una vez al abrir.
   // En la web la comunidad va en ?de=slug; en la app sale sola. En vistas previas nada se bloquea.
   const previa = XO.q.has("editor") || XO.q.has("anidado") || XO.q.has("demo");
   async function leerPro() {
@@ -215,11 +215,11 @@
   const pro = leerPro().then((e) => {
     if (P.pro && !previa && e && !e.activo) {
       document.documentElement.classList.add("pk-cerrado");
-      const c = XO.el("div", "pk-candado", "👑 Este pack se abre con Comunidad Pro");
+      const c = XO.el("div", "pk-candado", "👑 Este pack se abre en el nivel 3 de la comunidad");
       document.body.append(c);
       return null;
     }
-    const m = e?.activo ? e.marca : null;
+    const m = e?.marca ?? null;
     // «Tu marca» se vuelve a abrir una vez con los colores guardados: así todas las piezas nacen con ellos.
     if (m && id === "marca" && !XO.q.get("c") && !XO.q.get("c2")) {
       const u = new URL(location.href);

@@ -30,6 +30,9 @@ export class Api {
   vincular(codigo, equipo) {
     return this.req("/api/fans/app/vincular", { method: "POST", auth: false, body: { codigo, equipo, version: this.version } });
   }
+  nivel(slug) {
+    return this.req(`/api/fans/nivel?c=${encodeURIComponent(slug)}`, { auth: false });
+  }
   yo() {
     return this.req("/api/fans/app/yo");
   }

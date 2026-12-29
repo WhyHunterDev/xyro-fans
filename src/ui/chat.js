@@ -75,7 +75,7 @@
   function vacio() {
     if (lista.children.length) return;
     const li = el("li", "vacio");
-    li.textContent = E?.vinculado ? "Cuando alguien escriba en tu live, aparece aquí. Conecta tus canales en «En vivo»." : "Vincula tu comunidad y conecta tus canales para ver el chat aquí.";
+    li.textContent = "Cuando alguien escriba en tu live, aparece aquí. Conecta tus canales en «Conectar».";
     lista.append(li);
   }
 

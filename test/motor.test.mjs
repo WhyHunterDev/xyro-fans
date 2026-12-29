@@ -54,3 +54,17 @@ test("parseIrc lee tags, bits y subs de Twitch", () => {
   assert.equal(s.tags["msg-id"], "resub");
   assert.equal(s.tags.login, "ana");
 });
+
+test("saluda a un MVP una sola vez por live", () => {
+  let t = 0;
+  const m = new Motor({ ahora: () => t });
+  const ev = [{ tipo: "comentario_live", plataforma: "tiktok", usuario: "ana" }];
+  const r = (plan) => m.respuesta(ev, [{ ok: true, puntos: 2, fan: { alias: "Ana", nivel: 3, plan } }])[0].saludo;
+  assert.equal(r(null), false);
+  assert.equal(r("vip"), false);
+  assert.equal(r("mvp"), true);
+  t = 3_600_000;
+  assert.equal(r("mvp"), false);
+  t += 4 * 3_600_000;
+  assert.equal(r("mvp"), true);
+});

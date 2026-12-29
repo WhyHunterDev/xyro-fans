@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<!-- Bienvenida: entrar, crear comunidad o vincular con código -->
+<!-- Bienvenida: entrar con Google o con código -->
 <section id="v-vincular" class="vista vincular" hidden>
   <div class="orbes" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="vin-caja">
@@ -16,18 +16,18 @@
       <div class="paso-col">
       <img src="logo.svg" alt="" class="vin-logo">
       <h1>Xyro <span class="neon">Club</span></h1>
-      <p class="sub">Tu comunidad, tus tops y tus lives en un solo lugar.</p>
+      <p class="sub">Juega con tu comunidad o crea la tuya.</p>
       <ul class="beneficios">
-        <li><span>🏆</span>Tops de tus fans más fieles, con o sin live</li>
-        <li><span>🔴</span>Puntos por ver, comentar y apoyar en TikTok, Twitch y Kick</li>
-        <li><span>🎬</span>Overlays animados para OBS</li>
+        <li><span>🎮</span>Juegos gratis con tu personaje</li>
+        <li><span>💜</span>Tu comunidad con enlace propio, hagas live o no</li>
+        <li><span>🔴</span>Alertas y overlays para TikTok, Twitch y Kick</li>
       </ul>
       <button id="b-google" class="btn-google" type="button">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
         Entrar con Google
       </button>
       <p class="muted chico">Se abre tu navegador para entrar de forma segura.</p>
-      <button id="b-con-codigo" class="link" type="button">¿Ya tienes un código? Vincular con código</button>
+      <button id="b-con-codigo" class="link" type="button">Tengo un código de mi comunidad</button>
       <form id="f-vincular" hidden>
         <input id="i-codigo" maxlength="9" autocomplete="off" spellcheck="false" placeholder="ABCD-2345" aria-label="Código de 8 letras">
         <button class="btn" type="submit">Vincular</button>
@@ -38,7 +38,7 @@
         <img src="isla.jpg" alt="">
         <div>
           <h2>Xyro Royal</h2>
-          <p class="muted chico">20 caen en la isla, queda uno. Entra con tu cuenta y juega gratis, seas streamer o espectador.</p>
+          <p class="muted chico">20 caen en la isla, queda uno.</p>
         </div>
       </div>
     </div>
@@ -51,79 +51,6 @@
       <button id="b-cancelar-login" class="link" type="button">Cancelar</button>
     </div>
 
-    <!-- Paso: ¿jugar o crear comunidad? -->
-    <div id="p-elegir" class="paso" hidden>
-      <h2>Hola, <span id="el-nombre"></span></h2>
-      <p class="sub">¿Para qué quieres Xyro Club?</p>
-      <button id="b-jugador" class="btn grande" type="button">Quiero jugar</button>
-      <button id="b-streamer" class="btn sec" type="button">Soy streamer: crear mi comunidad</button>
-      <p class="muted chico">Si empiezas jugando, puedes crear tu comunidad después con la misma cuenta.</p>
-      <p id="el-error" class="error" role="alert"></p>
-    </div>
-
-    <!-- Paso: jugador sin comunidad -->
-    <div id="p-jugador" class="paso jugador" hidden>
-      <div class="hola"><span id="ju-foto" class="avatar"></span><p>Hola, <b id="ju-nombre"></b></p></div>
-      <div class="isla-mini">
-        <img src="isla.jpg" alt="">
-        <div>
-          <h2>Xyro Royal</h2>
-          <p class="muted chico">20 caen en la isla, queda uno.</p>
-          <div class="isla-ctl"></div>
-        </div>
-      </div>
-      <div class="fila centro">
-        <button id="b-ju-crear" class="link" type="button">Crear mi comunidad</button>
-        <button id="b-ju-salir" class="link" type="button">Cerrar sesión</button>
-      </div>
-    </div>
-
-    <!-- Paso: crear comunidad (3 pasos) -->
-    <div id="p-crear" class="paso crear" hidden>
-      <div class="hola"><span id="cu-foto" class="avatar"></span><p>Hola, <b id="cu-nombre"></b></p></div>
-      <div class="puntitos" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
-
-      <div id="c1" class="sub-paso">
-        <h2>¿Cómo se llama tu comunidad?</h2>
-        <p class="sub">Es el nombre que verán tus fans.</p>
-        <input id="i-nombre" maxlength="60" placeholder="Ej. La manada de Luna" autocomplete="off">
-        <div class="enlace">
-          <span class="muted">fans.xyrostudio.net/fans/</span>
-          <input id="i-slug" maxlength="30" spellcheck="false" autocomplete="off" aria-label="Enlace de tu comunidad">
-          <span id="slug-estado" class="slug-estado"></span>
-        </div>
-        <p class="muted chico">El enlace se arma solo. Puedes cambiarlo: minúsculas, números y guiones.</p>
-        <button id="b-c1" class="btn grande" type="button" disabled>Siguiente</button>
-      </div>
-
-      <div id="c2" class="sub-paso" hidden>
-        <h2>Ponle una foto</h2>
-        <p class="sub">Sale en tu comunidad, en los tops y en los overlays.</p>
-        <button id="b-foto" class="foto-grande" type="button" aria-label="Elegir foto"><span id="foto-prev" class="avatar xl"></span><span class="foto-mas">＋</span></button>
-        <div class="fila centro">
-          <button id="b-foto-google" class="btn sec mini" type="button" hidden>Usar mi foto de Google</button>
-          <button id="b-foto-subir" class="btn sec mini" type="button">Subir una foto</button>
-        </div>
-        <div class="fila centro">
-          <button id="b-c2-atras" class="link" type="button">‹ Atrás</button>
-          <button id="b-c2" class="btn grande" type="button">Siguiente</button>
-        </div>
-      </div>
-
-      <div id="c3" class="sub-paso" hidden>
-        <h2>¡Todo listo!</h2>
-        <div class="tarjeta-com">
-          <span id="r-foto" class="avatar xl"></span>
-          <p id="r-nombre" class="r-nombre"></p>
-          <p id="r-enlace" class="muted chico"></p>
-        </div>
-        <div class="fila centro">
-          <button id="b-c3-atras" class="link" type="button">‹ Atrás</button>
-          <button id="b-crear" class="btn grande" type="button">✨ Crear mi comunidad</button>
-        </div>
-      </div>
-      <p id="crear-error" class="error" role="alert"></p>
-    </div>
   </div>
 </section>
 
@@ -151,6 +78,10 @@
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
     <symbol id="i-musica" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
     <symbol id="i-sorpresa" viewBox="0 0 24 24"><path d="M3 7h3.5c4 0 6.5 10 11 10H21M3 17h3.5c1.8 0 3.2-2 4.4-4.3M14 7h3.5H21M18 4l3 3-3 3M18 14l3 3-3 3"/></symbol>
+    <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-casa" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19z"/><path d="M9.500 20.500V14h5v6.500"/></symbol>
+    <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.500"/><path d="M16 8V6.500A2.500 2.500 0 0 0 13.500 4h-7A2.500 2.500 0 0 0 4 6.500v7A2.500 2.500 0 0 0 6.500 16H8"/></symbol>
+    <symbol id="i-foto" viewBox="0 0 24 24"><path d="M4 8h3l1.600-2.500h6.800L17 8h3a1 1 0 0 1 1 1v9a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 18V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.500"/></symbol>
     <symbol id="i-recargar" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/></symbol>
   </defs>
 </svg>
@@ -158,82 +89,130 @@
   <aside class="lado">
     <div class="marca"><img src="logo.svg" alt=""><span class="txt">Xyro <b class="neon">Club</b></span><button id="b-plegar" class="icono-btn" type="button" title="Plegar menú"><svg class="ic"><use href="#i-plegar"/></svg></button></div>
     <nav>
-      <button data-tab="comunidad" class="on"><svg class="ic"><use href="#i-inicio"/></svg><span>Inicio</span></button>
-      <button data-tab="isla"><svg class="ic"><use href="#i-mando"/></svg><span>Juegos</span></button>
-      <button data-grupo="gente"><svg class="ic"><use href="#i-gente"/></svg><span>Mi comunidad</span><span id="dot-premios" class="dot"></span></button>
-      <button data-tab="xyrito"><svg class="ic"><use href="#i-persona"/></svg><span>Personaje</span></button>
-      <button data-grupo="envivo"><svg class="ic"><use href="#i-vivo"/></svg><span>En vivo</span><span id="dot-vivo" class="dot"></span></button>
-      <button data-grupo="obs"><svg class="ic"><use href="#i-overlays"/></svg><span>Overlays</span></button>
+      <button data-tab="isla" class="on"><svg class="ic"><use href="#i-mando"/></svg><span>Juegos</span></button>
+      <button data-tab="comunidades"><svg class="ic"><use href="#i-gente"/></svg><span>Comunidades</span></button>
+      <button data-tab="crear" id="n-crear"><svg class="ic"><use href="#i-mas"/></svg><span>Crear mi comunidad</span></button>
+      <button data-grupo="gente" hidden><svg class="ic"><use href="#i-casa"/></svg><span>Mi comunidad</span><span id="dot-premios" class="dot"></span></button>
+      <button data-grupo="envivo" hidden><svg class="ic"><use href="#i-vivo"/></svg><span>Mi live</span><span id="dot-vivo" class="dot"></span></button>
+      <button data-tab="enlace" data-en="gente" id="n-enlace" hidden></button>
     </nav>
     <div class="lado-pie">
-      <button data-tab="ajustes" class="nav-suelto"><svg class="ic"><use href="#i-ajustes"/></svg><span>Ajustes</span></button>
       <div id="upd" class="upd" hidden></div>
+      <button data-tab="ajustes" class="nav-suelto yo-chip" title="Tu cuenta y ajustes"><span id="yo-foto" class="avatar"></span><span class="yo-n" id="yo-nombre"></span><svg class="ic"><use href="#i-gestionar"/></svg></button>
       <button id="b-ver" class="ver-chip" type="button" data-tab="actualizaciones" title="Novedades y actualizaciones"><span>v<span id="ver"></span> · Novedades</span><span id="dot-upd" class="dot"></span><svg class="ic ver-ico"><use href="#i-recargar"/></svg></button>
     </div>
   </aside>
 
-  <div class="cuerpo">
-  <header class="barra-top">
-    <button id="b-conectar-top" class="btn-live" type="button"><svg class="ic"><use href="#i-vivo"/></svg><span id="t-live-txt">Conectar mi LIVE</span></button>
-    <div class="com" id="com-chip" title="Tu comunidad">
-      <span id="com-foto" class="avatar"></span>
-      <div><p id="com-nombre" class="com-nombre"></p><p id="com-slug" class="muted chico"></p></div>
-    </div>
-  </header>
   <main>
-    <!-- Secciones de cada grupo del menú (una sola fila, sin pestañas dentro de pestañas) -->
-    <div class="subnav" data-sub="gente" id="seg-g" hidden>
-      <button data-tab="gestionar" data-g="g-publicar" class="on">📣 Publicar</button>
-      <button data-tab="gestionar" data-g="g-videos">🎬 Mis videos</button>
-      <button data-tab="gestionar" data-g="g-premios">🎁 Premios<span id="n-pedidos" class="n-pedidos" hidden></span></button>
-      <button data-tab="gestionar" data-g="g-votaciones">📊 Votaciones</button>
-      <button data-tab="gestionar" data-g="g-metas">🎯 Metas</button>
-      <button data-tab="vault">🃏 Cartas</button>
-      <button data-tab="gestionar" data-g="g-fans">🛡️ Fans</button>
-      <button data-tab="gestionar" data-g="g-perfil">✏️ Perfil</button>
-    </div>
-    <div class="subnav" data-sub="envivo" hidden>
-      <button data-tab="vivo">🔴 Conexiones</button>
-      <button data-tab="misiones">🎯 Misiones<span id="dot-mision" class="dot"></span></button>
-      <button data-tab="chat">💬 Chat y voz<span id="dot-voz" class="dot"></span></button>
-      <button data-tab="bots">🛡️ Moderación<span id="dot-bot" class="dot"></span></button>
-    </div>
-    <div class="subnav" data-sub="obs" hidden>
-      <button data-tab="overlays" data-o="ov-esenciales" class="on">🎬 Overlays</button>
-      <button data-tab="overlays" data-o="ov-packs">🎨 Packs</button>
-      <button data-tab="overlays" data-o="ov-3d">🧊 Pantallas 3D</button>
-      <button data-tab="alertas">🔔 Alertas</button>
-      <button data-tab="estudio">✨ Estudio</button>
-    </div>
-    <!-- Comunidad -->
-    <div class="tab" id="t-comunidad">
-      <header class="cab">
-        <h2>Tu comunidad</h2>
-        <button id="b-guia" class="btn sec" type="button" hidden>¿Cómo funciona?</button>
-        <button id="b-ver-web" class="btn sec" type="button">Ver en la web ↗</button>
+    <!-- Mi comunidad y Mi live: un título y una sola fila de secciones.
+         data-en/data-de = pantalla de más adentro: deja marcada su sección en la fila. -->
+    <div class="grupo" data-sub="gente" hidden>
+      <header class="grupo-cab">
+        <span id="com-foto" class="avatar grande"></span>
+        <h2 id="com-nombre"></h2>
+        <button id="b-copiar-enlace" class="btn sec" type="button"><svg class="ic"><use href="#i-copiar"/></svg>Copiar enlace</button>
+        <button id="b-ver-web" class="btn sec" type="button">Ver mi página</button>
       </header>
-      <div class="ini-hero">
-        <button class="ini-xy" type="button" data-ir="xyrito" title="Vestir a tu personaje"><span class="xy-marco" id="ini-xy"></span>
-          <span class="ini-xy-txt"><b id="ini-xy-n"></b><span class="muted chico">El personaje de tu comunidad. Toca para vestirlo.</span></span></button>
-        <div class="rapidos">
-          <button type="button" data-ir="gestionar" data-sec="g-publicar"><span>📣</span>Publicar</button>
-          <button type="button" data-ir="gestionar" data-sec="g-votaciones"><span>📊</span>Votación</button>
-          <button type="button" data-ir="misiones"><span>🎯</span>Misiones</button>
-          <button type="button" id="b-invitar"><span>💌</span>Invitar fans</button>
+      <div class="subnav">
+        <button data-tab="comunidad" class="on">Resumen</button>
+        <button data-tab="gestionar" data-g="g-publicar g-votaciones g-metas">Publicaciones</button>
+        <button data-tab="gestionar" data-g="g-videos">Videos</button>
+        <button data-tab="gestionar" data-g="g-premios">Premios<span id="n-pedidos" class="n-pedidos" hidden></span></button>
+        <button data-tab="gestionar" data-g="g-fans">Fans</button>
+        <button data-tab="gestionar" data-g="g-perfil">Apariencia</button>
+      </div>
+    </div>
+    <div class="grupo" data-sub="envivo" hidden>
+      <header class="grupo-cab"><h2>Mi live</h2></header>
+      <div class="subnav">
+        <button data-tab="vivo" class="on">Conectar</button>
+        <button data-tab="chat">Chat y voz<span id="dot-voz" class="dot"></span></button>
+        <button data-tab="alertas">Alertas</button>
+        <button data-tab="overlays" data-o="ov-esenciales">Overlays</button>
+        <button data-tab="bots">Moderación<span id="dot-bot" class="dot"></span></button>
+      </div>
+    </div>
+
+    <!-- Juegos: lo primero que ve cualquiera -->
+    <div class="tab" id="t-isla">
+      <article class="juego-hero">
+        <img src="isla.jpg" alt="">
+        <div class="juego-pie">
+          <div><h2>Xyro Royal</h2><p>20 caen en la isla, queda uno.</p></div>
+          <div class="isla-ctl" data-completa="1"></div>
+        </div>
+      </article>
+      <div class="ini-2">
+        <section class="card yo-pj">
+          <div class="xy-marco" id="yo-pj"></div>
+          <div><h3>Tu personaje</h3><p class="muted" id="yo-monedas"></p><button id="yo-vestir" class="btn sec" type="button">Vestir</button></div>
+        </section>
+        <section class="card"><h3>Tus comunidades</h3><ul class="coms" data-max="3"></ul></section>
+      </div>
+    </div>
+
+    <!-- Comunidades donde estás -->
+    <div class="tab" id="t-comunidades" hidden>
+      <header class="cab"><h2>Comunidades</h2><button id="b-explorar" class="btn sec" type="button">Buscar más</button></header>
+      <section class="card"><ul class="coms"></ul></section>
+    </div>
+
+    <!-- Crear mi comunidad: una sola pantalla -->
+    <div class="tab crear" id="t-crear" hidden>
+      <div class="crear-form">
+        <h2>Crea tu comunidad</h2>
+        <div id="cr-entrar" class="cr-paso" hidden>
+          <p class="muted">Confirma tu cuenta de Google para crearla.</p>
+          <button id="cr-google" class="btn-google" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continuar con Google</button>
+          <p class="muted chico" id="cr-espera" hidden>Termina en tu navegador. Te esperamos aquí.</p>
+        </div>
+        <form id="cr-datos" class="cr-paso">
+          <div class="cr-foto"><span id="foto-prev" class="avatar xl"></span><button id="b-foto" class="btn sec" type="button"><svg class="ic"><use href="#i-foto"/></svg>Cambiar foto</button></div>
+          <label class="cr-campo">Nombre<input id="i-nombre" maxlength="60" placeholder="Ej. La manada de Luna" autocomplete="off"></label>
+          <div class="cr-campo"><label for="i-slug">Tu enlace será</label>
+            <div class="enlace"><span>club.xyrostudio.net/</span><input id="i-slug" maxlength="30" spellcheck="false" autocomplete="off"><span id="slug-estado" class="slug-estado" aria-live="polite"></span></div>
+          </div>
+          <button id="b-crear" class="btn grande" type="submit" disabled>Crear mi comunidad</button>
+        </form>
+        <p id="crear-error" class="error" role="alert"></p>
+      </div>
+      <div class="crear-pj xy-marco" id="cr-pj" aria-hidden="true"></div>
+    </div>
+
+    <!-- El enlace para la descripción -->
+    <div class="tab enlace-tab" id="t-enlace" hidden>
+      <span id="en-foto" class="avatar xl"></span>
+      <h2>Pon este enlace en tu descripción</h2>
+      <p class="muted">Quien lo toca entra a tu comunidad desde el celular, sin bajar nada.</p>
+      <div class="enlace-caja"><b id="en-url"></b><button id="en-copiar" type="button"><svg class="ic"><use href="#i-copiar"/></svg>Copiar</button></div>
+      <div class="enlace-redes" id="en-redes"></div>
+      <button id="en-ir" class="link" type="button">Ir a mi comunidad</button>
+    </div>
+
+    <!-- Mi comunidad · Resumen -->
+    <div class="tab" id="t-comunidad" hidden>
+      <div class="stats">
+        <div class="stat"><p class="n" id="s-fans">0</p><p class="muted">fans</p></div>
+        <div class="stat"><p class="n" id="s-activos">0</p><p class="muted">activos hoy</p></div>
+        <div class="stat"><p class="n" id="s-nuevos">0</p><p class="muted">nuevos hoy</p></div>
+      </div>
+      <div class="grid2">
+        <div class="card pub-card">
+          <div class="card-cab"><h3>Cuéntale algo a tu gente</h3><span class="muted chico" id="p-cuenta"></span></div>
+          <textarea id="p-texto" maxlength="2000" rows="5" placeholder="Horario del live, un sorteo, un agradecimiento…"></textarea>
+          <p class="error" id="p-error" role="alert"></p>
+          <div class="fila fin"><button id="b-votar" class="btn sec" type="button">Agregar votación</button><button id="b-publicar" class="btn" type="button">Publicar</button></div>
+        </div>
+        <div class="col">
+          <div class="card nivel-card" id="c-nivel" hidden><svg id="nv-gema" class="gema" viewBox="0 0 100 120" aria-hidden="true"><path class="g-c" d="M50 2 92 38 50 48 8 38z"/><path class="g-a" d="M50 2 92 38 50 48z"/><path class="g-b" d="M8 38 50 48V118z"/><path class="g-d" d="M92 38 50 48V118z"/><path class="g-l" d="M50 2 28 43l22 5 22-5z"/></svg><div><h3 id="nv-t"></h3><p class="muted chico" id="nv-s"></p><div class="barra"><i id="nv-b"></i></div></div></div>
+          <div class="card"><div class="card-cab"><h3>Premios por entregar</h3></div><ul id="c-pedidos" class="pr-pedidos"></ul></div>
         </div>
       </div>
       <section id="guia" class="guia" hidden></section>
-      <button id="c-pedidos" class="c-pedidos" type="button" hidden></button>
       <div id="c-metas" class="metas-lista"></div>
-      <div class="stats">
-        <div class="stat"><p class="n" id="s-fans">0</p><p class="muted">fans</p></div>
-        <div class="stat"><p class="n" id="s-nuevos">0</p><p class="muted">nuevos hoy</p></div>
-        <div class="stat"><p class="n" id="s-puntos">0</p><p class="muted">puntos repartidos hoy</p></div>
-        <div class="stat"><p class="n" id="s-activos">0</p><p class="muted">fans activos hoy</p></div>
-      </div>
       <div class="grid2">
         <div class="card">
-          <div class="card-cab"><h3>🏆 Top de la comunidad</h3>
+          <div class="card-cab"><h3>Ranking</h3>
             <div class="seg" id="seg-top">
               <button data-k="hoy.activos" class="on">Hoy</button>
               <button data-k="hoy.vistas">Vistas hoy</button>
@@ -244,31 +223,20 @@
           <ol id="l-top" class="rank"></ol>
         </div>
         <div class="card">
-          <div class="card-cab"><h3>⚡ Actividad</h3></div>
+          <div class="card-cab"><h3>Actividad</h3><span class="muted chico"><span id="s-puntos">0</span> puntos hoy</span></div>
           <ul id="l-act" class="act"></ul>
         </div>
       </div>
       <div class="card">
-        <div class="card-cab"><h3>👋 Nuevos fans</h3></div>
+        <div class="card-cab"><h3>Fans nuevos</h3></div>
         <ul id="l-nuevos" class="chips"></ul>
       </div>
+      <button id="b-guia" class="link" type="button" hidden>¿Cómo funciona mi comunidad?</button>
     </div>
 
     <!-- El personaje de la comunidad: se viste con el mismo editor de la web -->
-    <div class="tab" id="t-isla" hidden>
-      <header class="cab"><h2>Juegos</h2><p class="muted">Se descargan aparte, solo si los quieres jugar.</p></header>
-      <div class="juegos">
-        <article class="card isla-card">
-          <img src="isla.jpg" alt="El personaje planea hacia la isla">
-          <h3>Xyro Royal</h3>
-          <p class="muted">20 caen en la isla y queda uno. Tú contra 19 bots. Si haces live en TikTok, los regalos entran a la partida.</p>
-          <div class="isla-ctl" data-completa="1"></div>
-          <p class="muted chico">Se juega en esta PC, con teclado y ratón.</p>
-        </article>
-      </div>
-    </div>
     <div class="tab" id="t-xyrito" hidden>
-      <header class="cab"><h2>Personaje</h2><p class="muted">Representa a tu comunidad en tu página, en OBS y en las alertas. Su ropa se gana con misiones o con el fondo de puntos.</p></header>
+      <header class="cab"><h2>Personaje de tu comunidad</h2><p class="muted">Representa a tu comunidad en tu página, en OBS y en las alertas. Su ropa se gana con misiones o con el fondo de puntos.</p></header>
       <div class="xy-editor" id="xy-editor"></div>
       <div class="xy-lado">
         <div class="card">
@@ -320,25 +288,14 @@
 
       <section class="gsec" id="g-publicar">
         <div class="card">
-          <div class="card-cab"><h3>Nueva publicación</h3><span class="muted chico" id="p-cuenta">0/2000</span></div>
-          <textarea id="p-texto" maxlength="2000" rows="4" placeholder="Cuéntale algo a tu comunidad: horario del live, un sorteo, un agradecimiento…"></textarea>
-          <div class="ideas">
-            <span class="muted chico">Ideas:</span>
-            <button type="button" class="chip-btn" data-idea="🔴 Hoy hay live a las 8 pm. Conecta tu cuenta en la comunidad y suma puntos por comentar.">Aviso de live</button>
-            <button type="button" class="chip-btn" data-idea="🙏 Gracias a todos por el apoyo de hoy. El top 3 recibe un saludo en el próximo live.">Agradecer</button>
-            <button type="button" class="chip-btn" data-idea="🎁 Sorteo para la comunidad: el fan con más puntos esta semana gana un premio.">Sorteo</button>
-          </div>
-          <div class="fila fin"><p class="error" id="p-error"></p><button id="b-publicar" class="btn" type="button">Publicar</button></div>
-        </div>
-        <div class="card">
-          <div class="card-cab"><h3>Tus publicaciones</h3></div>
+          <div class="card-cab"><h3>Tus publicaciones</h3><button class="btn mini" type="button" data-ir="comunidad">Publicar algo</button></div>
           <ul id="l-pubs" class="pubs"></ul>
         </div>
       </section>
 
       <section class="gsec" id="g-videos" hidden>
         <div class="card">
-          <div class="card-cab"><h3>Agrega un video a tu página</h3><button id="vi-ver" class="btn mini sec" type="button">Ver mi página</button></div>
+          <div class="card-cab"><h3>Agrega un video a tu página</h3></div>
           <p class="muted chico">Copia el enlace del video en TikTok, YouTube, Twitch o Kick y pégalo aquí. Quien entre a tu comunidad lo ve primero.</p>
           <div class="fila"><input id="vi-url" maxlength="500" placeholder="https://www.tiktok.com/@tu_usuario/video/…" spellcheck="false" aria-label="Enlace del video"><button id="vi-agregar" class="btn" type="button">Agregar</button></div>
           <p class="error" id="vi-error"></p>
@@ -368,6 +325,7 @@
           <p class="muted chico">El fan lo pide al llegar a los puntos y te avisamos aquí. Sus puntos no se gastan. Un fan activo gana unos 20 a 60 puntos por live.</p>
           <ul id="pr-lista" class="pr-lista"></ul>
         </div>
+        <button class="ir-card" type="button" data-tab="vault" data-en="gente" data-de="g-premios"><svg class="ic"><use href="#i-carta"/></svg><span><b>Cartas Vault</b><small>Tus fans abren sobres con sus puntos y coleccionan cartas.</small></span><i>Abrir</i></button>
         <div class="card" id="pr-ed">
           <div class="card-cab"><h3 id="pr-ed-t">Nuevo premio</h3></div>
           <div class="ideas" id="pr-ideas"><span class="muted chico">Ideas:</span></div>
@@ -421,8 +379,10 @@
       </section>
 
       <section class="gsec" id="g-perfil" hidden>
+        <button class="ini-xy" type="button" data-tab="xyrito" data-en="gente" data-de="g-perfil"><span class="xy-marco" id="ini-xy"></span>
+          <span class="ini-xy-txt"><b id="ini-xy-n"></b><span class="muted">El personaje de tu comunidad. Toca para vestirlo.</span></span></button>
         <div class="card">
-          <div class="card-cab"><h3>Perfil de la comunidad</h3></div>
+          <div class="card-cab"><h3>Nombre, frase y horario</h3></div>
           <div class="form-grid">
             <label class="ancho">Nombre<input id="pf-nombre" maxlength="60"></label>
             <label class="ancho">Frase<input id="pf-frase" maxlength="160" placeholder="La comunidad más activa de los lives"></label>
@@ -431,12 +391,13 @@
           <div class="canales-ver" id="pf-canales"></div>
           <div class="fila fin"><p class="error" id="pf-error"></p><button id="b-perfil" class="btn" type="button">Guardar cambios</button></div>
         </div>
+        <button class="ir-card" type="button" id="b-portada"><svg class="ic"><use href="#i-foto"/></svg><span><b>Foto, portada y redes</b><small>Se cambian en los ajustes de tu página.</small></span><i>Abrir</i></button>
       </section>
     </div>
 
     <!-- En vivo -->
     <div class="tab" id="t-vivo" hidden>
-      <header class="cab"><h2>En vivo</h2><p class="muted">Conecta tus lives y tus fans suman puntos solos.</p></header>
+      
       <div class="plataformas">
         <div class="plat" data-p="tiktok">
           <div class="plat-cab"><span class="ico tiktok"><svg><use href="#lg-tiktok"/></svg></span><b>TikTok</b><span class="estado"></span></div>
@@ -484,6 +445,14 @@
           </div>
         </div>
       </div>
+      <div>
+        <h3 class="sub-titulo">Lo más usado en tu pantalla</h3>
+        <div class="usados">
+          <div class="card"><h3>Alertas</h3><p class="muted chico">Avisan cuando te siguen, te regalan o se unen.</p><button class="btn sec" type="button" id="lv-alertas">Copiar para OBS</button></div>
+          <div class="card"><h3>Ranking de fans</h3><p class="muted chico">Tu gente se ve en el directo.</p><button class="btn sec" type="button" id="lv-top">Copiar para OBS</button></div>
+          <div class="card"><h3>Misiones de hoy<span id="dot-mision" class="dot"></span></h3><p class="muted chico">Todos ven cuánto falta.</p><div class="fila"><button class="btn sec" type="button" id="lv-mision">Copiar para OBS</button><button class="link" type="button" data-tab="misiones" data-en="envivo" data-de="vivo">Ver misiones</button></div></div>
+        </div>
+      </div>
       <div class="tip">💡 Para sumar puntos, cada fan entra a tu comunidad y toca <b>una vez</b> «Conectar» con su TikTok, Twitch o Kick en su perfil. Desde ahí la app lo reconoce solo en tu live.</div>
       <div class="contadores">
         <span>💬 <b id="c-mensajes">0</b> mensajes</span>
@@ -497,7 +466,7 @@
 
     <!-- Chat unificado y bot de voz -->
     <div class="tab" id="t-chat" hidden>
-      <header class="cab"><h2>Chat y voz</h2><p class="muted">Todo tu chat de TikTok, Twitch y Kick en un solo lugar, y un bot que lo lee en voz alta.</p></header>
+      <header class="cab"><p class="muted">Todo tu chat de TikTok, Twitch y Kick en un solo lugar, y un bot que lo lee en voz alta.</p></header>
       <div class="ch-cuerpo">
         <div class="card ch-chat">
           <div class="ch-barra">
@@ -554,7 +523,7 @@
 
     <!-- Bots de moderación -->
     <div class="tab tab-ancha" id="t-bots" hidden>
-      <header class="cab"><h2>Bot de moderación</h2><p class="muted">Tu chat se cuida solo en Twitch, Kick y TikTok.</p>
+      <header class="cab"><p class="muted">Tu chat se cuida solo en Twitch, Kick y TikTok.</p>
         <label class="bm-master"><span id="bm-estado">Apagado</span><span class="ove-sw"><input type="checkbox" id="bm-activo"><i></i></span></label></header>
       <div class="al-cuerpo">
         <div class="al-lista">
@@ -633,7 +602,7 @@
 
     <!-- Alertas -->
     <div class="tab tab-ancha" id="t-alertas" hidden>
-      <header class="cab"><h2>Alertas</h2><p class="muted">Lo que sale en tu directo cuando te siguen, te regalan o se unen a tu comunidad.</p><button id="al-copiar" class="btn mini sec" type="button">Copiar enlace para OBS</button></header>
+      <header class="cab"><p class="muted">Lo que sale en tu directo cuando te siguen, te regalan o se unen a tu comunidad.</p><button id="al-copiar" class="btn mini sec" type="button">Copiar enlace para OBS</button></header>
       <div class="al-cuerpo">
         <div class="al-lista" id="al-lista"></div>
         <div class="al-prev card">
@@ -649,12 +618,18 @@
 
     <!-- Overlays -->
     <div class="tab" id="t-overlays" hidden>
-      <header class="cab"><h2>Overlays para OBS</h2><p class="muted">Toca uno para cambiar su diseño. En OBS: Fuente → Navegador → pega el enlace.</p></header>
-      <section id="ov-esenciales"><div class="ovs" id="ovs"></div></section>
-      <section id="ov-packs" hidden><p class="muted">Marco de cámara, chat, alertas y pantallas con el mismo estilo. Elige un pack.</p>
+      <header class="cab"><p class="muted">Toca uno para cambiar su diseño. En OBS: Fuente → Navegador → pega el enlace.</p></header>
+      <section id="ov-esenciales">
+        <div class="usados">
+          <button class="ir-card" type="button" data-tab="overlays" data-o="ov-packs" data-en="envivo" data-de="ov-esenciales"><span><b>Packs</b><small>Cámara, chat y alertas con el mismo estilo.</small></span><i>Ver</i></button>
+          <button class="ir-card" type="button" data-tab="overlays" data-o="ov-3d" data-en="envivo" data-de="ov-esenciales"><span><b>Pantallas 3D</b><small>Inicio, pausa, final y más.</small></span><i>Ver</i></button>
+          <button class="ir-card" type="button" data-tab="estudio" data-en="envivo" data-de="ov-esenciales"><span><b>Estudio</b><small>Arma tu propia escena.</small></span><i>Abrir</i></button>
+        </div>
+        <div class="ovs" id="ovs"></div></section>
+      <section id="ov-packs" hidden><h2>Packs</h2><p class="muted">Marco de cámara, chat, alertas y pantallas con el mismo estilo. Elige un pack.</p>
       <div class="pk-chips" id="pk-chips"></div><p class="muted chico" id="pk-desc"></p>
       <div class="ovs" id="pk-lista"></div></section>
-      <section id="ov-3d" hidden><p class="muted">Pantallas de inicio, pausa y final, marco de cámara, metas y más.</p>
+      <section id="ov-3d" hidden><h2>Pantallas 3D</h2><p class="muted">Pantallas de inicio, pausa y final, marco de cámara, metas y más.</p>
       <div class="ovs" id="esp-lista"></div></section>
       <div class="ov-editor" id="esp-editor" hidden>
         <div class="ove-prev"><div class="ove-marco" id="esp-marco"></div></div>
@@ -732,13 +707,13 @@
         <div class="card ajuste-card">
           <h3>👤 Cuenta</h3>
           <div class="cuenta-fila"><span id="aj-foto" class="avatar"></span><div><p id="aj-nombre" class="com-nombre"></p><p id="aj-slug" class="muted chico"></p></div></div>
-          <div class="fila"><button id="aj-web" class="btn mini sec" type="button">Ver mi comunidad ↗</button><button id="aj-copiar" class="btn mini sec" type="button">Copiar enlace</button></div>
+          
           <button id="b-desvincular" class="btn peligro" type="button">Cerrar sesión en esta PC</button>
-          <p class="muted chico">Al cerrar sesión se borran de esta PC tus canales y la actividad. Tu comunidad sigue igual en la web.</p>
+          <p class="muted chico">Tu cuenta y tu comunidad siguen igual. Solo se cierran en esta PC.</p>
         </div>
         <div class="card ajuste-card">
           <h3>🚀 Al iniciar</h3>
-          <label class="sw"><input type="checkbox" id="a-auto"> Conectar mis lives solo al abrir la app</label>
+          <label class="sw" id="sw-auto"><input type="checkbox" id="a-auto"> Conectar mis lives solo al abrir la app</label>
           <label class="sw"><input type="checkbox" data-pref="iniciarWindows"> Abrir Xyro Club al prender la PC</label>
           <label class="sw"><input type="checkbox" data-pref="iniciarOculto"> Abrirla minimizada</label>
         </div>
@@ -763,6 +738,7 @@
 <script src="juego.js"></script>
 <script src="xyrito.js"></script>
 <script src="isla.js"></script>
+<script src="inicio.js"></script>
 <script src="videos.js"></script>
 <script src="misiones.js"></script>
 <script src="especiales-catalogo.js"></script>
