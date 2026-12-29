@@ -9,7 +9,7 @@ export const SUPABASE_URL = process.env.XYRO_FANS_SUPABASE_URL || "https://ncksv
 export const SUPABASE_KEY = "sb_publishable_6B0zdYv_udou2rK72MyDcg_qTtWoEaQ";
 
 export const SLUG_RE = /^[a-z0-9][a-z0-9_-]{2,29}$/;
-const RESERVADOS = new Set(["panel", "nueva", "api", "login", "admin", "app", "descargar", "explorar"]);
+const RESERVADOS = new Set(["panel", "nueva", "api", "login", "admin", "app", "descargar", "explorar", "plus", "pro"]);
 
 /** «Luna Gamer ✨» → «luna-gamer» (para el enlace de la comunidad). */
 export function slugDe(nombre) {
@@ -40,6 +40,19 @@ export function leerToken(at) {
   } catch {
     return null;
   }
+}
+
+/** Funciones del pase de jugador: no llevan sesión, el pase va dentro. */
+export async function rpcJugador(fn, body, espera = 12_000) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, "content-type": "application/json" },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(espera),
+  });
+  if (!r.ok) throw Object.assign(new Error(`Error ${r.status}`), { status: r.status });
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
 }
 
 export class Cuenta {
@@ -98,6 +111,10 @@ export class Cuenta {
       body: { owner_id: this.info.uid, nombre, slug, foto_url: foto_url || null, idioma: "es" },
     });
     return rows?.[0] ?? null;
+  }
+  /** Pase de jugador: sirve para jugar aunque no tenga comunidad. */
+  entrarJugador(equipo) {
+    return this.req("/rest/v1/rpc/fans_jugador_entrar", { method: "POST", body: { p_equipo: equipo } });
   }
   nuevoCodigo() {
     return this.req("/rest/v1/rpc/fans_app_nuevo_codigo", { method: "POST", body: {} });

@@ -1,5 +1,28 @@
 [
   {
+    "version": "0.11.1",
+    "fecha": "2026-12-29",
+    "titulo": "Alerta Quiéreme y regalos en 3D",
+    "cambios": [
+      "Nueva alerta Quiéreme: un corazón 3D que late y suelta corazones cada vez que te mandan un Quiéreme en TikTok.",
+      "Nueva alerta de regalo grande: una caja 3D que se abre y suelta monedas; dorada si el regalo es enorme.",
+      "Cinta 3D ya no sale cortada."
+    ]
+  },
+  {
+    "version": "0.11.0",
+    "fecha": "2026-12-28",
+    "titulo": "Nuevo apartado: Juegos",
+    "cambios": [
+      "Xyro Royal: 20 caen en la isla y queda uno. Juegas contra 19 bots.",
+      "Es gratis. Entras con tu cuenta de Google y juegas, tengas comunidad o no.",
+      "Si haces live en TikTok, los regalos entran a la partida: escudos, armas y eventos.",
+      "Se descarga aparte solo si lo quieres jugar, y lo puedes quitar cuando quieras.",
+      "Las vistas previas de los overlays ya no suenan. En OBS tus alertas suenan igual.",
+      "La alerta con tu personaje ya no sale cortada, ni en la app ni en OBS."
+    ]
+  },
+  {
     "version": "0.10.0",
     "fecha": "2026-12-28",
     "titulo": "El personaje de tu comunidad",

@@ -80,7 +80,7 @@
     if (!P || !chips) return;
     chips.replaceChildren();
     for (const pk of P.packs) {
-      const b = el("button", pk.id === packSel ? "on" : "", pk.nombre);
+      const b = el("button", pk.id === packSel ? "on" : "", (pk.pro ? "👑 " : "") + pk.nombre);
       b.type = "button";
       b.style.setProperty("--c", pk.c);
       b.onclick = () => {
@@ -91,7 +91,7 @@
       chips.append(b);
     }
     const pk = P.packs.find((x) => x.id === packSel) || P.packs[0];
-    $("#pk-desc").textContent = pk.desc;
+    $("#pk-desc").textContent = pk.desc + (pk.pro ? " Se usa en OBS con Comunidad Pro." : "");
     lista.replaceChildren(...piezasDe(pk).map(tarjeta));
   }
   function tarjeta(o) {

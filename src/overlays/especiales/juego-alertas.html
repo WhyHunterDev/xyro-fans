@@ -1,0 +1,97 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Alertas del juego · Xyro Club</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="xo.css"><script src="xo.js"></script>
+<!-- Overlay del juego de la comunidad. ?de=slug (&l=es|en|pt &barra=no &c=color &demo=1). No va en catalogo.json. -->
+<style>
+#s{perspective:1300px}
+.al{position:absolute;left:20px;top:20px;width:860px;height:300px;transform-style:preserve-3d;opacity:0;transform:translateX(-120%) rotateY(50deg)}
+.al.on{animation:entra .8s cubic-bezier(.2,1.2,.3,1) forwards,mece 6s .8s ease-in-out infinite}
+.al.sale{animation:sale .5s ease-in forwards}
+@keyframes entra{to{opacity:1;transform:rotateY(-7deg) rotateX(4deg)}}
+@keyframes mece{0%,100%{opacity:1;transform:rotateY(-7deg) rotateX(4deg)}50%{opacity:1;transform:rotateY(6deg) rotateX(2deg)}}
+@keyframes sale{from{opacity:1;transform:none}to{opacity:0;transform:translateX(-60%) rotateY(-40deg)}}
+.gr,.pl{position:absolute;left:0;right:0;top:70px;height:210px;border-radius:44px}
+.gr{background:#0a0713;transform:translateZ(-26px);box-shadow:0 34px 60px #000a}
+.pl{background:linear-gradient(150deg,#3a2470,#170f2c 62%,#46204f)}
+.fig{position:absolute;left:4px;top:-20px;width:240px;height:300px;border:0;transform:translateZ(60px);background:transparent}
+.tx{position:absolute;left:252px;right:130px;top:92px;height:166px;display:flex;flex-direction:column;justify-content:center;transform:translateZ(40px)}
+.a{font:900 46px/1.1 var(--fx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.b{margin-top:6px;font:800 30px/1.2 var(--f);color:#ffd977}
+.d{margin-top:4px;font:700 21px/1.25 var(--f);color:#d3c8ea}
+.ic{position:absolute;right:26px;top:112px;font-size:92px;line-height:1.2;transform:translateZ(90px);animation:sal 1.5s ease-in-out infinite}
+@keyframes sal{50%{transform:translateZ(90px) translateY(-14px) rotate(8deg)}}
+.ba{position:absolute;left:20px;bottom:14px;width:560px;padding:14px 20px 16px;border-radius:24px;background:#140e26ee;box-shadow:0 12px 30px #0008}
+.ba p{display:flex;justify-content:space-between;gap:16px;margin:0 0 9px;font:800 22px/1.2 var(--f);color:#fff}
+.ba div{height:16px;border-radius:9px;background:#ffffff1f;overflow:hidden}.ba i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#ffc53d,#ff4d8d);transition:width 1s cubic-bezier(.2,.9,.3,1)}
+</style></head><body><div id="s"></div>
+<script>
+const S = XO.escenario(900, 430);
+const L = {
+  es: { obra: ["Fogata", "Banderines", "Jardín", "Estatua dorada", "Fuente", "Antena", "Escenario", "Portal"], tobra: "terminó una obra: #", tcohete: "lanzó el cohete", trenacer: "renació por #.ª vez", tsatelite: "consiguió el Satélite", dobra: "La isla tiene algo nuevo", dcohete: "+# fragmentos para la comunidad", drenacer: "Ahora gana más para siempre", dsatelite: "La mejor máquina del juego", bar: "Obra: #", coh: "Cohete de la semana" },
+  en: { obra: ["Campfire", "Pennants", "Garden", "Golden statue", "Fountain", "Antenna", "Stage", "Portal"], tobra: "finished a build: #", tcohete: "launched the rocket", trenacer: "reached rebirth #", tsatelite: "got the Satellite", dobra: "The island has something new", dcohete: "+# shards for the community", drenacer: "Earns more forever", dsatelite: "The best machine in the game", bar: "Building: #", coh: "Weekly rocket" },
+  pt: { obra: ["Fogueira", "Bandeirinhas", "Jardim", "Estátua dourada", "Fonte", "Antena", "Palco", "Portal"], tobra: "terminou uma obra: #", tcohete: "lançou o foguete", trenacer: "renasceu pela #.ª vez", tsatelite: "conseguiu o Satélite", dobra: "A ilha tem algo novo", dcohete: "+# fragmentos para a comunidade", drenacer: "Agora ganha mais para sempre", dsatelite: "A melhor máquina do jogo", bar: "Obra: #", coh: "Foguete da semana" },
+}[XO.p("l", "es")] || null;
+const T = L || {}, OBRAS = [15, 40, 100, 200, 400, 700, 1100, 1600];
+const ICO = { obra: "🏗️", cohete: "🚀", renacer: "🌟", satelite: "📡" };
+const al = XO.el("div", "al"), a = XO.el("div", "a"), b = XO.el("div", "b"), d = XO.el("div", "d"), ic = XO.el("div", "ic"), tx = XO.el("div", "tx"), fig = XO.el("iframe", "fig");
+fig.scrolling = "no";
+tx.append(a, b, d);
+al.append(XO.el("div", "gr"), XO.el("div", "pl borde-vivo"), fig, tx, ic);
+const ba = XO.el("div", "ba"), p = XO.el("p"), p1 = XO.el("span"), p2 = XO.el("span"), pista = XO.el("div"), lleno = XO.el("i");
+p.append(p1, p2);
+pista.append(lleno);
+ba.append(p, pista);
+ba.hidden = true;
+S.append(al, ba);
+const base = location.hostname === "127.0.0.1" ? "https://fans.xyrostudio.net" : "", slug = XO.p("de"), demo = XO.q.has("demo");
+const cola = [];
+let ultimo = null, mostrando = false;
+const texto = (k, v) => String(T[k] || "").replace("#", v);
+function sigue() {
+  const x = cola.shift();
+  mostrando = !!x;
+  if (!x) return;
+  a.textContent = x.alias || "Fan";
+  b.textContent = texto("t" + x.tipo, x.tipo === "obra" ? T.obra?.[x.n - 1] || "" : x.n);
+  d.textContent = texto("d" + x.tipo, x.n);
+  ic.textContent = ICO[x.tipo] || "✨";
+  fig.src = "personaje.html?vista=1" + (x.look ? "&look=" + encodeURIComponent(JSON.stringify(x.look)) : "");
+  // Un momento para que el personaje termine de vestirse antes de entrar.
+  setTimeout(() => {
+    al.className = "al on";
+    fig.contentWindow?.gesto?.("sub");
+    setTimeout(() => { al.className = "al sale"; setTimeout(() => { fig.src = "about:blank"; sigue(); }, 900); }, 8000);
+  }, 1500);
+}
+function pon(r) {
+  const o = OBRAS[r.obras], c = r.cohete || {};
+  if (XO.q.get("barra") !== "no" && (o || !c.lanzado)) {
+    const van = o ? r.ladrillos : c.van, de = o || c.meta;
+    ba.hidden = false;
+    p1.textContent = o ? texto("bar", T.obra?.[r.obras]) : T.coh;
+    p2.textContent = `${van} / ${de}`;
+    lleno.style.width = Math.min(100, (van / de) * 100) + "%";
+  } else ba.hidden = true;
+  const l = r.alertas || [];
+  // Al abrir OBS no repite lo que pasó antes.
+  if (ultimo !== null) for (const x of l) if (x.id > ultimo) cola.push(x);
+  ultimo = Math.max(ultimo || 0, ...l.map((x) => x.id));
+  if (!mostrando) sigue();
+}
+async function leer() {
+  try {
+    const r = await fetch(`${base}/api/fans/juego?c=${encodeURIComponent(slug)}`);
+    if (r.ok) { const j = await r.json(); if (j) pon(j); }
+  } catch {}
+}
+if (demo) {
+  let i = 0;
+  const e = [["Valeria", "obra", 1], ["Diego_GG", "renacer", 3], ["Musify", "cohete", 2], ["Luna", "satelite", 1]];
+  const uno = () => { const [alias, tipo, n] = e[i++ % 4]; pon({ obras: 1, ladrillos: 12 + (i % 20), cohete: { meta: 45, van: 20 }, alertas: [{ id: i, alias, tipo, n }] }); };
+  ultimo = 0;
+  uno();
+  setInterval(uno, 12000);
+} else if (slug) {
+  leer();
+  setInterval(leer, 15000);
+}
+</script></body></html>

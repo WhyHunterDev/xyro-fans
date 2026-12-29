@@ -12,6 +12,7 @@ html,body{background:var(--fondo)}
 .reloj{font:900 92px/1 var(--fx);color:#fff;padding:18px 44px;border-radius:24px;transform:translateZ(100px);text-shadow:0 0 30px rgba(var(--c1-rgb),.9)}
 .marco{position:absolute;inset:40px;pointer-events:none}
 .lista{display:flex;flex-direction:column;align-items:center;gap:10px;transform:translateZ(70px);font:800 40px/1.1 var(--f);color:#fff}
+.logo{width:230px;height:230px;object-fit:contain;transform:translateZ(120px);filter:drop-shadow(0 24px 40px rgba(0,0,0,.7)) drop-shadow(0 0 40px rgba(var(--c1-rgb),.6))}
 .lista b{color:var(--c1);font-family:var(--fx)}
 </style></head><body>
 <canvas id="fx"></canvas><canvas id="pc"></canvas>
@@ -25,6 +26,7 @@ const tit = XO.t3d(XO.p("t", DEF[0]), 18, 1.9);
 tit.classList.add("titulo");
 const sub = XO.el("div", "sub", XO.p("s", DEF[1]));
 c.append(tit, sub);
+XP.pro.then((p) => { if (p?.logo) { const i = XO.el("img", "logo"); i.src = p.logo; i.alt = ""; c.prepend(i); } });
 XP.esquinas(document.getElementById("marco"), 220);
 const min = XO.n("m", modo === "final" ? 0 : 5, 0, 180);
 if (min > 0) {
@@ -105,6 +107,34 @@ XO.lienzo(document.getElementById("fx"), (x, w, h, t) => {
     x.fillStyle = g; x.fillRect(0, hz, w, h - hz);
     const sy = ((t * 0.25) % 1) * h;
     x.fillStyle = `rgba(${c1},.12)`; x.fillRect(0, sy, w, h * 0.04);
+  } else if (XP.id === "trono") {
+    const cx = w * 0.5, cy = h * 1.02;
+    for (let i = 0; i < 22; i++) {
+      const a = -Math.PI + (i / 21) * Math.PI + Math.sin(t * 0.12) * 0.05, br = 0.05 + 0.09 * Math.abs(Math.sin(t * 0.5 + i * 1.7));
+      x.fillStyle = `rgba(${i % 2 ? c1 : c2},${br})`;
+      x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(a - 0.05) * w, cy + Math.sin(a - 0.05) * w); x.lineTo(cx + Math.cos(a + 0.05) * w, cy + Math.sin(a + 0.05) * w); x.fill();
+    }
+    const g = x.createRadialGradient(cx, cy, 0, cx, cy, h * 0.9);
+    g.addColorStop(0, `rgba(${c2},.55)`); g.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.save(); x.translate(cx, h * 0.5); x.scale(1, 0.24); x.lineWidth = h * 0.008;
+    for (let i = 0; i < 3; i++) {
+      x.strokeStyle = `rgba(${i === 1 ? c2 : c1},${0.4 - i * 0.1})`; x.setLineDash([h * 0.12, h * 0.05]); x.lineDashOffset = t * h * 0.02 * (i % 2 ? -1 : 1);
+      x.beginPath(); x.arc(0, 0, h * (0.62 + i * 0.09), 0, 6.283); x.stroke();
+    }
+    x.restore();
+  } else if (XP.id === "prisma" || XP.id === "marca") {
+    // Facetas de cristal que cambian de brillo
+    const N = 9, M = 6, pt = (i, j) => [((i + (j % 2) * 0.5 - 0.5) / (N - 1)) * w * 1.08 + Math.sin(t * 0.25 + i * 2 + j) * w * 0.018, (j / (M - 1)) * h * 1.04 + Math.cos(t * 0.22 + i + j * 2) * h * 0.025 - h * 0.02];
+    for (let j = 0; j < M - 1; j++) for (let i = 0; i < N; i++) for (let k = 0; k < 2; k++) {
+      const o = j % 2, q = k ? [pt(i + 1, j), pt(i + o, j + 1), pt(i + 1 + o, j + 1)] : [pt(i, j), pt(i + 1, j), pt(i + o, j + 1)];
+      const br = 0.05 + 0.2 * Math.pow(Math.abs(Math.sin(t * 0.35 + i * 0.9 + j * 1.4 + k)), 3);
+      x.fillStyle = `rgba(${[c1, c2, c3][(i + j * 2 + k) % 3]},${br})`; x.strokeStyle = "rgba(255,255,255,.05)";
+      x.beginPath(); q.forEach(([a, b], n) => (n ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); x.fill(); x.stroke();
+    }
+    const g = x.createRadialGradient(w / 2, h / 2, h * 0.1, w / 2, h / 2, h * 0.9);
+    g.addColorStop(0, "rgba(4,3,12,.72)"); g.addColorStop(1, "rgba(4,3,12,.1)");
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
   } else if (XP.id === "selva") {
     for (let i = 0; i < 4; i++) {
       const g = x.createRadialGradient(w * (0.15 + i * 0.25), h * (0.8 + Math.sin(t * 0.3 + i) * 0.1), 0, w * (0.15 + i * 0.25), h * 0.8, h * 0.6);

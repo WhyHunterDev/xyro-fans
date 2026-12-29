@@ -55,7 +55,10 @@ function pintar() {
   $("#v-vincular").hidden = E.vinculado;
   $("#v-app").hidden = !E.vinculado;
   $("#ver").textContent = E.version;
-  if (!E.vinculado) return;
+  if (!E.vinculado) {
+    if (!$("#p-entrar").hidden || !$("#p-jugador").hidden) pasoInicio();
+    return;
+  }
   const c = E.datos?.comunidad || E.comunidad || {};
   $("#com-nombre").textContent = c.nombre || "Mi comunidad";
   $("#com-slug").textContent = c.slug ? `/fans/${c.slug}` : "";
@@ -215,7 +218,35 @@ $("#i-codigo").addEventListener("input", (e) => {
 });
 
 // ---------- Entrar con Google y crear la comunidad ----------
-const pasoVin = (id) => ["p-entrar", "p-esperando", "p-crear"].forEach((p) => ($("#" + p).hidden = p !== id));
+const pasoVin = (id) => ["p-entrar", "p-esperando", "p-elegir", "p-jugador", "p-crear"].forEach((p) => ($("#" + p).hidden = p !== id));
+function pasoInicio() {
+  const j = E?.jugador;
+  pasoVin(j ? "p-jugador" : "p-entrar");
+  if (!j) return;
+  $("#ju-nombre").textContent = j.nombre;
+  const a = avatar(j.nombre, j.foto);
+  a.id = "ju-foto";
+  $("#ju-foto").replaceWith(a);
+}
+let entrando = null; // la cuenta de Google que acaba de entrar y aún no eligió
+$("#b-streamer").onclick = () => abrirCrear(entrando);
+$("#b-jugador").onclick = async (ev) => {
+  const b = ev.currentTarget;
+  $("#el-error").textContent = "";
+  b.disabled = true;
+  try {
+    E = await X.soyJugador();
+    pasoInicio();
+  } catch (e) {
+    $("#el-error").textContent = errTxt(e);
+  } finally {
+    b.disabled = false;
+  }
+};
+$("#b-ju-salir").onclick = async () => {
+  E = await X.salirJugador();
+  pasoInicio();
+};
 const subPaso = (n) => {
   ["c1", "c2", "c3"].forEach((c, i) => ($("#" + c).hidden = i !== n - 1));
   $$(".puntitos i").forEach((d, i) => d.classList.toggle("on", i < n));
@@ -289,7 +320,7 @@ function abrirCrear(c) {
   revisarSlug();
   setTimeout(() => $("#i-nombre").focus(), 50);
 }
-$("#b-google").onclick = async () => {
+const entrarGoogle = async () => {
   $("#vin-error").textContent = "";
   try {
     await X.entrarGoogle();
@@ -298,9 +329,11 @@ $("#b-google").onclick = async () => {
     $("#vin-error").textContent = errTxt(e);
   }
 };
+$("#b-google").onclick = entrarGoogle;
+$("#b-ju-crear").onclick = entrarGoogle;
 $("#b-cancelar-login").onclick = () => {
   X.cancelarLogin();
-  pasoVin("p-entrar");
+  pasoInicio();
 };
 $("#b-con-codigo").onclick = () => {
   $("#f-vincular").hidden = !$("#f-vincular").hidden;
@@ -367,7 +400,7 @@ $("#b-crear").onclick = async () => {
   }
 };
 X.on.cuenta((c) => {
-  if (!c) return pasoVin("p-entrar");
+  if (!c) return pasoInicio();
   if (c.error) {
     pasoVin("p-entrar");
     $("#vin-error").textContent = c.error;
@@ -380,7 +413,10 @@ X.on.cuenta((c) => {
     toast("¡Listo! Entraste y tu PC quedó vinculada.");
     return;
   }
-  abrirCrear(c);
+  entrando = c;
+  $("#el-nombre").textContent = (c.nombre || c.email || "").split(" ")[0];
+  $("#el-error").textContent = "";
+  pasoVin("p-elegir");
 });
 $("#b-ver-web").onclick = () => X.abrir(webUrl());
 

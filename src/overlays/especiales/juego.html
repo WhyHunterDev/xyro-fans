@@ -1,0 +1,385 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Juego de la comunidad · Xyro Club</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><script src="personaje.js"></script><script src="juego-isla.js"></script>
+<style>
+:root{color-scheme:dark;--tx:#f6f3fb;--sub:#bcb4cc;--ln:#ffffff1c;--s1:#18132a;--s2:#231b3a;--oro:#ffc53d;--rosa:#ff4d8d;--lila:#8b5cf6}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#0f0b1c;color:var(--tx);font:15px/1.4 system-ui,"Segoe UI",sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid #22d3ee;outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 392px;height:100%}
+#esc{position:relative;overflow:hidden;background:radial-gradient(70% 55% at 50% 62%,#4a3a9c,transparent),linear-gradient(180deg,#1a1440,#33256e 55%,#1b1440)}
+#esc canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#toca{position:absolute;inset:0;width:100%;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#toca:focus-visible{outline-offset:-6px}
+#arr{position:absolute;left:0;right:0;top:0;padding:14px 16px;display:grid;justify-items:center;gap:2px;pointer-events:none;text-align:center}
+#ch{font-weight:900;font-size:clamp(34px,5vw,56px);line-height:1.05;font-variant-numeric:tabular-nums;text-shadow:0 3px 0 #0006}
+#ch::before{content:"";display:inline-block;width:.62em;height:.62em;margin-right:.24em;background:var(--oro);clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%);vertical-align:.02em}
+#seg{color:#ddd5f5;font-weight:600}
+#nom{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);max-width:80%;min-height:44px;padding:0 16px;border-radius:999px;background:#120d22e0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ene{position:absolute;left:16px;right:16px;bottom:16px;max-width:420px;margin:auto;pointer-events:none}
+.bar{height:12px;border-radius:9px;background:#0007;overflow:hidden}.bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#22d3ee,#8b5cf6);transition:width .25s}
+#ene p{display:flex;justify-content:space-between;margin:0 2px 4px;font-size:13px;font-weight:700}
+.mas{position:absolute;pointer-events:none;font-weight:900;font-size:24px;color:#ffe08a;text-shadow:0 2px 0 #0008;animation:sube .8s ease-out forwards}
+@keyframes sube{to{transform:translate(var(--dx),-90px);opacity:0}}
+#car{position:absolute;inset:0;display:grid;place-items:center;color:var(--sub);pointer-events:none}
+#fie{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;padding:18px 30px;border-radius:24px;background:linear-gradient(135deg,#ff4d8d,#8b5cf6);font-weight:900;font-size:clamp(20px,2.6vw,30px);line-height:1.15;text-align:center;max-width:88%;transition:.35s cubic-bezier(.2,1.5,.4,1)}
+#fie.on{opacity:1;transform:translate(-50%,-50%)}
+#pan{display:flex;flex-direction:column;min-height:0;background:var(--s1);border-left:1px solid var(--ln)}
+#tab{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:12px 12px 0}
+#tab button{min-height:46px;border-radius:14px;font-weight:800;color:var(--sub)}#tab [aria-selected=true]{background:var(--s2);color:var(--tx);box-shadow:inset 0 -3px 0 var(--rosa)}
+#cue{flex:1;min-height:0;overflow:auto;padding:12px;display:grid;gap:10px;align-content:start}
+.maq{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:10px 12px;text-align:left;border-radius:18px;background:var(--s2);transition:transform .1s}
+.maq:active:not(:disabled),.bt:active:not(:disabled){transform:scale(.975)}
+.maq .ic{position:relative;width:52px;height:52px;border-radius:15px;display:grid;place-items:center;font-size:27px;background:#ffffff10}
+.maq b{display:block;font-size:16px}.maq small{color:var(--sub);font-size:13px}
+.maq .pr{padding:9px 13px;border-radius:12px;font-weight:900;background:var(--oro);color:#2b1c00;white-space:nowrap;text-align:center;min-width:76px}
+.maq:disabled{cursor:default}.maq:disabled .pr{background:#ffffff14;color:var(--sub)}.maq:disabled .ic{filter:grayscale(.7)}
+.niv{position:absolute;right:-6px;bottom:-6px;min-width:24px;padding:1px 6px;border-radius:9px;background:#0f0b1c;font-size:12px;font-weight:900;text-align:center}
+.hito{height:5px;margin-top:6px;border-radius:5px;background:#0006;overflow:hidden}.hito i{display:block;height:100%;background:var(--lila)}
+#cua{display:flex;align-items:center;gap:6px;color:var(--sub);font-weight:700;font-size:14px}#cua span{flex:1}
+#cua button{min-width:52px;min-height:44px;border-radius:12px;background:#ffffff0d;font-weight:800}#cua [aria-pressed=true]{background:#fff;color:#18132a}
+.sec{padding:14px;border-radius:18px;background:var(--s2);display:grid;gap:9px}
+.sec h2{margin:0;font-size:17px;line-height:1.25}.sec p{margin:0;color:var(--sub);font-size:14px}
+.sec .bar i{background:linear-gradient(90deg,var(--oro),#ff8a1f)}.sec .bar.c i{background:linear-gradient(90deg,var(--rosa),var(--lila))}
+.fila{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:14px}
+.bt{min-height:50px;padding:8px 18px;border-radius:15px;font-weight:900;font-size:16px;background:linear-gradient(135deg,#ff4d8d,#8b5cf6);transition:transform .1s}
+.bt.o{background:var(--oro);color:#2b1c00}.bt:disabled{background:#ffffff14;color:var(--sub);cursor:default}
+.top{list-style:none;margin:0;padding:0;display:grid;gap:7px}.top li{display:flex;align-items:center;gap:10px;font-weight:700}.top span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#ffffff18;overflow:hidden;flex:none}.top img{width:100%;height:100%;object-fit:cover}
+a{color:#8be4f5;font-weight:700}
+#avi{margin:0;padding:0 14px;color:#ffb4c6;font-weight:700;font-size:14px}#avi:not(:empty){padding:10px 14px}
+#inv{display:none;padding:12px 14px;gap:10px;align-items:center;background:linear-gradient(135deg,#3b1e5e,#23306b);font-weight:700}.demo #inv{display:flex}#inv span{flex:1;font-size:14px}
+#inv .bt{min-height:44px;font-size:15px;white-space:nowrap}
+dialog{border:0;border-radius:24px;padding:24px;width:min(92vw,400px);background:var(--s2);color:var(--tx);text-align:center}dialog::backdrop{background:#0a0716cc}
+dialog h2{margin:0 0 8px;font-size:23px;line-height:1.2}dialog p{margin:0 0 16px;color:var(--sub)}dialog .g{font-size:36px;font-weight:900;color:var(--oro);margin:0 0 16px}
+dialog input{width:100%;min-height:50px;padding:0 14px;border-radius:14px;border:1px solid var(--ln);background:var(--s1);margin-bottom:12px;font-weight:700}
+dialog .bt{width:100%}dialog .bt+.bt,dialog .li{margin-top:8px}.li{width:100%;min-height:44px;font-weight:700;color:var(--sub)}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,46fr) minmax(0,54fr)}#pan{border:0}#arr{padding:8px}#nom{bottom:46px;font-size:14px;min-height:36px}#ene{bottom:9px}#tab{padding-top:8px}}
+@media(prefers-reduced-motion:reduce){.mas{animation-duration:.01s}#fie{transition:none}}
+</style></head><body><main>
+<div id="esc"><canvas id="c"></canvas><button id="toca" type="button"></button><div id="car" role="status"></div>
+<div id="arr"><div id="ch">0</div><div id="seg"></div></div>
+<button id="nom" type="button" hidden></button><div id="ene"><p><span></span><span></span></p><div class="bar"><i></i></div></div><div id="fie" role="status"></div></div>
+<div id="pan"><div id="inv"><span></span><button class="bt" type="button"></button></div><div id="tab" role="tablist"></div><p id="avi" role="status"></p><div id="cue"></div></div></main>
+<dialog id="dlg"></dialog>
+<script>
+"use strict";
+// El juego de cada comunidad. No habla con el servidor: le pide a la página que lo contiene con postMessage
+// ({ jg, accion, datos }) y ella llama a fans_juego. ?demo=1 = de prueba, todo queda en esta pantalla.
+const q = new URLSearchParams(location.search), $ = (i) => document.getElementById(i);
+const lang = ["es", "en", "pt"].includes(q.get("l")) ? q.get("l") : "es", demo = q.has("demo"), club = (q.get("n") || "").slice(0, 40);
+document.documentElement.lang = lang;
+if (demo) document.body.className = "demo";
+// Copia de fans_juego_reglas() (supabase/fans-juego.sql). El servidor manda; esto es para enseñar precios y para la prueba.
+const R = {"costo":[15,120,1300,14000,160000,2000000],"prod":[0.2,1.2,9,55,300,1800],"sube":1.15,"doble":25,"max":300,"energia":300,"recarga":3,"horas":8,"renacer":500000,"renacer_x":5,"mult":0.5,"obras":[[15,50],[40,100],[100,200],[200,300],[400,500],[700,700],[1100,900],[1600,1250]],"dia":5,"cohete":15,"fragmentos":2};
+const T = {
+  es: { cargando: "Cargando la isla…", error: "No se pudo cargar. Revisa tu conexión y vuelve a entrar.", tocar: "Toca a tu personaje para ganar chispas", seg: "# por segundo", ene: "Energía", tabs: ["Mis máquinas", "Comunidad"],
+    maq: ["Micrófono", "Cámara", "Aro de luz", "PC gamer", "Robot editor", "Satélite"], da: "+#/s", hito: "x2 en nv. #", comprar: "Comprar", max: "Máx.", tope: "Al máximo",
+    ren: "Renacer", renP: "Empiezas de cero, pero ganas +50 % para siempre. Hoy tienes x#.", renF: "Te falta ganar # chispas.", renB: "Renacer y ganar x#", renS: "¿Renacer ahora?", renC: "Pierdes tus chispas y máquinas. Las obras de la comunidad se quedan.", si: "Sí, renacer", no: "Todavía no",
+    obra: ["Fogata", "Banderines", "Jardín", "Estatua dorada", "Fuente", "Antena", "Escenario", "Portal"], cons: "Obra: #", obraP: "Al terminarla, la comunidad gana # puntos para su fondo.", todas: "¡La isla está completa!", todasP: "Los ladrillos siguen llenando el cohete de cada semana.",
+    lad: "Ladrillos", poner: "Poner ladrillo · #", hoyQ: "Hoy te quedan #.", hoyN: "Ya pusiste tus ladrillos de hoy. Vuelve mañana.", coh: "Cohete de la semana", cohP: "Si lo llenan entre 3 fans o más, la comunidad gana # fragmentos para su impulso.", cohL: "¡Ya despegó! El lunes empieza otro.", cohC: "Conecta tu TikTok, Twitch o Kick para que tus ladrillos sumen al cohete.", cohD: "Tus ladrillos levantan la obra, pero al cohete lo llenan tus fans.", con: "Conectar cuenta",
+    top: "Quién construyó más esta semana", topN: "Nadie ha puesto ladrillos esta semana. ¡Sé el primero!", nom: "Ponle nombre", nomT: "Tu personaje", nomP: "Así se verá en tu isla.", gua: "Guardar nombre", ves: "Cambiar ropa", cer: "Cerrar", volv: "¡Volviste!", volvP: "Tus máquinas trabajaron # sin ti.", rec: "Seguir jugando", h: "# h", min: "# min",
+    fObra: "¡Obra lista: #!", fCoh: "¡Despegó el cohete!", fRen: "¡Renaciste! Ahora ganas x#", fDos: "¡#: el doble!", inv: "Estás probando. Únete para guardar tu avance y ayudar a #.", invB: "Unirme", mal: "No se guardó. Revisa tu conexión.", falta: "Te faltan chispas" },
+  en: { cargando: "Loading the island…", error: "It could not load. Check your connection and come back.", tocar: "Tap your character to earn sparks", seg: "# per second", ene: "Energy", tabs: ["My machines", "Community"],
+    maq: ["Microphone", "Camera", "Ring light", "Gaming PC", "Editor robot", "Satellite"], da: "+#/s", hito: "x2 at lv. #", comprar: "Buy", max: "Max", tope: "Maxed out",
+    ren: "Rebirth", renP: "You start over, but earn +50% forever. You are at x#.", renF: "Earn # more sparks first.", renB: "Rebirth and earn x#", renS: "Rebirth now?", renC: "You lose your sparks and machines. Community builds stay.", si: "Yes, rebirth", no: "Not yet",
+    obra: ["Campfire", "Pennants", "Garden", "Golden statue", "Fountain", "Antenna", "Stage", "Portal"], cons: "Building: #", obraP: "When finished, the community earns # points for its fund.", todas: "The island is complete!", todasP: "Bricks keep filling the weekly rocket.",
+    lad: "Bricks", poner: "Place brick · #", hoyQ: "You have # left today.", hoyN: "You placed all of today's bricks. Come back tomorrow.", coh: "Weekly rocket", cohP: "If 3 or more fans fill it, the community earns # shards for its boost.", cohL: "It took off! A new one starts on Monday.", cohC: "Connect your TikTok, Twitch or Kick so your bricks count for the rocket.", cohD: "Your bricks raise the build, but your fans fill the rocket.", con: "Connect account",
+    top: "Top builders this week", topN: "No bricks yet this week. Be the first!", nom: "Name it", nomT: "Your character", nomP: "This is how it shows on your island.", gua: "Save name", ves: "Change clothes", cer: "Close", volv: "Welcome back!", volvP: "Your machines worked # without you.", rec: "Keep playing", h: "# h", min: "# min",
+    fObra: "# finished!", fCoh: "The rocket took off!", fRen: "Reborn! You now earn x#", fDos: "#: doubled!", inv: "This is a trial. Join to save your progress and help #.", invB: "Join", mal: "Not saved. Check your connection.", falta: "Not enough sparks" },
+  pt: { cargando: "Carregando a ilha…", error: "Não foi possível carregar. Verifique sua conexão e volte.", tocar: "Toque no seu personagem para ganhar faíscas", seg: "# por segundo", ene: "Energia", tabs: ["Minhas máquinas", "Comunidade"],
+    maq: ["Microfone", "Câmera", "Ring light", "PC gamer", "Robô editor", "Satélite"], da: "+#/s", hito: "x2 no nv. #", comprar: "Comprar", max: "Máx.", tope: "No máximo",
+    ren: "Renascer", renP: "Você começa do zero, mas ganha +50 % para sempre. Agora você tem x#.", renF: "Faltam # faíscas.", renB: "Renascer e ganhar x#", renS: "Renascer agora?", renC: "Você perde faíscas e máquinas. As obras da comunidade ficam.", si: "Sim, renascer", no: "Ainda não",
+    obra: ["Fogueira", "Bandeirinhas", "Jardim", "Estátua dourada", "Fonte", "Antena", "Palco", "Portal"], cons: "Obra: #", obraP: "Ao terminar, a comunidade ganha # pontos para o fundo.", todas: "A ilha está completa!", todasP: "Os tijolos continuam enchendo o foguete da semana.",
+    lad: "Tijolos", poner: "Colocar tijolo · #", hoyQ: "Hoje restam #.", hoyN: "Você já colocou os tijolos de hoje. Volte amanhã.", coh: "Foguete da semana", cohP: "Se 3 fãs ou mais encherem, a comunidade ganha # fragmentos para o impulso.", cohL: "Já decolou! Na segunda começa outro.", cohC: "Conecte seu TikTok, Twitch ou Kick para seus tijolos contarem no foguete.", cohD: "Seus tijolos levantam a obra, mas quem enche o foguete são seus fãs.", con: "Conectar conta",
+    top: "Quem mais construiu nesta semana", topN: "Ninguém colocou tijolos nesta semana. Seja o primeiro!", nom: "Dê um nome", nomT: "Seu personagem", nomP: "É assim que aparece na sua ilha.", gua: "Salvar nome", ves: "Trocar roupa", cer: "Fechar", volv: "Você voltou!", volvP: "Suas máquinas trabalharam # sem você.", rec: "Continuar jogando", h: "# h", min: "# min",
+    fObra: "Obra pronta: #!", fCoh: "O foguete decolou!", fRen: "Renasceu! Agora ganha x#", fDos: "#: o dobro!", inv: "Você está testando. Entre para salvar e ajudar #.", invB: "Entrar", mal: "Não foi salvo. Verifique sua conexão.", falta: "Faltam faíscas" },
+}[lang];
+const ICO = ["🎙️", "📷", "💡", "🖥️", "🤖", "📡"];
+const loc = lang === "en" ? "en-US" : lang === "pt" ? "pt-BR" : "es-PE", con = (t, x) => t.replace("#", x);
+function num(x, dec) {
+  if (x < 1000) return x.toLocaleString(loc, { maximumFractionDigits: dec && x < 100 ? 1 : 0 });
+  const s = ["K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp"], i = Math.min(s.length, Math.floor(Math.log10(x) / 3 + 1e-9)), v = x / 1000 ** i;
+  return (Math.floor(v * 100) / 100).toLocaleString(loc, { maximumFractionDigits: v < 10 ? 2 : v < 100 ? 1 : 0 }) + s[i - 1];
+}
+
+// ---------- reglas
+const multi = (e) => 1 + R.mult * e.renacer;
+const una = (i, n) => R.prod[i] * n * 2 ** Math.floor(n / R.doble);
+const prod = (e) => e.maquinas.reduce((s, n, i) => s + una(i, n), 0) * multi(e);
+const costo = (i, hay, n) => (R.costo[i] * R.sube ** hay * (R.sube ** n - 1)) / (R.sube - 1);
+const meta = (e) => R.renacer * R.renacer_x ** e.renacer;
+const topeDia = (e) => R.dia + Math.min(e.renacer, R.dia);
+const ladrillo = (e) => Math.max(100, prod(e) * 600);
+function caben(i, e) {
+  let n = 0;
+  while (n < 100 && e.maquinas[i] + n < R.max && costo(i, e.maquinas[i], n + 1) <= e.chispas) n++;
+  return n;
+}
+
+// ---------- hablar con la página
+let sig = 0;
+const espera = new Map();
+addEventListener("message", (ev) => {
+  if (ev.source !== parent) return;
+  if (ev.data?.look) return void P3?.vestir(ev.data.look);
+  if (!espera.has(ev.data?.jg)) return;
+  const [ok, no] = espera.get(ev.data.jg);
+  espera.delete(ev.data.jg);
+  ev.data.datos ? ok(ev.data.datos) : no(new Error(ev.data.error || ""));
+});
+const pedir = (accion, datos = {}) => new Promise((ok, no) => {
+  const id = ++sig;
+  espera.set(id, [ok, no]);
+  parent.postMessage({ jg: id, accion, datos }, "*");
+  setTimeout(() => espera.delete(id) && no(new Error("")), 20000);
+});
+
+// ---------- estado
+const BASE = { piel: "#eab793", ojos: "#2a8fd8", puesto: { pelo: { id: "pelo_puntas", c1: "#4a2c1c" }, torso: { id: "torso_sudadera", c1: "#12a9c4" }, piernas: { id: "piernas_jogger", c1: "#2a2d42" }, pies: { id: "pies_zapatillas", c1: "#f3f1ec" } } };
+let E = null, P3 = null, clics = 0, ocupado = false, tab = 0, cuantos = 1, antes = 0, guardado = 0;
+function recibe(n) {
+  const o = E;
+  E = n;
+  // Los toques hechos mientras respondía el servidor todavía no están en su cuenta.
+  const c = Math.min(clics, Math.floor(E.energia));
+  E.chispas += c * porToque(); E.ganado += c * porToque(); E.energia -= c;
+  if (!o || JSON.stringify(o.look) !== JSON.stringify(E.look)) P3?.vestir(E.look || BASE);
+  isla();
+  pintar();
+}
+const isla = () => ISLA.poner({ obras: E.com.obras, maquinas: E.maquinas, cohete: E.com.cohete.van / E.com.cohete.meta, lanzado: E.com.cohete.lanzado });
+const porToque = () => multi(E) + 0.5 * prod(E);
+
+// En la prueba, la misma cuenta que hace el servidor, sin guardar nada.
+function local(accion, d) {
+  const e = structuredClone(E);
+  if (accion === "comprar") {
+    const c = costo(d.maquina - 1, e.maquinas[d.maquina - 1], d.n);
+    if (e.chispas < c) throw new Error(T.falta);
+    e.chispas -= c;
+    e.maquinas[d.maquina - 1] += d.n;
+  } else if (accion === "renacer") Object.assign(e, { renacer: e.renacer + 1, chispas: 0, ganado: 0, maquinas: [0, 0, 0, 0, 0, 0], energia: R.energia });
+  else if (accion === "ladrillo") {
+    const c = ladrillo(e);
+    if (e.chispas < c) throw new Error(T.falta);
+    e.chispas -= c;
+    e.hoy++;
+    e.com.cohete.van = Math.min(e.com.cohete.meta, e.com.cohete.van + 1);
+    if (e.com.cohete.van === e.com.cohete.meta && !e.com.cohete.lanzado) e.com.cohete.lanzado = e.cohete = true;
+    if (R.obras[e.com.obras] && ++e.com.ladrillos >= R.obras[e.com.obras][0]) { e.com.obras++; e.com.ladrillos = 0; e.obra = e.com.obras; }
+  } else if (accion === "apodo") e.apodo = d.apodo;
+  return e;
+}
+// De a un pedido: lo que toca la persona espera su turno (hasta 3); el guardado automático se salta si hay otro en marcha.
+let turno = Promise.resolve(), fila3 = 0;
+function hacer(accion, d) {
+  if (!E || (ocupado && accion === "leer") || fila3 > 2) return Promise.resolve(false);
+  fila3++;
+  return (turno = turno.then(() => enviar(accion, d)).finally(() => fila3--));
+}
+async function enviar(accion, d = {}) {
+  ocupado = true;
+  $("avi").textContent = "";
+  const mandados = clics;
+  try {
+    let r;
+    if (demo) { clics = 0; r = local(accion, d); }
+    else { clics = 0; r = await pedir(accion, { ...d, clics: mandados }); }
+    guardado = Date.now();
+    recibe(r);
+    if (r.obra) fiesta(con(T.fObra, T.obra[r.obra - 1]));
+    if (r.cohete) { ISLA.despegar(); setTimeout(() => fiesta(T.fCoh), r.obra ? 2600 : 0); }
+    if (accion === "renacer") fiesta(con(T.fRen, multi(E)));
+    return true;
+  } catch (x) {
+    // Si no llegó, los toques se mandan la próxima vez.
+    if (!demo) clics += mandados;
+    $("avi").textContent = x.message || T.mal;
+    return false;
+  } finally {
+    ocupado = false;
+    pintar();
+  }
+}
+
+// ---------- pantalla
+const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
+const btn = (c, x, f) => { const b = el("button", c, x); b.type = "button"; b.onclick = f; return b; };
+const barra = (k, c = "") => { const b = el("div", "bar " + c), i = el("i"); i.style.width = Math.min(100, k * 100) + "%"; b.append(i); return b; };
+const fila = (a, b) => { const d = el("div", "fila"); d.append(el("span", "", a), el("span", "", b)); return d; };
+let finFiesta = 0;
+function fiesta(t) {
+  const f = $("fie");
+  f.textContent = t;
+  f.classList.add("on");
+  P3?.clip("celebrar", 3);
+  clearTimeout(finFiesta);
+  finFiesta = setTimeout(() => f.classList.remove("on"), 2600);
+}
+const cuanto = (i) => (cuantos === "max" ? Math.max(1, caben(i, E)) : Math.min(cuantos, Math.max(1, R.max - E.maquinas[i])));
+function maquinas(cue) {
+  const s = el("div");
+  s.id = "cua";
+  s.append(el("span", "", T.comprar));
+  for (const n of [1, 10, "max"]) { const b = btn("", n === "max" ? T.max : "x" + n, () => { cuantos = n; pintar(); }); b.setAttribute("aria-pressed", n === cuantos); s.append(b); }
+  cue.append(s);
+  E.maquinas.forEach((hay, i) => {
+    if (i && !hay && !E.maquinas[i - 1]) return; // se descubren de a una
+    const n = cuanto(i), lleno = hay >= R.max, b = btn("maq", null, async () => {
+      const va = Math.floor(E.maquinas[i] / R.doble);
+      if ((await hacer("comprar", { maquina: i + 1, n: cuanto(i) })) && Math.floor(E.maquinas[i] / R.doble) > va) fiesta(con(T.fDos, T.maq[i]));
+    });
+    b.dataset.i = i;
+    const ic = el("span", "ic", ICO[i]);
+    if (hay) ic.append(el("span", "niv", hay));
+    const t = el("span"), sig2 = (Math.floor(hay / R.doble) + 1) * R.doble;
+    t.append(el("b", "", T.maq[i]), el("small", "", con(T.da, num((una(i, hay + (lleno ? 0 : n)) - (lleno ? 0 : una(i, hay))) * multi(E), true)) + (hay && !lleno ? " · " + con(T.hito, sig2) : "")));
+    if (hay && !lleno) { const h = el("div", "hito"), x = el("i"); x.style.width = ((hay % R.doble) / R.doble) * 100 + "%"; h.append(x); t.append(h); }
+    b.append(ic, t, el("span", "pr", lleno ? T.tope : (n > 1 ? n + "× " : "") + num(costo(i, hay, n))));
+    cue.append(b);
+  });
+  const r = el("section", "sec"), falta = meta(E) - E.ganado;
+  r.append(el("h2", "", T.ren), el("p", "", con(T.renP, multi(E))), barra(E.ganado / meta(E)));
+  const a = btn("bt", falta > 0 ? con(T.renF, num(falta)) : con(T.renB, multi(E) + R.mult), () => {
+    abrir([el("h2", "", T.renS), el("p", "", T.renC), btn("bt", T.si, () => { $("dlg").close(); hacer("renacer"); }), btn("li", T.no, () => $("dlg").close())]);
+  });
+  a.id = "ren";
+  r.append(a);
+  cue.append(r);
+}
+function comunidad(cue) {
+  const c = E.com, o = R.obras[c.obras], s = el("section", "sec");
+  if (o) s.append(el("h2", "", con(T.cons, T.obra[c.obras])), el("p", "", con(T.obraP, num(o[1]))), barra(c.ladrillos / o[0]), fila(T.lad, `${num(c.ladrillos)} / ${num(o[0])}`));
+  else s.append(el("h2", "", T.todas), el("p", "", T.todasP));
+  const quedan = topeDia(E) - E.hoy, b = btn("bt o", con(T.poner, num(ladrillo(E))), () => hacer("ladrillo"));
+  b.id = "lad";
+  s.append(b, el("p", "", quedan > 0 ? con(T.hoyQ, quedan) : T.hoyN));
+  const h = el("section", "sec");
+  h.append(el("h2", "", T.coh));
+  if (c.cohete.lanzado) h.append(el("p", "", T.cohL));
+  else {
+    h.append(el("p", "", con(T.cohP, R.fragmentos)), barra(c.cohete.van / c.cohete.meta, "c"), fila(T.lad, `${num(c.cohete.van)} / ${num(c.cohete.meta)}`));
+    if (!demo && E.dueno) h.append(el("p", "", T.cohD));
+    else if (!demo && !E.cuenta) { const p = el("p", "", T.cohC + " "), a = el("a", "", T.con); a.href = "/fans/yo"; a.target = "_top"; p.append(a); h.append(p); }
+  }
+  const t = el("section", "sec");
+  t.append(el("h2", "", T.top));
+  if (!c.top.length) t.append(el("p", "", T.topN));
+  else {
+    const l = el("ol", "top");
+    for (const x of c.top) {
+      const li = el("li"), av = el("span", "av", x.foto ? null : (x.alias || "?").slice(0, 1).toUpperCase());
+      if (/^https:\/\//.test(x.foto || "")) { const i = new Image(); i.referrerPolicy = "no-referrer"; i.alt = ""; i.src = x.foto; av.append(i); }
+      li.append(av, el("span", "", x.alias), el("span", "", `${num(x.n)} 🧱`));
+      l.append(li);
+    }
+    t.append(l);
+  }
+  cue.append(s, h, t);
+}
+// Si se rehace la lista con el dedo encima, ese toque se pierde: se espera a que lo suelte.
+let dedo = false, falta1 = false;
+$("cue").addEventListener("pointerdown", () => (dedo = true));
+for (const f of ["pointerup", "pointercancel"]) addEventListener(f, () => setTimeout(() => { dedo = false; if (falta1) pintar(); }, 60));
+function pintar() {
+  if (!E) return;
+  falta1 = dedo;
+  if (dedo) return void vivos();
+  const cue = $("cue"), y = cue.scrollTop, foco = document.activeElement, id = foco?.dataset?.i ?? foco?.id;
+  $("tab").replaceChildren(...T.tabs.map((x, i) => { const b = btn("", x, () => { tab = i; $("cue").scrollTop = 0; pintar(); }); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", i === tab); b.id = "tab" + i; return b; }));
+  cue.replaceChildren();
+  (tab ? comunidad : maquinas)(cue);
+  cue.scrollTop = y;
+  // Al volver a pintar, el teclado sigue en el mismo botón.
+  if (id && document.activeElement === document.body) (cue.querySelector(`[data-i="${CSS.escape(id)}"]`) || $(id))?.focus({ preventScroll: true });
+  $("nom").hidden = false;
+  $("nom").textContent = E.apodo || "✏️ " + T.nom;
+  vivos();
+}
+// Lo que cambia solo, sin rehacer la lista: contador, energía y qué botones ya alcanzan.
+function vivos() {
+  $("ch").textContent = num(Math.floor(E.chispas));
+  $("seg").textContent = E.maquinas.some((x) => x) ? con(T.seg, num(prod(E), true)) : T.tocar;
+  const p = $("ene").querySelectorAll("p span");
+  p[0].textContent = T.ene;
+  p[1].textContent = `${Math.floor(E.energia)} / ${R.energia}`;
+  $("ene").querySelector("i").style.width = (E.energia / R.energia) * 100 + "%";
+  for (const b of $("cue").querySelectorAll(".maq")) { const i = +b.dataset.i; b.disabled = E.maquinas[i] >= R.max || costo(i, E.maquinas[i], cuantos === "max" ? 1 : cuanto(i)) > E.chispas; }
+  const l = $("lad"), r = $("ren");
+  if (l) l.disabled = E.hoy >= topeDia(E) || E.chispas < ladrillo(E);
+  if (r) { const f = meta(E) - E.ganado; r.disabled = f > 0; r.textContent = f > 0 ? con(T.renF, num(f)) : con(T.renB, multi(E) + R.mult); }
+}
+function abrir(hijos) { const d = $("dlg"); d.replaceChildren(...hijos); if (!d.open) d.showModal(); }
+
+$("toca").setAttribute("aria-label", T.tocar);
+let gesto = 0, lleva = 0;
+$("toca").onclick = (e) => {
+  if (!E || E.energia < 1) return;
+  const v = porToque();
+  clics++;
+  E.energia--;
+  E.chispas += v;
+  E.ganado += v;
+  ISLA.golpe();
+  if (++lleva % 20 === 0 && Date.now() - gesto > 4000) { gesto = Date.now(); P3?.clip(["celebrar", "bailar", "saludo"][(lleva / 20) % 3], 2.5); }
+  vivos();
+  const c = $("esc"), b = c.getBoundingClientRect();
+  if (c.querySelectorAll(".mas").length > 12) return;
+  const m = el("span", "mas", "+" + num(v, true));
+  m.style.left = (e.clientX ? e.clientX - b.left : b.width / 2) - 14 + "px";
+  m.style.top = (e.clientY ? e.clientY - b.top : b.height / 2) - 30 + "px";
+  m.style.setProperty("--dx", Math.random() * 60 - 30 + "px");
+  m.onanimationend = () => m.remove();
+  c.append(m);
+};
+$("nom").onclick = () => {
+  const i = el("input"), f = el("form");
+  i.maxLength = 20; i.minLength = 2; i.required = true; i.value = E.apodo || ""; i.setAttribute("aria-label", T.nomT); i.autocomplete = "off";
+  const g = el("button", "bt", T.gua);
+  f.append(i, g);
+  f.onsubmit = (e) => { e.preventDefault(); $("dlg").close(); hacer("apodo", { apodo: i.value.trim() }); };
+  const h = [el("h2", "", T.nomT), el("p", "", T.nomP), f];
+  if (!demo) h.push(btn("li", T.ves, () => { $("dlg").close(); parent.postMessage({ jgv: 1 }, "*"); }));
+  h.push(btn("li", T.cer, () => $("dlg").close()));
+  abrir(h);
+};
+$("inv").querySelector("span").textContent = con(T.inv, club || T.tabs[1]);
+$("inv").querySelector("button").textContent = T.invB;
+$("inv").querySelector("button").onclick = () => parent.postMessage({ jgu: 1 }, "*");
+
+// Reloj: la pantalla suma lo mismo que sumará el servidor.
+setInterval(() => {
+  const t = performance.now(), s = antes ? (t - antes) / 1000 : 0;
+  antes = t;
+  if (!E) return;
+  const g = prod(E) * Math.min(s, R.horas * 3600);
+  E.chispas += g;
+  E.ganado += g;
+  E.energia = Math.min(R.energia, E.energia + s / R.recarga);
+  vivos();
+  // Guarda los toques cada 12 s; sin toques, solo refresca a la comunidad cada 90 s y con la pantalla a la vista.
+  if (!demo && !document.hidden && !$("dlg").open && Date.now() - guardado > (clics ? 12000 : 90000)) { guardado = Date.now(); hacer("leer"); }
+}, 200);
+document.addEventListener("visibilitychange", () => { if (!demo && E && (clics || !document.hidden)) hacer("leer"); });
+
+(async () => {
+  $("car").textContent = T.cargando;
+  PERSONAJE.crear($("c"), { mundo: ISLA.mundo, nitidez: 1.5 }).then((p) => { P3 = p; return p.vestir(E?.look || BASE); }).then(() => { if (E) $("car").textContent = ""; }, () => ($("car").textContent = T.error));
+  try {
+    const NADA = { obras: 0, ladrillos: 0, cohete: { meta: 45, van: 0, lanzado: false }, top: [] };
+    const r = demo
+      ? { chispas: 0, ganado: 0, maquinas: [0, 0, 0, 0, 0, 0], renacer: 0, energia: R.energia, hoy: 0, apodo: null, look: BASE, com: (parent !== window && (await pedir("publico").catch(() => null))) || NADA }
+      : await pedir("leer");
+    guardado = Date.now();
+    recibe(r);
+    if (P3) $("car").textContent = "";
+    if (r.lejos) {
+      const m = Math.max(1, Math.round(r.lejos.seg / 60));
+      abrir([el("h2", "", T.volv), el("p", "", con(T.volvP, m >= 60 ? con(T.h, num(m / 60, true)) : con(T.min, m))), el("p", "g", "+" + num(r.lejos.gana)), btn("bt", T.rec, () => $("dlg").close())]);
+    }
+  } catch (x) {
+    $("car").textContent = x.message || T.error;
+  }
+})();
+</script></body></html>

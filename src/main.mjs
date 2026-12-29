@@ -13,7 +13,8 @@ import { Mision } from "./lib/mision.mjs";
 import { Moderador, limpiarMod, rellenar } from "./lib/moderar.mjs";
 import { BotMod } from "./lib/botmod.mjs";
 import { OverlayServer } from "./lib/overlay.mjs";
-import { Cuenta, SLUG_RE } from "./lib/cuenta.mjs";
+import { Cuenta, SLUG_RE, rpcJugador } from "./lib/cuenta.mjs";
+import { Isla, BASE as ISLA_BASE } from "./lib/isla.mjs";
 import { PERFIL, URL_PERFIL, normal, nuevoCodigo, perfilKick, perfilTwitch } from "./lib/perfiles.mjs";
 import { TikTok } from "./conectores/tiktok.mjs";
 import { Twitch } from "./conectores/twitch.mjs";
@@ -204,6 +205,55 @@ function limpiarEscena(e) {
 const enviarUI = (canal, payload) => {
   if (win && !win.isDestroyed()) win.webContents.send(canal, payload);
 };
+
+// ---------- Xyro Royal (el juego) ----------
+// Va en la carpeta local, no en la de datos: pesa y no debe viajar con el perfil de Windows.
+const isla = new Isla({
+  dir: path.join(process.env.LOCALAPPDATA || app.getPath("userData"), "Xyro Royal"),
+  base: (!app.isPackaged && process.env.XYRO_ISLA_URL) || ISLA_BASE,
+  fetch: (url, o) => net.fetch(url, o),
+  avisar: (s) => enviarUI("isla", s),
+  // El juego escucha los regalos del live en este puerto (solo dentro de esta PC)
+  args: () => (overlay?.puerto ? ["-xyro", String(overlay.puerto)] : []),
+  pase: async () => ({ XYRO_JUGADOR: await paseJugador() }),
+});
+
+// ---------- Cuenta del jugador ----------
+// Para jugar hace falta cuenta, con o sin comunidad. El pase (xj_...) solo sirve para el juego y va cifrado en esta PC.
+const equipoPc = () => `${os.hostname()}`.slice(0, 60);
+const jugador = () => {
+  const j = config.getSecreto("jugador");
+  return j?.token ? j : null;
+};
+function guardarJugador(r) {
+  const foto = /^https:\/\//.test(r.foto || "") ? r.foto : null;
+  config.setSecreto("jugador", { token: r.token, nombre: String(r.nombre || "Jugador").slice(0, 30), foto });
+}
+async function salirJugador() {
+  const j = jugador();
+  config.setSecreto("jugador", null);
+  if (j) await rpcJugador("fans_jugador_salir", { p_token: j.token }).catch(() => {});
+}
+async function paseJugador() {
+  const sinRed = () => new Error("No hay conexión con Xyro Club. Revisa tu internet y prueba otra vez.");
+  const j = jugador();
+  if (j) {
+    const e = await rpcJugador("fans_royal", { p_token: j.token, p_accion: "leer" }).catch(() => {
+      throw sinRed();
+    });
+    if (e?.ok) return j.token;
+    config.setSecreto("jugador", null); // se cerró desde otra PC
+  }
+  // El creador ya vinculado juega con su propia cuenta, sin entrar otra vez
+  if (config.token) {
+    const r = await rpcJugador("fans_jugador_desde_app", { p_token: config.token, p_equipo: equipoPc() }).catch(() => {
+      throw sinRed();
+    });
+    if (r?.token) return guardarJugador(r), r.token;
+  }
+  if (j) enviarUI("estado", estadoApp());
+  throw new Error("Entra con tu cuenta de Xyro Club para jugar.");
+}
 
 // ---------- Leer webs públicas (perfiles, estado del live) ----------
 // Primero con la red de Electron; si Cloudflare pide navegador real, con una ventana oculta.
@@ -586,6 +636,7 @@ function estadoApp() {
   return {
     version: VERSION,
     vinculado: !!config.token,
+    jugador: jugador() && { nombre: jugador().nombre, foto: jugador().foto },
     comunidad: config.get("comunidad"),
     servidor: config.servidor,
     canales: config.get("canales", {}),
@@ -618,6 +669,7 @@ let fotoPendiente = null; // Buffer JPEG elegido por el creador
 
 // Borra todo lo de la comunidad anterior (canales, verificados, actividad) para que otra cuenta no lo vea.
 async function limpiarComunidad() {
+  await salirJugador(); // otra cuenta no debe jugar con el personaje de esta
   await Promise.all(Object.values(conectores).map((c) => c.desconectar()));
   for (const k of ["canales", "verificados", "codigosVerif", "canalesOficiales", "comunidad", "guia"]) config.set(k, null);
   motor.cola.length = 0;
@@ -710,6 +762,20 @@ function registrarIpcCuenta() {
   });
   ipcMain.handle("cancelarLogin", () => {
     loginPendiente = null;
+  });
+  // Espectadores: entran solo para jugar, sin crear comunidad
+  ipcMain.handle("soyJugador", async () => {
+    if (!cuenta?.valida) throw new Error("Tu sesión venció. Vuelve a entrar con Google.");
+    const r = await cuenta.entrarJugador(equipoPc());
+    if (!r?.token) throw new Error("No se pudo entrar. Intenta otra vez.");
+    await salirJugador();
+    guardarJugador(r);
+    cuenta = null;
+    return estadoApp();
+  });
+  ipcMain.handle("salirJugador", async () => {
+    await salirJugador();
+    return estadoApp();
   });
   ipcMain.handle("slugLibre", async (_e, slug) => {
     if (!cuenta) throw new Error("Vuelve a entrar con Google.");
@@ -927,6 +993,15 @@ function registrarIpc() {
   });
   ipcMain.handle("abrir", (_e, url) => {
     if (/^https:\/\//i.test(url) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//i.test(url)) shell.openExternal(url);
+  });
+  ipcMain.handle("isla", async (_e, a) => {
+    if (a === "estado") return isla.estado();
+    if (a === "consultar") return isla.consultar();
+    if (a === "instalar") return isla.instalar();
+    if (a === "jugar") return isla.jugar();
+    if (a === "quitar") return isla.quitar();
+    if (a === "cancelar") return isla.cancelar(), isla.estado();
+    throw new Error("Acción desconocida");
   });
   ipcMain.handle("copiar", (_e, txt) => clipboard.writeText(String(txt)));
   ipcMain.handle("instalar", () => autoUpdater.quitAndInstall(true, true)); // sin ventanas ni permisos de administrador, y se vuelve a abrir

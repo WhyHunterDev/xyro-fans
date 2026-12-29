@@ -10,6 +10,10 @@
     oro: { nombre: "Obsidiana Dorada", c1: "#f3e5ab", c2: "#d4af37", c3: "#6b5310", fondo: "#0b0a0d", part: "polvo", letra: '"Segoe UI Variable","Segoe UI",sans-serif', titulo: '"Georgia","Times New Roman",serif', icono: "👑" },
     astral: { nombre: "Eclipse Astral", c1: "#ff9e44", c2: "#a855f7", c3: "#3b0764", fondo: "#090517", part: "estrellas", letra: '"Segoe UI Variable","Segoe UI",sans-serif', titulo: '"Bahnschrift","Arial Black",sans-serif', icono: "🌙" },
     mecha: { nombre: "Mecha Carbono", c1: "#ff5500", c2: "#94a3b8", c3: "#1f2937", fondo: "#111318", part: "chispas", letra: '"Bahnschrift","Segoe UI",sans-serif', titulo: '"Bahnschrift","Arial Black",sans-serif', icono: "⚙️" },
+    // Exclusivos de Comunidad Pro (pro: true). «marca» usa los colores y el logo de cada comunidad.
+    trono: { pro: true, nombre: "Trono Estelar", c1: "#ffe7a3", c2: "#8b5cff", c3: "#2e1065", fondo: "#07051a", part: "estrellas", letra: '"Segoe UI Variable","Segoe UI",sans-serif', titulo: '"Georgia","Times New Roman",serif', icono: "👑" },
+    prisma: { pro: true, nombre: "Prisma Vivo", c1: "#9ff5ff", c2: "#ff8be0", c3: "#6d5bff", fondo: "#080714", part: "prismas", letra: '"Segoe UI Variable","Segoe UI",sans-serif', titulo: '"Bahnschrift","Arial Black",sans-serif', icono: "💎" },
+    marca: { pro: true, nombre: "Tu marca", c1: "#ff4d8d", c2: "#7c5cff", c3: "#1e1b4b", fondo: "#08060f", part: "prismas", letra: '"Segoe UI Variable","Segoe UI",sans-serif', titulo: '"Bahnschrift","Arial Black",sans-serif', icono: "⭐" },
     selva: { nombre: "Selva Bioluminiscente", c1: "#10f2b4", c2: "#a3e635", c3: "#064e3b", fondo: "#051412", part: "esporas", letra: '"Segoe UI Variable","Segoe UI",sans-serif', titulo: '"Bahnschrift","Arial Black",sans-serif', icono: "🍃" },
   };
   const id = PACKS[XO.p("pack")] ? XO.p("pack") : "neon";
@@ -52,6 +56,11 @@
           p.y -= p.v * (P.part === "polvo" ? 0.35 : 0.6) * k;
           p.x += Math.sin(t * 0.7 + p.f) * 0.35 * k;
           if (p.y < -20) p.y = h + 10;
+        } else if (P.part === "prismas") {
+          p.y -= p.v * 0.5 * k;
+          p.x += Math.sin(t * 0.6 + p.f) * 0.5 * k;
+          p.a += 0.012 * p.v;
+          if (p.y < -20) p.y = h + 10;
         } else if (P.part === "estrellas") {
           p.x += p.v * 0.15 * k;
           if (p.x > w + 10) p.x = -10;
@@ -80,6 +89,16 @@
           x.fillStyle = `rgba(${c1},${br * 0.8})`;
           x.fillRect(p.x, p.y, 1.6 * s + 0.6, 1.6 * s + 0.6);
           if (br > 0.92) { x.fillStyle = `rgba(255,250,230,${br})`; x.fillRect(p.x - 3 * s, p.y, 7 * s, 1); x.fillRect(p.x, p.y - 3 * s, 1, 7 * s); }
+          continue;
+        }
+        if (P.part === "prismas") {
+          const r = (5 + 7 * p.s) * s, br = 0.35 + 0.65 * Math.abs(Math.sin(p.a * 2));
+          const pt = (j) => [p.x + Math.cos(p.a + j * 2.094) * r, p.y + Math.sin(p.a + j * 2.094) * r * 0.9];
+          for (let j = 0; j < 3; j++) {
+            const [ax, ay] = pt(j), [bx, by] = pt(j + 1);
+            x.fillStyle = `rgba(${[c1, c2, "255,255,255"][j]},${br * [0.75, 0.6, 0.85][j]})`;
+            x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(ax, ay); x.lineTo(bx, by); x.fill();
+          }
           continue;
         }
         if (P.part === "estrellas") {
@@ -154,6 +173,9 @@
     oro: `<svg viewBox="0 0 120 120"><defs><linearGradient id="go" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6d5"/><stop offset=".4" stop-color="var(--c2)"/><stop offset="1" stop-color="#5c4510"/></linearGradient></defs><path d="M4 70V20Q4 4 20 4h50" fill="none" stroke="url(#go)" stroke-width="7"/><path d="M16 56V26q0-10 10-10h30" fill="none" stroke="url(#go)" stroke-width="2"/><path d="M4 4l22 22" stroke="url(#go)" stroke-width="3"/><rect x="18" y="18" width="16" height="16" transform="rotate(45 26 26)" fill="url(#go)" stroke="#fff6d5" stroke-width="1"/><circle cx="4" cy="74" r="3" fill="var(--c2)"/><circle cx="74" cy="4" r="3" fill="var(--c2)"/></svg>`,
     astral: `<svg viewBox="0 0 120 120"><g fill="none" stroke="var(--c1)" stroke-width="2.5"><circle cx="26" cy="26" r="22" stroke-dasharray="10 6"><animateTransform attributeName="transform" type="rotate" from="0 26 26" to="360 26 26" dur="20s" repeatCount="indefinite"/></circle><circle cx="26" cy="26" r="14" stroke="var(--c2)"/></g><circle cx="26" cy="26" r="8" fill="var(--c2)"/><circle cx="30" cy="23" r="7" fill="#090517"/><path d="M4 60V8M8 4h52" stroke="var(--c2)" stroke-width="3"/><circle cx="48" cy="26" r="2.5" fill="#fff"/></svg>`,
     mecha: `<svg viewBox="0 0 120 120"><path d="M4 4h56l-10 10H14v36L4 60Z" fill="#2a2f38" stroke="var(--c2)" stroke-width="2"/><path d="M8 8h44l-6 6H14v30l-6 6Z" fill="none" stroke="var(--c1)" stroke-width="3"/><rect x="62" y="6" width="26" height="6" fill="var(--c1)" transform="skewX(-30)"/><rect x="6" y="64" width="6" height="22" fill="var(--c1)"/><circle cx="20" cy="20" r="4" fill="#94a3b8" stroke="#111318" stroke-width="2"/></svg>`,
+    trono: `<svg viewBox="0 0 120 120"><defs><linearGradient id="gt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe6"/><stop offset=".4" stop-color="var(--c1)"/><stop offset="1" stop-color="#8a6a1a"/></linearGradient></defs><path d="M5 84V24Q5 5 24 5h60" fill="none" stroke="url(#gt)" stroke-width="6" stroke-linecap="round"/><path d="M16 66V28q0-12 12-12h38" fill="none" stroke="var(--c2)" stroke-width="2.5"/><g transform="translate(29 29) rotate(-45)"><path d="M-22 12-26-10-13-1 0-20 13-1 26-10 22 12Z" fill="url(#gt)" stroke="#5c4510" stroke-width="1"/><path d="M-13-1 0-20v32h-22l-4-22Z" fill="#fff" opacity=".28"/><path d="M0-9 5-2 0 6-5-2Z" fill="var(--c2)"/><path d="M0-9 5-2H-5Z" fill="#fff" opacity=".7"/><circle cy="-22" r="3" fill="#fff"/></g><circle cx="88" cy="5" r="3.5" fill="var(--c1)"/><circle cx="5" cy="88" r="3.5" fill="var(--c1)"/></svg>`,
+    prisma: `<svg viewBox="0 0 120 120"><g stroke="#fff" stroke-opacity=".7" stroke-width=".7"><path d="M4 4 34 22 22 34Z" fill="#fff" fill-opacity=".9"/><path d="M4 4 22 34 10 62Z" fill="var(--c1)" fill-opacity=".85"/><path d="M4 4 34 22 62 10Z" fill="var(--c2)" fill-opacity=".85"/><path d="M34 22 62 10 92 14 58 26Z" fill="var(--c3)" fill-opacity=".75"/><path d="M22 34 10 62 14 92 26 58Z" fill="var(--c3)" fill-opacity=".75"/><path d="M34 22 58 26 40 40Z" fill="var(--c1)" fill-opacity=".6"/><path d="M22 34 26 58 40 40Z" fill="var(--c2)" fill-opacity=".6"/><path d="M34 22 22 34 40 40Z" fill="#fff" fill-opacity=".5"/></g><path d="M46 46 50 40 54 46 50 56Z" fill="#fff"><animate attributeName="opacity" values="1;.2;1" dur="2.2s" repeatCount="indefinite"/></path></svg>`,
+    marca: `<svg viewBox="0 0 120 120"><defs><linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="var(--c1)"/><stop offset="1" stop-color="var(--c2)"/></linearGradient></defs><path d="M4 92V22L22 4h70L78 16H30L16 30v48Z" fill="url(#gm)"/><path d="M4 92V22L22 4h70l-6 5H25L9 25v60Z" fill="#fff" opacity=".35"/><path d="M34 26h30l-6 6H37l-5 5v21l-6 6V34Z" fill="var(--c2)" opacity=".85"/><circle cx="36" cy="36" r="4" fill="#fff"><animate attributeName="opacity" values="1;.3;1" dur="2s" repeatCount="indefinite"/></circle></svg>`,
     selva: `<svg viewBox="0 0 120 120"><path d="M4 80 C14 50 6 30 20 18 C32 8 54 12 80 4" fill="none" stroke="#0f3d2e" stroke-width="7" stroke-linecap="round"/><path d="M4 80 C14 50 6 30 20 18 C32 8 54 12 80 4" fill="none" stroke="var(--c2)" stroke-width="2" stroke-linecap="round"/><path d="M22 18c8-12 22-10 24-2-10 6-18 6-24 2Z" fill="var(--c2)"/><path d="M12 40c-10-6-8-20 0-22 4 10 4 16 0 22Z" fill="var(--c1)"/><circle cx="42" cy="12" r="4" fill="var(--c1)"><animate attributeName="opacity" values="1;.3;1" dur="2.4s" repeatCount="indefinite"/></circle><circle cx="8" cy="58" r="3.5" fill="var(--c1)"><animate attributeName="opacity" values=".3;1;.3" dur="2s" repeatCount="indefinite"/></circle></svg>`,
   };
   function esquinas(caja, tam) {
@@ -175,5 +197,38 @@
     };
     return true;
   }
-  window.XP = { ...P, PACKS, particulas, esquinas, enVivo };
+  // Comunidad Pro: colores, logo y sonidos de la comunidad. Se lee una vez al abrir.
+  // En la web la comunidad va en ?de=slug; en la app sale sola. En vistas previas nada se bloquea.
+  const previa = XO.q.has("editor") || XO.q.has("anidado") || XO.q.has("demo");
+  async function leerPro() {
+    // Vista previa del editor: colores y logo aún sin guardar.
+    if (previa && /^(https:\/\/[a-z0-9]+\.supabase\.co\/storage\/|blob:)/.test(XO.p("logo"))) return { activo: true, marca: { logo: XO.p("logo"), sonidos: {} } };
+    const de = XO.p("de") || (await XO.datos())?.comunidad?.slug;
+    if (!de) return P.pro && !previa ? { activo: false } : null;
+    try {
+      const r = await fetch(`${XO.app || location.hostname === "127.0.0.1" ? "https://fans.xyrostudio.net" : ""}/api/fans/pro?c=${encodeURIComponent(de)}`);
+      return r.ok ? await r.json() : null;
+    } catch {
+      return null; // sin internet no se castiga a nadie
+    }
+  }
+  const pro = leerPro().then((e) => {
+    if (P.pro && !previa && e && !e.activo) {
+      document.documentElement.classList.add("pk-cerrado");
+      const c = XO.el("div", "pk-candado", "👑 Este pack se abre con Comunidad Pro");
+      document.body.append(c);
+      return null;
+    }
+    const m = e?.activo ? e.marca : null;
+    // «Tu marca» se vuelve a abrir una vez con los colores guardados: así todas las piezas nacen con ellos.
+    if (m && id === "marca" && !XO.q.get("c") && !XO.q.get("c2")) {
+      const u = new URL(location.href);
+      u.searchParams.set("c", m.c1.slice(1));
+      u.searchParams.set("c2", m.c2.slice(1));
+      location.replace(u);
+      return null;
+    }
+    return m ? { ...m, logo: m.logo || (id === "marca" ? e.foto : null) } : null;
+  });
+  window.XP = { ...P, PACKS, pro, particulas, esquinas, enVivo };
 })();

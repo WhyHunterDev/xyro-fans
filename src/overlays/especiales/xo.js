@@ -34,6 +34,30 @@
       if (txt != null) e.textContent = txt;
       return e;
     },
+    // Imagen con grosor (la imagen oficial del regalo que manda TikTok): copias apiladas en Z, las de atrás más oscuras.
+    img3d(url, capas = 14, paso = 1.6) {
+      const w = X.el("div", "i3d");
+      for (let i = capas - 1; i >= 0; i--) {
+        const im = new Image();
+        im.src = url;
+        im.alt = "";
+        im.draggable = false;
+        im.style.transform = `translateZ(${-i * paso}px)`;
+        if (i) im.style.filter = `brightness(${(0.25 + (1 - i / capas) * 0.35).toFixed(2)})`;
+        w.append(im);
+      }
+      return w;
+    },
+    // Recuerda la imagen oficial de cada regalo que llega (para las vistas previas de después).
+    regaloImg(nombre, url) {
+      const k = "xo-regalo-" + String(nombre || "").trim().toLowerCase();
+      try {
+        if (url && /^https:\/\//.test(url)) localStorage.setItem(k, url);
+        return localStorage.getItem(k) || "";
+      } catch {
+        return url || "";
+      }
+    },
     // Texto con grosor real: varias capas apiladas en Z (se ve 3D al girar).
     t3d(txt, capas = 18, paso = 1.8) {
       const w = X.el("div", "t3d");

@@ -55,6 +55,7 @@
   function enviar(msg) {
     frame?.contentWindow?.postMessage(msg, "*");
   }
+  // En silencio, salvo «Probar» o al elegir un sonido (sonar: true).
   function probar(ev = actual, extra = {}) {
     const carta = ev === "carta" ? { rareza: "legendaria", carta: "Dragón dorado" } : {};
     enviar({ canal: "probar", ev, nombre: "LunaGamer_23", det: DET[ev], ...carta, ...extra });
@@ -207,7 +208,7 @@
     pb.onclick = () => {
       actual = e.ev;
       pintarTabs();
-      probar();
+      probar(e.ev, { sonar: true });
       X.probarAlertaEv(e.ev);
     };
     fila.append(seg, pb);
@@ -266,7 +267,7 @@
           if (!r) return;
           c.sonido = r.src;
           c.sonidoNombre = r.nombre;
-          guardar(e.ev, { sonido: r.src, sonidoNombre: r.nombre }, () => probar(e.ev));
+          guardar(e.ev, { sonido: r.src, sonidoNombre: r.nombre }, () => probar(e.ev, { sonar: true }));
           pintarSonido();
         } catch (err) {
           toast(errTxt(err));

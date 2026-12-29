@@ -745,3 +745,23 @@ body>svg{position:absolute} /* el estilo en línea lo bloquea la CSP y dejaba un
 .vi-lista .f-info b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vi-mini{position:relative;flex:none;display:grid;place-items:center;width:92px;height:56px;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,#ff4d8d55,#7c5cff77);font-size:11px;font-weight:700}
 .vi-mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* Xyro Royal */
+.vin-caja:has(#p-entrar:not([hidden])){width:min(840px,92vw)}
+@media (max-height:660px){.vin-caja:has(#p-entrar:not([hidden])){padding:16px 34px}}
+.paso.doble{grid-template-columns:minmax(0,1fr) 300px;gap:30px}
+.paso-col{display:grid;gap:14px;align-content:center}
+.isla-mini{display:flex;flex-direction:column;text-align:left;border-radius:20px;overflow:hidden;background:#ffffff08;border:1px solid #ffffff12}
+.isla-mini img{width:100%;flex:1 1 220px;min-height:0;object-fit:cover;object-position:50% 40%}
+.isla-mini>div{display:grid;gap:8px;padding:16px}
+.isla-mini .btn.grande{height:44px;font-size:14px;width:100%}
+.juegos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),560px));gap:16px;max-width:1180px}
+.isla-card{display:grid;gap:10px;align-content:start;grid-template-rows:auto auto 1fr auto auto;margin:0}
+.isla-card h3{margin:4px 0 0;font-size:20px}
+.isla-card img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;display:block}
+.isla-ctl{display:grid;gap:8px}
+.isla-fila{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.isla-barra{width:100%;height:10px;border:0;border-radius:999px;overflow:hidden;background:var(--s2);accent-color:var(--neon)}
+.isla-barra::-webkit-progress-bar{background:var(--s2)}
+.isla-barra::-webkit-progress-value{background:var(--neon);transition:width .2s}
+.jugador .isla-mini img{height:200px;flex:none}

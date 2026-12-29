@@ -19,7 +19,7 @@ button,select{font:inherit;font-weight:600;font-size:14px;line-height:1.2;color:
 .pr img{width:78px;height:78px;object-fit:contain}.pr small{font-weight:500;font-size:12px;color:var(--sub)}
 .pr[aria-pressed=true]{border-color:var(--ac)}.pr.no img{opacity:.6}
 .pr .x{height:78px;display:grid;place-items:center;font-size:30px;color:var(--sub)}
-.pr.r-rara{box-shadow:0 0 0 1px #38bdf855 inset}.pr.r-epica{box-shadow:0 0 0 1px #c084fc88 inset}.pr.r-legendaria{box-shadow:0 0 0 1px #fbbf2499 inset}
+.pr.pro{border-color:#fbbf2488;background:linear-gradient(170deg,#3a2a52,var(--s1))}.pr.r-rara{box-shadow:0 0 0 1px #38bdf855 inset}.pr.r-epica{box-shadow:0 0 0 1px #c084fc88 inset}.pr.r-legendaria{box-shadow:0 0 0 1px #fbbf2499 inset}
 .lb{margin:0 0 8px;font-weight:700}.co{display:flex;flex-wrap:wrap;gap:6px}
 .co button{width:44px;height:44px;padding:0;border-radius:50%;border:5px solid #17141f;background:var(--c);box-shadow:0 0 0 1px var(--ln)}
 .co button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ac)}
@@ -44,15 +44,15 @@ const T = {
   pt: { cargando: "Carregando o personagem…", error: "Não foi possível carregar o personagem. Tente de novo.", cuerpo: "Corpo", pelo: "Cabelo", torso: "Em cima", piernas: "Embaixo", pies: "Calçado", cabeza: "Acessório", cara: "Rosto", manos: "Mãos", espalda: "Costas", mano_objeto: "Objeto", nada: { pelo: "Sem cabelo", torso: "Básica", piernas: "Short", pies: "Descalço", _: "Nenhum" }, piel: "Pele", ojos: "Olhos", color: "Cor", guardar: "Salvar", guardado: "Salvo! Já aparece assim.", tuya: "Desbloqueada", pts: "# pts", mis: "missões #1/#2", abrir: "Desbloquear por # pts", seguro: "Sim, usar # pts", falta: "Faltam # pts", faltaC: "Faltam # pts no fundo", o: " ou ", de: "Pontos de", prueba: "Você está provando. Desbloqueie para salvar.", fondo: "O fundo tem # pts.", mal: "Não deu certo. Tente de novo.", nueva: "Desbloqueada!" },
 }[lang];
 const NOM = {
-  es: { pelo_puntas: "Puntas", pelo_coleta: "Coleta", torso_sudadera: "Sudadera", torso_chaqueta: "Chaqueta", piernas_jogger: "Jogger", pies_zapatillas: "Zapatillas", pies_botas: "Botas", cabeza_audifonos: "Audífonos", pelo_melena: "Melena", torso_camiseta: "Camiseta", piernas_cargo: "Cargo", cabeza_gorro: "Gorro", cabeza_corona: "Corona", cara_gafas: "Gafas", manos_guantes: "Guantes", espalda_mochila: "Mochila", espalda_alas: "Alas", mano_objeto_microfono: "Micrófono" },
-  en: { pelo_puntas: "Spikes", pelo_coleta: "Ponytail", torso_sudadera: "Hoodie", torso_chaqueta: "Jacket", piernas_jogger: "Joggers", pies_zapatillas: "Sneakers", pies_botas: "Boots", cabeza_audifonos: "Headphones", pelo_melena: "Long hair", torso_camiseta: "T-shirt", piernas_cargo: "Cargo pants", cabeza_gorro: "Beanie", cabeza_corona: "Crown", cara_gafas: "Glasses", manos_guantes: "Gloves", espalda_mochila: "Backpack", espalda_alas: "Wings", mano_objeto_microfono: "Microphone" },
-  pt: { pelo_puntas: "Espetado", pelo_coleta: "Rabo de cavalo", torso_sudadera: "Moletom", torso_chaqueta: "Jaqueta", piernas_jogger: "Jogger", pies_zapatillas: "Tênis", pies_botas: "Botas", cabeza_audifonos: "Fones", pelo_melena: "Cabelo longo", torso_camiseta: "Camiseta", piernas_cargo: "Calça cargo", cabeza_gorro: "Gorro", cabeza_corona: "Coroa", cara_gafas: "Óculos", manos_guantes: "Luvas", espalda_mochila: "Mochila", espalda_alas: "Asas", mano_objeto_microfono: "Microfone" },
+  es: { pelo_puntas: "Puntas", pelo_coleta: "Coleta", torso_sudadera: "Sudadera", torso_chaqueta: "Chaqueta", piernas_jogger: "Jogger", pies_zapatillas: "Zapatillas", pies_botas: "Botas", cabeza_audifonos: "Audífonos", pelo_melena: "Melena", torso_camiseta: "Camiseta", piernas_cargo: "Cargo", cabeza_gorro: "Gorro", cabeza_corona: "Corona", cara_gafas: "Gafas", manos_guantes: "Guantes", espalda_mochila: "Mochila", espalda_alas: "Alas", mano_objeto_microfono: "Micrófono", cabeza_halo: "Halo", torso_armadura: "Armadura", espalda_cristal: "Alas de cristal" },
+  en: { pelo_puntas: "Spikes", pelo_coleta: "Ponytail", torso_sudadera: "Hoodie", torso_chaqueta: "Jacket", piernas_jogger: "Joggers", pies_zapatillas: "Sneakers", pies_botas: "Boots", cabeza_audifonos: "Headphones", pelo_melena: "Long hair", torso_camiseta: "T-shirt", piernas_cargo: "Cargo pants", cabeza_gorro: "Beanie", cabeza_corona: "Crown", cara_gafas: "Glasses", manos_guantes: "Gloves", espalda_mochila: "Backpack", espalda_alas: "Wings", mano_objeto_microfono: "Microphone", cabeza_halo: "Halo", torso_armadura: "Armor", espalda_cristal: "Crystal wings" },
+  pt: { pelo_puntas: "Espetado", pelo_coleta: "Rabo de cavalo", torso_sudadera: "Moletom", torso_chaqueta: "Jaqueta", piernas_jogger: "Jogger", pies_zapatillas: "Tênis", pies_botas: "Botas", cabeza_audifonos: "Fones", pelo_melena: "Cabelo longo", torso_camiseta: "Camiseta", piernas_cargo: "Calça cargo", cabeza_gorro: "Gorro", cabeza_corona: "Coroa", cara_gafas: "Óculos", manos_guantes: "Luvas", espalda_mochila: "Mochila", espalda_alas: "Asas", mano_objeto_microfono: "Microfone", cabeza_halo: "Halo", torso_armadura: "Armadura", espalda_cristal: "Asas de cristal" },
 }[lang];
 const TELA = ["#12a9c4", "#7a45e6", "#e5484d", "#ff8a1f", "#2f9e5b", "#f3f1ec", "#2a2d42", "#f06fa8", "#e9b52e"];
 const PELO = ["#4a2c1c", "#16131a", "#c8743a", "#e9c46a", "#b23a48", "#f3f1ec", "#2a8fd8", "#f06fa8"];
 const PIEL = ["#fbdcc4", "#eab793", "#d79a6e", "#b97a4e", "#8d5a3a", "#6b4129", "#4a2c1e"], OJOS = ["#2a8fd8", "#3f9b57", "#7a4a2a", "#7a45e6", "#d08a1e", "#5c6470"];
 // Color con el que aparece cada prenda la primera vez.
-const INICIO = { cabeza_corona: "#e9b52e", cara_gafas: "#2a2d42", mano_objeto_microfono: "#2a2d42", espalda_alas: "#f3f1ec" };
+const INICIO = { cabeza_corona: "#e9b52e", cara_gafas: "#2a2d42", mano_objeto_microfono: "#2a2d42", espalda_alas: "#f3f1ec", cabeza_halo: "#e9b52e", torso_armadura: "#7a45e6", espalda_cristal: "#2a8fd8" };
 const ORDEN = ["pelo", "torso", "piernas", "pies", "cabeza", "cara", "manos", "espalda", "mano_objeto"];
 const num = (n) => Number(n).toLocaleString(lang === "en" ? "en-US" : lang === "pt" ? "pt-BR" : "es-PE"), con = (t, n) => t.replace("#", num(n));
 
@@ -105,11 +105,11 @@ function pintar() {
   else {
     const g = el("div", "gr"), puesta = look.puesto[ran];
     for (const p of E.prendas.filter((x) => x.ranura === ran)) {
-      const b = boton(`pr r-${p.rareza}${p.tiene ? "" : " no"}`, puesta?.id === p.id, () => cambia(() => (look.puesto[ran] = { id: p.id, c1: (puesta?.id !== p.id && INICIO[p.id]) || puesta?.c1 || (ran === "pelo" ? PELO : TELA)[0] })));
+      const b = boton(`pr r-${p.rareza}${p.pro ? " pro" : ""}${p.tiene ? "" : " no"}`, puesta?.id === p.id, () => cambia(() => (look.puesto[ran] = { id: p.id, c1: (puesta?.id !== p.id && INICIO[p.id]) || puesta?.c1 || (ran === "pelo" ? PELO : TELA)[0] })));
       const i = el("img");
       i.src = `pj_${p.id}.webp`;
       i.alt = "";
-      const como = [p.puntos && con(T.pts, p.puntos), p.misiones && T.mis.replace("#1", num(Math.min(E.misiones, p.misiones))).replace("#2", num(p.misiones))].filter(Boolean).join(T.o);
+      const como = p.pro ? "Comunidad Pro" : [p.puntos && con(T.pts, p.puntos), p.misiones && T.mis.replace("#1", num(Math.min(E.misiones, p.misiones))).replace("#2", num(p.misiones))].filter(Boolean).join(T.o);
       b.append(i, el("span", "", NOM[p.id] || p.id), el("small", "", p.tiene ? T.tuya : "🔒 " + como));
       g.append(b);
     }

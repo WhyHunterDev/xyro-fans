@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><title>Alertas · Pack · Xyro Club</title>
-<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="xo.css"><script src="xo.js"></script><script src="packs.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="xo.css"><script src="xo.js"></script><script src="packs.js"></script><script src="sonidos.js"></script>
 <style>
 #s{perspective:1100px}
 .al{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transform-style:preserve-3d;animation:entra .9s cubic-bezier(.2,1.5,.35,1) both}
@@ -13,6 +13,8 @@
 .cara{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.7),transparent 42%),linear-gradient(145deg,var(--c1),var(--c2) 60%,var(--c3));box-shadow:inset 0 0 0 8px rgba(255,255,255,.25),inset 0 -14px 26px rgba(0,0,0,.35),0 0 40px rgba(var(--c1-rgb),.6)}
 .cara.atras{transform:rotateY(180deg) translateZ(9px)}
 .cara.frente{transform:translateZ(9px)}
+.cara img{width:78%;height:78%;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.cara img.redonda{width:100%;height:100%;object-fit:cover;border-radius:50%;box-shadow:inset 0 0 0 8px rgba(255,255,255,.3)}
 .tit{font:900 30px/1 var(--fx);letter-spacing:.3em;color:var(--c1);text-shadow:0 0 18px rgba(var(--c1-rgb),.9);transform:translateZ(40px)}
 .nom{font-size:74px;transform:translateZ(80px)}
 .det{font:700 26px/1 var(--f);color:#fff;padding:10px 24px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(var(--c1-rgb),.6);transform:translateZ(50px)}
@@ -31,6 +33,8 @@ const ICO = { follow: XP.icono, gift: "🎁", sub: "👑" };
 const cola = [];
 let ocupado = false;
 let burst = -1e9;
+let marca = null; // Comunidad Pro: logo en la medalla y sonidos propios
+XP.pro.then((m) => (marca = m));
 function siguiente() {
   if (ocupado || !cola.length) return;
   ocupado = true;
@@ -44,7 +48,17 @@ function siguiente() {
     c.style.filter = `brightness(${0.5 + Math.abs(z) / 20})`;
     med.append(c);
   }
-  for (const lado of ["frente", "atras"]) med.append(XO.el("div", "disco cara " + lado, ICO[tipo] || XP.icono));
+  for (const lado of ["frente", "atras"]) {
+    const cara = XO.el("div", "disco cara " + lado, marca?.logo && lado === "frente" ? "" : ICO[tipo] || XP.icono);
+    if (marca?.logo && lado === "frente") {
+      const i = XO.el("img", /\/storage\/v1\/object\/public\/fans\/.+\.(png|webp)$/.test(marca.logo) ? "" : "redonda");
+      i.src = marca.logo;
+      i.alt = "";
+      cara.append(i);
+    }
+    med.append(cara);
+  }
+  if (marca?.sonidos?.[tipo] && !XO.q.has("editor") && !XO.q.has("demo")) XSON.tocar(marca.sonidos[tipo]);
   const nom = XO.t3d(String(nombre).slice(0, 22), 14, 1.6);
   nom.classList.add("nom");
   al.append(med, XO.el("div", "tit", TIT[tipo] || "¡GRACIAS!"), nom);

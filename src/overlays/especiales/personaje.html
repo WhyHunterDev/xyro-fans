@@ -115,7 +115,7 @@ function poner(look, nombre) {
   visto3 = k;
   const c = look.puesto?.torso?.c1;
   if (/^#[0-9a-f]{6}$/.test(c || "")) { tinte = c; S.style.setProperty("--cx", c); }
-  listo.then((p) => p.vestir(look)).then(yaVestido, () => {});
+  listo.then((p) => p.vestir(look)).then(() => { yaVestido(); document.getElementById("c").dataset.listo = "1"; }, () => {});
 }
 document.getElementById("pj").onclick = () => { window.gesto("hola"); if (!hablando) decir(L.mimo[(Math.random() * 3) | 0], 1.8); };
 const deUrl = () => { try { const l = JSON.parse(XO.q.get("look")); return l?.puesto ? l : BASE; } catch { return BASE; } };

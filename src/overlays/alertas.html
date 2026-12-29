@@ -3,7 +3,10 @@
 <link rel="stylesheet" href="/overlay/comun.css">
 <style>
 /* Una alerta a la vez, en cola. Cada evento tiene su estilo (pestaña «Alertas» de la app). */
-#zona{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden}
+/* El lienzo se encoge cuando la fuente de OBS es más baja que la alerta: nunca se corta. */
+#medida{position:fixed;inset:0;visibility:hidden;pointer-events:none}
+#lienzo{position:fixed;left:0;top:0;width:100%;height:100%;transform-origin:0 0}
+#zona{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
 .a{position:relative;display:grid;justify-items:center;gap:6px;text-align:center;transform-origin:50% 60%}
 .a.tam-compacta{transform:scale(.74)}
 .a .fx{position:absolute;left:50%;top:62px;width:0;height:0;pointer-events:none}
@@ -57,10 +60,10 @@
 @keyframes orbita{from{transform:rotate(0) translateX(92px)}to{transform:rotate(360deg) translateX(92px)}}
 
 /* Personaje: el de la comunidad celebra en vez de la foto. Su marco vive fuera de la alerta para no recargar el 3D. */
-#pj{position:fixed;left:50%;top:50%;width:380px;height:475px;margin:-318px 0 0 -190px;border:0;pointer-events:none;color-scheme:normal;opacity:0;transform:translateY(24px) scale(.8);transform-origin:50% 82%;transition:opacity .3s,transform .45s cubic-bezier(.2,1.4,.4,1)}
+#pj{position:absolute;left:50%;top:50%;width:380px;height:475px;margin:-246px 0 0 -190px;border:0;pointer-events:none;color-scheme:normal;opacity:0;transform:translateY(24px) scale(.8);transform-origin:50% 82%;transition:opacity .3s,transform .45s cubic-bezier(.2,1.4,.4,1)}
 #pj.on{opacity:1;transform:none}
 #pj.on.chico{transform:scale(.74)}
-.est-personaje{margin-top:250px}
+.est-personaje{margin-top:394px}
 .est-personaje .cinta{margin-top:0}
 .est-personaje .chispa{top:-120px}
 
@@ -101,11 +104,26 @@
 .est-carta .cinta{margin-top:10px}
 .a-ninguna .vc .gira{animation:none;transform:rotateY(180deg)}
 </style></head>
-<body><div id="zona"></div>
+<body><div id="medida"></div><div id="lienzo"><div id="zona"></div></div>
 <script src="/overlay/comun.js"></script>
 <script>
 "use strict";
 const zona = document.getElementById("zona");
+const lienzo = document.getElementById("lienzo");
+const medida = document.getElementById("medida");
+// Alto que ocupa cada estilo. Si la fuente es más baja, todo se encoge junto.
+const ALTO = { personaje: 510, carta: 370 };
+let altoUsado = 0;
+function encajar(estilo) {
+  if (estilo) altoUsado = ALTO[estilo] || 250;
+  const w = medida.clientWidth, h = medida.clientHeight;
+  const s = Math.min(1, h / (altoUsado || 1), w / 380);
+  if (!(s > 0)) return;
+  lienzo.style.width = `${w / s}px`;
+  lienzo.style.height = `${h / s}px`;
+  lienzo.style.transform = s < 1 ? `scale(${s})` : "";
+}
+addEventListener("resize", () => encajar());
 const CINTA = { follow: "Nuevo seguidor", gift: "Regalo", sub: "Nuevo sub", union: "Se unió a tu comunidad", fan: "Fan en el live", carta: "Carta Vault" };
 const RAR = { comun: ["Común", 0], rara: ["Rara", 1], epica: ["Épica", 2], legendaria: ["Legendaria", 3] };
 const ESTILOS = ["personaje", "busto", "moneda", "portal", "corazon", "orbita"];
@@ -158,7 +176,7 @@ function alistarPj() {
   pj = document.createElement("iframe");
   pj.id = "pj";
   pj.src = "/overlay/x/personaje?vista=1";
-  document.body.prepend(pj);
+  lienzo.prepend(pj);
   return pj;
 }
 function sacarPj() {
@@ -181,7 +199,7 @@ function cartaVault(m) {
   return vc;
 }
 
-function mostrar({ ev, nombre, det, foto, estilo: forzado, tam: tamForzado, carta }) {
+function mostrar({ ev, nombre, det, foto, estilo: forzado, tam: tamForzado, carta, mudo }) {
   const c = cfgDe(ev);
   let estilo = ev === "carta" ? "carta" : forzado || c.estilo;
   if (estilo === "sorpresa") estilo = ESTILOS[Math.floor(Math.random() * ESTILOS.length)];
@@ -209,6 +227,7 @@ function mostrar({ ev, nombre, det, foto, estilo: forzado, tam: tamForzado, cart
   }
   clearTimeout(tSale);
   clearTimeout(tFin);
+  encajar(estilo);
   zona.replaceChildren(d);
   if (estilo === "personaje") {
     const f = alistarPj();
@@ -216,7 +235,7 @@ function mostrar({ ev, nombre, det, foto, estilo: forzado, tam: tamForzado, cart
     f.classList.add("on");
     f.contentWindow?.gesto?.(ev);
   } else sacarPj();
-  sonar(c, ev);
+  if (!mudo) sonar(c, ev);
   tSale = setTimeout(() => {
     d.classList.replace("in", "out");
     sacarPj();
@@ -272,7 +291,7 @@ XF.escuchar((m) => {
     cola.length = 0;
     mostrando = true;
     const carta = m.ev === "carta" ? { carta: m.carta || "Dragón dorado", rareza: m.rareza || "legendaria", imagen: m.imagen || "" } : null;
-    mostrar({ ev: m.ev, nombre: m.nombre || "LunaGamer_23", det: m.det || "", estilo: m.estilo, tam: m.tam, carta });
+    mostrar({ ev: m.ev, nombre: m.nombre || "LunaGamer_23", det: m.det || "", estilo: m.estilo, tam: m.tam, carta, mudo: !m.sonar });
   }
 });
 if (XF.demo) {
@@ -284,7 +303,7 @@ if (XF.demo) {
     { ev: "carta", nombre: "Diego_GG", det: "sacó «Dragón dorado» · #1 de 10", carta: { carta: "Dragón dorado", rareza: "legendaria" } },
   ];
   let i = 0;
-  const go = () => { mostrando = true; mostrar(ej[i++ % ej.length]); };
+  const go = () => { mostrando = true; mostrar({ ...ej[i++ % ej.length], mudo: true }); };
   setTimeout(go, 300);
   setInterval(go, 7600);
 }

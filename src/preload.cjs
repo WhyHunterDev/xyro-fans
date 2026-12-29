@@ -38,6 +38,8 @@ contextBridge.exposeInMainWorld("xyro", {
   instalar: () => ipcRenderer.invoke("instalar"),
   probarAlerta: () => ipcRenderer.invoke("probarAlerta"),
   entrarGoogle: () => ipcRenderer.invoke("entrarGoogle"),
+  soyJugador: () => ipcRenderer.invoke("soyJugador"),
+  salirJugador: () => ipcRenderer.invoke("salirJugador"),
   cancelarLogin: () => ipcRenderer.invoke("cancelarLogin"),
   slugLibre: (slug) => ipcRenderer.invoke("slugLibre", slug),
   elegirFoto: () => ipcRenderer.invoke("elegirFoto"),
@@ -51,7 +53,9 @@ contextBridge.exposeInMainWorld("xyro", {
   mision: (a, d) => ipcRenderer.invoke("mision", a, d),
   guia: (k, v) => ipcRenderer.invoke("guia", k, v),
   vault: (a, d) => ipcRenderer.invoke("vault", a, d),
+  isla: (a) => ipcRenderer.invoke("isla", a),
   on: {
+    isla: escuchar("isla"),
     estado: escuchar("estado"),
     datos: escuchar("datos"),
     conector: escuchar("conector"),

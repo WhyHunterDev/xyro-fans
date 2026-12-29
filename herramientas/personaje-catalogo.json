@@ -229,6 +229,45 @@
     "color_1",
     "color_2"
    ]
+  },
+  {
+   "id": "cabeza_halo",
+   "ranura": "cabeza",
+   "archivo": "cabeza_halo.glb",
+   "tapa": [],
+   "triangulos": 3200,
+   "colores": [
+    "color_1",
+    "color_2",
+    "detalle_luz"
+   ]
+  },
+  {
+   "id": "torso_armadura",
+   "ranura": "torso",
+   "archivo": "torso_armadura.glb",
+   "tapa": [
+    "cuerpo_torso",
+    "cuerpo_brazos"
+   ],
+   "triangulos": 16834,
+   "colores": [
+    "color_1",
+    "metal",
+    "gema"
+   ]
+  },
+  {
+   "id": "espalda_cristal",
+   "ranura": "espalda",
+   "archivo": "espalda_cristal.glb",
+   "tapa": [],
+   "triangulos": 1320,
+   "colores": [
+    "color_1",
+    "detalle_luz",
+    "metal"
+   ]
   }
  ]
-}
+}

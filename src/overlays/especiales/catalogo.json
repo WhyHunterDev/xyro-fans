@@ -358,6 +358,84 @@
       ]
     },
     {
+      "id": "quiereme",
+      "nombre": "Alerta Quiéreme",
+      "desc": "Corazón 3D que late y estalla en corazones cada vez que te mandan un Quiéreme en TikTok.",
+      "tipo": "encima",
+      "w": 900,
+      "h": 760,
+      "c1": "#ff4d8d",
+      "c2": "#ff9ac6",
+      "app": "Sale sola cada vez que te mandan un Quiéreme en tu live de TikTok.",
+      "campos": [
+        {
+          "k": "t",
+          "l": "Frase",
+          "def": "te mandó un Quiéreme"
+        },
+        {
+          "k": "d",
+          "l": "Segundos en pantalla",
+          "tipo": "numero",
+          "def": "4.5"
+        },
+        {
+          "k": "regalo",
+          "l": "Regalos que la activan (separa con ,)",
+          "def": "heart me,quiereme,quiéreme,7934"
+        },
+        {
+          "k": "son",
+          "l": "Sonido (1 = sí, 0 = no)",
+          "def": "1"
+        }
+      ]
+    },
+    {
+      "id": "regalo",
+      "nombre": "Alerta de regalo grande",
+      "desc": "Caja de regalo 3D que tiembla, se abre y suelta un rayo de luz y monedas. Dorada si el regalo es enorme.",
+      "tipo": "encima",
+      "w": 1000,
+      "h": 820,
+      "app": "Sale sola con cada regalo grande de tu live (desde las monedas que elijas).",
+      "campos": [
+        {
+          "k": "t",
+          "l": "Frase",
+          "def": "envió"
+        },
+        {
+          "k": "min",
+          "l": "Desde cuántas monedas",
+          "tipo": "numero",
+          "def": "100"
+        },
+        {
+          "k": "leyenda",
+          "l": "Dorada desde (monedas)",
+          "tipo": "numero",
+          "def": "1000"
+        },
+        {
+          "k": "d",
+          "l": "Segundos en pantalla",
+          "tipo": "numero",
+          "def": "6"
+        },
+        {
+          "k": "sin",
+          "l": "Regalos que no la activan (separa con ,)",
+          "def": ""
+        },
+        {
+          "k": "son",
+          "l": "Sonido (1 = sí, 0 = no)",
+          "def": "1"
+        }
+      ]
+    },
+    {
       "id": "logo",
       "nombre": "Moneda 3D",
       "desc": "Tu inicial o tu foto en una moneda gruesa que gira con destellos.",
@@ -439,6 +517,30 @@
       "desc": "Lianas, hojas y esporas que brillan.",
       "c": "#10f2b4",
       "c2": "#a3e635"
+    },
+    {
+      "id": "trono",
+      "nombre": "Trono Estelar",
+      "desc": "Oro, rayos de luz y coronas en cada esquina.",
+      "c": "#ffe7a3",
+      "c2": "#8b5cff",
+      "pro": true
+    },
+    {
+      "id": "prisma",
+      "nombre": "Prisma Vivo",
+      "desc": "Cristal que cambia de color y facetas que flotan.",
+      "c": "#9ff5ff",
+      "c2": "#ff8be0",
+      "pro": true
+    },
+    {
+      "id": "marca",
+      "nombre": "Tu marca",
+      "desc": "Todo con tus colores y tu logo.",
+      "c": "#ff4d8d",
+      "c2": "#7c5cff",
+      "pro": true
     }
   ],
   "piezas": [

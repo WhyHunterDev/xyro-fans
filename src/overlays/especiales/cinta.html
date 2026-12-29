@@ -1,23 +1,26 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><title>Cinta 3D · Xyro Club</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="xo.css"><script src="xo.js"></script>
 <style>
-#s{perspective:1600px;perspective-origin:50% 20%}
-.cil{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;animation:gira var(--dur,40s) linear infinite}
-@keyframes gira{from{transform:rotateX(-8deg) rotateY(0)}to{transform:rotateX(-8deg) rotateY(-360deg)}}
-.seg{position:absolute;left:calc(var(--w) / -2);top:-60px;width:var(--w);height:120px;display:flex;align-items:center;justify-content:center;font:900 58px/1 var(--fx);color:#fff;white-space:nowrap;
+#s{perspective:2600px;perspective-origin:50% 40%}
+.aro{position:absolute;left:50%;top:40%;width:1500px;height:110px;margin:-40px 0 0 -750px;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--c1-rgb),.0) 70%,rgba(var(--c1-rgb),.35) 88%,rgba(var(--c2-rgb),0));filter:blur(2px)}
+.cil{position:absolute;left:50%;top:40%;width:0;height:0;transform-style:preserve-3d;animation:gira var(--dur,40s) linear infinite}
+@keyframes gira{from{transform:rotateX(-4deg) rotateY(0)}to{transform:rotateX(-4deg) rotateY(-360deg)}}
+.seg{position:absolute;left:calc(var(--w) / -2);top:-60px;width:var(--w);height:120px;display:flex;align-items:center;justify-content:center;font:900 1em/1 var(--fx);color:#fff;white-space:nowrap;
 background:linear-gradient(180deg,rgba(var(--c3-rgb),.92),rgba(20,10,40,.95));border-top:3px solid var(--c1);border-bottom:3px solid var(--c2);text-shadow:0 0 18px rgba(var(--c1-rgb),.8);backface-visibility:hidden}
 .seg i{font-style:normal;color:var(--c2);font-size:40px}
 </style></head><body>
-<div id="s"><div class="cil" id="cil"></div></div>
+<div id="s"><div class="aro"></div><div class="cil" id="cil"></div></div>
 <script>
 XO.escenario(1700, 260);
 const textos = XO.lista("t", "SÍGUEME PARA MÁS LIVES|ÚNETE A MI COMUNIDAD|ACTIVA LAS NOTIFICACIONES|GRACIAS POR EL APOYO");
 // Una letra por cara: el texto queda pegado a un cilindro que gira
-let txt = textos.join("  ✦  ") + "  ✦  ";
-while (txt.length < 90) txt += txt;
-const chars = [...txt].slice(0, 160), N = chars.length, w = 44, R = Math.round((N * w) / (2 * Math.PI));
+// El anillo tiene radio fijo para caber en 1700 px; se repite la frase entera (sin cortarla) y las letras se ajustan.
+const base = [...(textos.join("  ✦  ") + "  ✦  ")];
+const veces = Math.max(1, Math.round(100 / base.length));
+const chars = Array.from({ length: veces }, () => base).flat(), N = chars.length, R = 700, w = (2 * Math.PI * R) / N;
 const cil = document.getElementById("cil");
 cil.style.setProperty("--w", w + 1 + "px");
+cil.style.fontSize = Math.min(58, w * 1.32) + "px";
 cil.style.setProperty("--dur", XO.n("v", 40, 8, 200) + "s");
 chars.forEach((ch, i) => {
   const s = XO.el("div", "seg");

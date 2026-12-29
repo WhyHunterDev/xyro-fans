@@ -10,6 +10,17 @@ async function cargar() {
 
 const usr = (u) => (u ? u.uniqueId || u.displayId || u.nickname || "" : "");
 const nom = (u) => (u ? u.nickname || usr(u) : "");
+// Primera URL https de una imagen de TikTok (cambia de forma según la versión: url, urlList, urlListList…).
+const urlDe = (...imgs) => {
+  for (const im of imgs) {
+    if (!im) continue;
+    const l = typeof im === "string" ? [im] : im.url || im.urlList || im.urlListList || im.url_list || [];
+    const u = (Array.isArray(l) ? l : [l]).find((x) => typeof x === "string" && x.startsWith("https://"));
+    if (u) return u;
+  }
+  return "";
+};
+const foto = (u) => (u ? urlDe(u.avatarThumb, u.avatarMedium, u.avatarLarge, u.profilePictureUrl) : "");
 
 export class TikTok extends Conector {
   constructor() {
@@ -28,7 +39,7 @@ export class TikTok extends Conector {
       if (racha && !d.repeatEnd) return; // en rachas se cuenta solo al terminar
       const monedas = (g.diamondCount || 0) * Math.max(1, d.repeatCount || 1);
       if (monedas <= 0) return;
-      this.evento({ tipo: "gift", usuario: usr(d.user), nombre: nom(d.user), cantidad: monedas, detalle: `${g.name || g.giftName || "regalo"} x${d.repeatCount || 1}` });
+      this.evento({ tipo: "gift", usuario: usr(d.user), nombre: nom(d.user), cantidad: monedas, detalle: `${g.name || g.giftName || "regalo"} x${d.repeatCount || 1}`, regalo: g.name || g.giftName || "", regaloId: d.giftId || g.id || "", imagen: urlDe(g.giftImage, g.image, g.icon, d.giftPictureUrl), foto: foto(d.user) });
     });
     if (WebcastEvent.SUPER_FAN_JOIN) c.on(WebcastEvent.SUPER_FAN_JOIN, (d) => this.evento({ tipo: "sub", usuario: usr(d.user), nombre: nom(d.user), detalle: "super fan" }));
     c.on(WebcastEvent.STREAM_END, () => {

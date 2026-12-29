@@ -27,6 +27,13 @@ body{perspective:1400px}
 .pk-mecha .b{background:repeating-linear-gradient(45deg,#2a2f38 0 10px,#1a1e25 10px 20px),linear-gradient(var(--c1),var(--c1));background-blend-mode:normal}
 .pk-mecha .b.medio{background:linear-gradient(var(--ang),var(--c1),#94a3b8 30%,#1f2937 60%,var(--c1));animation:xo-giro 6s linear infinite;filter:none;padding:calc(3px*var(--k));inset:calc(-3px*var(--k))}
 .pk-mecha .placa{background:linear-gradient(90deg,var(--c1),#b33c00);clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%);color:#111318;text-shadow:none}
+.pk-trono .b{background:linear-gradient(var(--ang),#fffbe6,var(--c1) 16%,#6b4f0f 32%,var(--c2) 50%,#fffbe6 64%,#8a6a1a 82%,var(--c1));animation:xo-giro 9s linear infinite}
+.pk-trono .placa{background:linear-gradient(180deg,#24124f,#07051a);border:2px solid var(--c1);border-radius:10px;color:#fff3c8}
+.pk-prisma .b{background:conic-gradient(from var(--ang),#fff,var(--c1),var(--c3),var(--c2),#fff,var(--c1),var(--c2),#fff);animation:xo-giro 7s linear infinite}
+.pk-prisma .placa{background:linear-gradient(110deg,rgba(var(--c1-rgb),.55),rgba(var(--c3-rgb),.8) 50%,rgba(var(--c2-rgb),.6));border:1.5px solid #fffb;clip-path:polygon(18px 0,100% 0,calc(100% - 18px) 100%,0 100%)}
+.pk-marca .b{background:linear-gradient(var(--ang),#fff,var(--c1) 18%,var(--c2) 45%,#fff 60%,var(--c2) 78%,var(--c1));animation:xo-giro 7s linear infinite}
+.pk-marca .placa{background:linear-gradient(100deg,var(--c1),var(--c2));border:2px solid #fffc;border-radius:14px}
+.placa img{height:44px;width:44px;object-fit:contain;margin:-8px 0 -8px -10px}
 .pk-selva .b{background:linear-gradient(var(--ang),var(--c1),#0f3d2e 30%,var(--c2) 55%,#0f3d2e 75%,var(--c1));animation:xo-giro 9s linear infinite}
 .pk-selva .placa{background:linear-gradient(180deg,rgba(6,78,59,.95),rgba(5,20,18,.95));border:2px solid var(--c1);border-radius:20px 4px 20px 4px}
 .scan{position:absolute;inset:0;border-radius:calc(var(--r)*var(--k));pointer-events:none;background:linear-gradient(180deg,transparent 0 46%,rgba(var(--c1-rgb),.5) 50%,transparent 54%);background-size:100% 220%;animation:barrido 4s linear infinite;opacity:0;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:calc(var(--g)*var(--k))}
@@ -36,7 +43,7 @@ body{perspective:1400px}
 <canvas id="pc"></canvas>
 <div class="m" id="m"><div class="b fondo"></div><div class="b medio"></div><div class="b"></div><div class="scan"></div></div>
 <script>
-const R = { neon: [10, 9], infierno: [18, 12], hielo: [26, 10], sakura: [40, 9], oro: [14, 11], astral: [30, 8], mecha: [4, 12], selva: [34, 10] }[XP.id];
+const R = { neon: [10, 9], infierno: [18, 12], hielo: [26, 10], sakura: [40, 9], oro: [14, 11], astral: [30, 8], mecha: [4, 12], selva: [34, 10], trono: [22, 12], prisma: [6, 12], marca: [20, 11] }[XP.id];
 const raiz = document.documentElement.style;
 raiz.setProperty("--r", XO.n("r", R[0], 0, 120) + "px");
 raiz.setProperty("--g", XO.n("g", R[1], 3, 30) + "px");
@@ -56,6 +63,7 @@ if (nombre) {
   if (XO.p("vivo", "1") !== "0") pl.append(XO.el("span", "vivo", "LIVE"));
   pl.append(document.createTextNode(nombre));
   m.append(pl);
+  XP.pro.then((p) => { if (p?.logo) { const i = XO.el("img"); i.src = p.logo; i.alt = ""; pl.prepend(i); } });
 }
 // Partículas solo en el borde: el centro (tu cámara) queda limpio
 XP.particulas(document.getElementById("pc"), { n: 90, escala: 0.8, zona: (x, y) => x < 0.07 || x > 0.93 || y < 0.1 || y > 0.9 });

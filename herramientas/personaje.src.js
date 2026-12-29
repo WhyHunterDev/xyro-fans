@@ -1,6 +1,7 @@
 // Motor 3D del personaje de Xyro Club. Se compila con `npm run personaje` (en la raíz del repo) a
 // src/overlays/especiales/personaje.js, que usan OBS, la app y la web. No editar el compilado.
 //   const p = await PERSONAJE.crear(canvas, { fps: 30, girar: true });
+//   const q = await PERSONAJE.crear(canvas, { mundo: (m) => ({ camara(cam), tic(seg) }) }); // con escenario propio (juego-isla.js)
 //   p.vestir({ piel, ojos, puesto: { torso: { id, c1 } } });  p.clip("saludo", 3); // y vuelve al reposo
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -10,11 +11,17 @@ import catalogo from "./personaje-catalogo.json"; // viene con los modelos de Bl
 
 // Lo que oculta cada prenda: partes del cuerpo (para que la piel no la atraviese) o «pelo».
 const TAPA = Object.fromEntries(catalogo.prendas.map((p) => [p.id, p.tapa]));
+// Piezas de three que usa el escenario del juego (juego-isla.js), para no cargar la librería dos veces.
+const PIEZAS = {
+  Group: THREE.Group, Mesh: THREE.Mesh, InstancedMesh: THREE.InstancedMesh, Object3D: THREE.Object3D, Color: THREE.Color,
+  Box: THREE.BoxGeometry, Cilindro: THREE.CylinderGeometry, Esfera: THREE.SphereGeometry, Cono: THREE.ConeGeometry,
+  Aro: THREE.TorusGeometry, Disco: THREE.CircleGeometry, Material: THREE.MeshStandardMaterial, Luz: THREE.MeshBasicMaterial,
+};
 const DEDO = /^Left(Thumb|Index|Middle|Ring|Little|Pinky)/;
 const cargador = new GLTFLoader();
 const mezcla = (a, b, k) => new THREE.Color(a).lerp(new THREE.Color(b), k);
 
-async function crear(lienzo, { fps = 30, girar = false, nitidez = 1.5 } = {}) {
+async function crear(lienzo, { fps = 30, girar = false, nitidez = 1.5, mundo = null } = {}) {
   const r = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true });
   r.toneMapping = THREE.NoToneMapping;
   r.shadowMap.enabled = true;
@@ -35,6 +42,7 @@ async function crear(lienzo, { fps = 30, girar = false, nitidez = 1.5 } = {}) {
   const grupo = new THREE.Group();
   grupo.visible = false; // no se ve hasta tener puesta la ropa
   escena.add(luz, contra, grupo);
+  const m = mundo?.({ T: PIEZAS, escena, luz, grupo });
 
   const [base, anim] = await Promise.all([cargador.loadAsync("pj_base.glb"), cargador.loadAsync("pj_animaciones.glb")]);
   grupo.add(base.scene);
@@ -148,8 +156,11 @@ async function crear(lienzo, { fps = 30, girar = false, nitidez = 1.5 } = {}) {
     r.setPixelRatio(Math.min(devicePixelRatio || 1, nitidez));
     r.setSize(w, h, false);
     cam.aspect = w / h;
-    cam.position.set(0, 1.25, Math.max(5.1, 4.1 / cam.aspect));
-    cam.lookAt(0, 0.86, 0);
+    if (m) m.camara(cam);
+    else {
+      cam.position.set(0, 1.25, Math.max(5.1, 4.1 / cam.aspect));
+      cam.lookAt(0, 0.86, 0);
+    }
     cam.updateProjectionMatrix();
   };
   new ResizeObserver(medir).observe(lienzo);
@@ -159,7 +170,9 @@ async function crear(lienzo, { fps = 30, girar = false, nitidez = 1.5 } = {}) {
   (function dibuja(ms) {
     requestAnimationFrame(dibuja);
     if (!ms || ms - antes < paso) return;
-    mezclador.update(Math.min(0.1, (ms - antes) / 1000));
+    const seg = Math.min(0.1, (ms - antes) / 1000);
+    mezclador.update(seg);
+    m?.tic(seg);
     antes = ms;
     if (agarra) for (const [h, q] of agarre) h.quaternion.copy(q);
     grupo.rotation.y = giro;
