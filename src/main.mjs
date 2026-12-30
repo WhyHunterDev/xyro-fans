@@ -13,6 +13,7 @@ import { Mision } from "./lib/mision.mjs";
 import { Moderador, limpiarMod, rellenar } from "./lib/moderar.mjs";
 import { BotMod } from "./lib/botmod.mjs";
 import { OverlayServer } from "./lib/overlay.mjs";
+import { resumenHoy } from "./lib/hoy.mjs";
 import { Cuenta, enlaceCorto, SLUG_RE, rpcJugador } from "./lib/cuenta.mjs";
 import { Isla, JUEGOS } from "./lib/isla.mjs";
 import { conLaPropia, limpiarAvisos } from "./lib/logros.mjs";
@@ -217,7 +218,10 @@ const crearJuego = (id, args) =>
     dir: path.join(process.env.LOCALAPPDATA || app.getPath("userData"), JUEGOS[id].carpeta),
     base: (!app.isPackaged && process.env.XYRO_ISLA_URL) || JUEGOS[id].base,
     fetch: (url, o) => net.fetch(url, o),
-    avisar: (s) => enviarUI("isla", { ...s, juego: id }),
+    avisar: (s) => {
+      enviarUI("isla", { ...s, juego: id });
+      mirarSala(id, s);
+    },
     args,
     pase: async () => ({ XYRO_JUGADOR: await paseJugador() }),
   });
@@ -450,7 +454,8 @@ for (const c of Object.values(conectores)) {
     if (e.tipo === "chat" && e.texto) overlay?.publicar("chat", { plataforma: e.plataforma, usuario: e.usuario, nombre: e.nombre, texto: String(e.texto).slice(0, 300) });
   });
 }
-const algunoEnVivo = () => Object.values(conectores).some((c) => c.ultimoEstado?.estado === "conectado" && c.live);
+const EN_VIVO = (c) => c.ultimoEstado?.estado === "conectado" && c.live;
+const algunoEnVivo = () => Object.values(conectores).some(EN_VIVO);
 
 // ---------- Envío de eventos al servidor ----------
 let enviando = false;
@@ -510,6 +515,48 @@ async function revisarVault() {
   } catch {
     /* sin internet: se reintenta */
   }
+}
+
+// ---------- «Está en vivo» y «sala abierta» en la página de la comunidad ----------
+// La página lo muestra sola. Si la app se cierra o se va internet, el servidor lo quita: 10 min el live, 40 la sala.
+let ahoraVivo = null; // lo último que se avisó
+let ahoraSala = "";
+let salaDesde = 0;
+let ahoraEn = 0;
+let ahoraPausa = 0;
+async function avisarAhora(cambio = {}) {
+  if (!config.token) return void ((ahoraVivo = null), (ahoraSala = ""));
+  const vivo = Object.entries(conectores).find(([, c]) => EN_VIVO(c))?.[0] || "";
+  if ("sala" in cambio) (ahoraSala = cambio.sala), (salaDesde = Date.now());
+  else if (ahoraSala && !royalAbierto && Date.now() - salaDesde > 40 * 60_000) (ahoraSala = ""), enviarUI("sala", "");
+  const toca = "sala" in cambio || vivo !== (ahoraVivo ?? "") || ((vivo || (ahoraSala && royalAbierto)) && Date.now() - ahoraEn > 4 * 60_000);
+  if (!toca || Date.now() < ahoraPausa) return;
+  const datos = { ...cambio };
+  if (vivo || ahoraVivo) datos.vivo = vivo;
+  if (ahoraSala && royalAbierto) datos.sala = ahoraSala; // con el juego abierto se renueva; si no, vence sola
+  try {
+    const r = await rpcJugador("fans_app_ahora", { p_token: config.token, p_datos: datos });
+    if (r?.ok === false) throw new Error(r.motivo || "No se pudo.");
+    ahoraVivo = vivo;
+    ahoraEn = Date.now();
+  } catch (e) {
+    ahoraPausa = "sala" in cambio ? 0 : Date.now() + (e.status === 404 ? 10 * 60_000 : 30_000);
+    if ("sala" in cambio) {
+      if (cambio.sala) ahoraSala = "";
+      throw e.status ? new Error("No se pudo abrir en tu página. Prueba otra vez.") : e;
+    }
+  }
+}
+// Al cerrar el juego se cierra la sala: ya no hay a dónde entrar.
+let royalAbierto = false;
+function mirarSala(id, s) {
+  if (id !== "royal") return;
+  if (royalAbierto && !s.jugando && ahoraSala) cerrarSala().catch(() => {});
+  royalAbierto = !!s.jugando;
+}
+async function cerrarSala() {
+  await avisarAhora({ sala: "" });
+  enviarUI("sala", "");
 }
 
 // ---------- Lo que logran los fans jugando ----------
@@ -821,11 +868,15 @@ function registrarIpcCuenta() {
   // Inicio de cualquier persona: XyroCoins, personaje y las comunidades donde está
   ipcMain.handle("inicio", async () => {
     const p_token = await paseJugador();
-    const [r, royal] = await Promise.all([
+    const [r, royal, hoy] = await Promise.all([
       rpcJugador("fans_jugador_inicio", { p_token }).catch(() => null),
       rpcJugador("fans_royal", { p_token, p_accion: "leer" }).catch(() => null),
+      rpcJugador("fans_juego_progreso", { p_token, p_accion: "leer" }).catch(() => null),
     ]);
+    const deClan = hoy?.clan ? await rpcJugador("fans_clan", { p_slug: hoy.clan }).catch(() => null) : null;
     return {
+      hoy: resumenHoy(hoy, deClan),
+      sala: ahoraSala,
       ...(r || {}),
       comunidades: conLaPropia(r?.comunidades, config.token ? config.get("comunidad") : null),
       monedas: r?.monedas ?? royal?.monedas ?? null,
@@ -839,6 +890,15 @@ function registrarIpcCuenta() {
     const r = await rpcJugador("fans_jugador_clan", { p_token: await paseJugador(), p_slug: String(slug || "") });
     if (r?.ok === false) throw new Error(r.motivo || "No se pudo.");
     return true;
+  });
+  // Abre o cierra la sala del creador en su página
+  ipcMain.handle("sala", async (_e, codigo) => {
+    const c = String(codigo || "");
+    if (c && !/^[A-HJKMNP-Z2-9]{6}$/.test(c)) throw new Error("Ese código no es de una sala.");
+    if (!config.token) throw new Error("Crea tu comunidad para abrirle tu sala.");
+    if (c) await avisarAhora({ sala: c });
+    else await cerrarSala();
+    return ahoraSala;
   });
   ipcMain.handle("slugLibre", async (_e, slug) => {
     if (!cuenta?.valida) throw new Error("Vuelve a entrar con Google.");
@@ -1340,11 +1400,13 @@ app.whenReady().then(async () => {
   setInterval(refrescarJuego, 45_000);
   setInterval(revisarVault, 8000);
   setInterval(revisarLogros, 6000);
+  setInterval(() => avisarAhora().catch(() => {}), 20_000);
   setInterval(() => vaultListar().catch(() => {}), 10 * 60_000);
   if (config.token) vaultListar().then(revisarVault).catch(() => {});
 });
 
 app.on("window-all-closed", async () => {
+  if (config.token && (ahoraVivo || ahoraSala)) await rpcJugador("fans_app_ahora", { p_token: config.token, p_datos: { vivo: "", sala: "" } }, 2500).catch(() => {});
   await vaciarCola().catch(() => {});
   await Promise.all(Object.values(conectores).map((c) => c.desconectar()));
   overlay?.cerrar();

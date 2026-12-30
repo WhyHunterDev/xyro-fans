@@ -143,14 +143,23 @@
           <div class="isla-ctl" data-juego="royal" data-completa="1"></div>
         </div>
       </article>
+      <section class="card hoy" id="hoy" hidden>
+        <div>
+          <h3>Misiones de hoy</h3>
+          <p class="muted" id="hoy-ev"></p>
+          <ul class="hoy-m" id="hoy-m"></ul>
+        </div>
+        <div id="hoy-clan"></div>
+      </section>
       <section class="card sala">
         <div><h3>Juega con tu gente</h3><p class="muted">En Xyro Royal abre «Sala», crea una y pega aquí su código. Entran hasta 10 personas.</p></div>
         <form id="sala-f" class="sala-f">
           <input id="sala-cod" maxlength="7" placeholder="Código" aria-label="Código de tu partida privada" autocomplete="off" spellcheck="false">
           <button id="sala-entrar" class="btn sec" type="button" disabled hidden>Entrar a esa sala</button>
           <button id="sala-copiar" class="btn" type="submit" disabled>Copiar invitación</button>
-          <button id="sala-avisar" class="btn sec" type="button" disabled hidden>Publicar en mi comunidad</button>
+          <button id="sala-avisar" class="btn sec" type="button" disabled hidden>Abrir a mi comunidad</button>
         </form>
+        <p class="sala-abierta" id="sala-abierta" hidden><b></b><button class="btn sec" id="sala-cerrar" type="button">Cerrar sala</button></p>
       </section>
       <article class="juego-hero menor" id="h-expedicion">
         <img src="expedicion.jpg" alt="">

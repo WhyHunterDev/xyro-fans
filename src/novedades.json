@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.15.0",
+    "fecha": "2026-12-30",
+    "titulo": "Tu comunidad es tu clan",
+    "cambios": [
+      "En Juegos ves tus misiones de hoy, el evento de la semana y la meta de tu clan con sus premios.",
+      "Abre tu sala de Xyro Royal a tu comunidad: tu página muestra un botón para entrar y se quita sola al cerrar el juego.",
+      "Cuando haces live, tu página avisa que estás en vivo con un botón para verte."
+    ]
+  },
+  {
     "version": "0.14.0",
     "fecha": "2026-12-29",
     "titulo": "Juega con tu gente",

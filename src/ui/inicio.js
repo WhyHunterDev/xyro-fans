@@ -63,8 +63,57 @@
     if (!CODIGO.test(codigo())) return;
     X.copiar(`Juega Xyro Royal conmigo. Entra aquí: ${enlaceSala()}`).then(() => toast("Invitación copiada. Pégala en tu chat o en Discord."));
   };
-  $("#sala-avisar").onclick = (e) =>
-    accion(e.currentTarget, "publicar", { texto: `Estoy en una partida privada de Xyro Royal. Código: ${codigo()}\n${enlaceSala()}` }, null, "Publicado. Tu comunidad ya lo ve.");
+  // Abrir la sala a la comunidad: la página la muestra a todos hasta que se cierre
+  function pintarSala(c) {
+    $("#sala-abierta").hidden = !c;
+    $("#sala-abierta b").textContent = c ? `Tu sala ${c} está abierta en tu página.` : "";
+  }
+  const cambiarSala = async (b, c, listo) => {
+    b.disabled = true;
+    try {
+      pintarSala(await X.sala(c));
+      toast(listo);
+    } catch (e) {
+      toast(errTxt(e));
+    }
+    b.disabled = b.id === "sala-avisar" && !CODIGO.test(codigo());
+  };
+  $("#sala-avisar").onclick = (e) => cambiarSala(e.currentTarget, codigo(), "Listo. Tu página muestra el botón para entrar.");
+  $("#sala-cerrar").onclick = (e) => cambiarSala(e.currentTarget, "", "Sala cerrada.");
+  X.on.sala(pintarSala);
+
+  // Misiones de hoy y la meta del clan en Xyro Royal
+  function medidor(texto, valor, pct, lista) {
+    const li = el("li", lista ? "lista" : "");
+    const barra = el("div", "barra");
+    const i = el("i");
+    i.style.width = `${Math.min(100, pct)}%`;
+    barra.append(i);
+    li.append(el("b", "", texto), el("span", "", valor), barra);
+    return li;
+  }
+  function pintarHoy() {
+    const h = D?.hoy;
+    $("#hoy").hidden = !h;
+    if (!h) return;
+    $("#hoy-ev").textContent = h.evento ? `Esta semana, doble experiencia en ${h.evento}.` : "Dan experiencia para tu pase gratis.";
+    $("#hoy-m").replaceChildren(...h.misiones.map((m) => medidor(m.texto, m.avance >= m.meta ? "Lista" : `${m.avance} / ${m.meta}`, (m.avance / m.meta) * 100, m.avance >= m.meta)));
+    const c = h.clan;
+    const caja = $("#hoy-clan");
+    if (!c) {
+      const b = el("button", "btn sec", "Elegir comunidad");
+      b.type = "button";
+      b.onclick = () => irA("comunidades");
+      return caja.replaceChildren(el("h3", "", "Juega con un clan"), el("p", "muted", "Tu comunidad es tu clan. Lo que juegas suma para una meta de la semana con premios para todos."), b);
+    }
+    const ul = el("ul", "hoy-m");
+    ul.append(medidor(c.meta ? `Meta de la semana ${c.n}/${c.de}` : "¡Todas las metas cumplidas!", c.meta ? `${fmt(c.puntos)} / ${fmt(c.meta.puntos)}` : fmt(c.puntos), c.meta ? (c.puntos / c.meta.puntos) * 100 : 100, !c.meta));
+    caja.replaceChildren(el("h3", "", `Clan ${c.nombre}`), el("p", "muted", c.puesto ? `Puesto ${c.puesto} de ${c.clanes} esta semana` : "Nadie ha jugado esta semana. Empieza tú."), ul);
+    if (c.meta) {
+      const falta = c.faltan ? `${c.faltan === 1 ? "Falta 1 jugador que sume" : `Faltan ${c.faltan} jugadores que sumen`} ${c.aporte} puntos. ` : "";
+      caja.append(el("p", "muted", `${falta}Al llegar: ${c.meta.monedas} XyroCoins para cada uno que sumó ${c.aporte} puntos y ${c.meta.fragmentos} ${c.meta.fragmentos === 1 ? "fragmento" : "fragmentos"} para la comunidad.`));
+    }
+  }
   $("#sala-entrar").onclick = () => X.isla("jugar", "royal", codigo()).catch((e) => toast(errTxt(e)));
   $("#b-planes").onclick = () => X.abrir(`${FANS}/fans/plus`);
 
@@ -101,6 +150,7 @@
             try {
               await X.clan(es ? "" : c.slug);
               D.clan = es ? "" : c.slug;
+              setTimeout(cargar, 0); // la meta de abajo es la del clan nuevo
               toast(es ? "Ahora juegas sin comunidad." : `Ahora juegas con ${c.nombre}.`);
             } catch (e) {
               toast(errTxt(e));
@@ -127,6 +177,8 @@
     $("#yo-monedas").textContent = D?.monedas == null ? "" : `${fmt(D.monedas)} XyroCoins`;
     $$(".coms").forEach(lista);
     $("#sala-avisar").hidden = !E?.vinculado;
+    pintarHoy();
+    pintarSala(D?.sala || "");
     pintarRopa();
     munecos();
   }
