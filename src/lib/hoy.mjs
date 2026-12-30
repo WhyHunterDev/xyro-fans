@@ -1,7 +1,7 @@
 // Lo de hoy en Xyro Royal para la pantalla Juegos: misiones, evento de la semana y la meta del clan.
 const MISIONES = {
-  jugar2: "Juega 2 partidas", sacar5: "Elimina a 5 rivales", sacar10: "Elimina a 10 rivales", cofres4: "Abre 4 cofres", nidos3: "Destruye 3 nidos en Expedición",
-  minutos12: "Juega 12 minutos", ganar1: "Gana una partida", rodar10: "Rueda 10 veces", rotos40: "Vence a 40 enemigos en Expedición",
+  jugar2: "Juega 2 partidas", sacar5: "Elimina a 5 rivales", sacar10: "Elimina a 10 rivales", cofres4: "Abre 4 cofres", nidos3: "Supera 3 niveles en Expedición",
+  minutos12: "Juega 12 minutos", ganar1: "Gana una partida", rodar10: "Rueda 10 veces", rotos40: "Derrota a 40 demonios en Expedición",
 };
 const EVENTOS = { expedicion: "Expedición", equipos: "Dúos y Escuadrones", relampago: "Relámpago", solo: "Solo" };
 const num = (x) => (Number.isFinite(Number(x)) ? Math.max(0, Math.floor(Number(x))) : 0);

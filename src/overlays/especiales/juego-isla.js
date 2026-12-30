@@ -1,5 +1,5 @@
 // La isla del juego de la comunidad: escenario 3D para PERSONAJE.crear(canvas, { mundo: ISLA.mundo }).
-// Todo son formas simples de juguete; no baja modelos. ISLA.poner(estado) enseña lo que ya se construyó.
+// Todo son formas simples; no baja modelos. ISLA.poner(estado) enseña lo que ya se construyó.
 window.ISLA = (() => {
   let T, pieza = {}, mov = [], pendiente = null, reloj = 0, vuelo = 0, golpe = 0;
   const C = { pasto: "#58c472", pasto2: "#7ddb8c", tierra: "#8a5a3c", roca: "#6d5668", madera: "#a8703f", blanco: "#f6f1ea", tinta: "#2a2d42", oro: "#ffc53d", rosa: "#ff4d8d", lila: "#8b5cf6", cian: "#22d3ee", rojo: "#ef4444", agua: "#38bdf8" };

@@ -794,7 +794,6 @@ nav button.on{background:#9b7bff33;color:var(--ink)}nav button.on .ic{color:var(
 .ini-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .juego-hero{position:relative;border-radius:22px;overflow:hidden;display:grid;align-items:end;min-height:clamp(260px,46vh,430px)}
 .juego-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%}
-.juego-hero.menor{min-height:clamp(200px,32vh,300px)}
 .juego-pie{position:relative;display:flex;align-items:center;gap:20px;padding:18px 24px;background:#0b0b0ee0}
 .juego-pie>div:first-child{flex:1;min-width:0}.juego-pie h2{font-size:28px;letter-spacing:-.02em}.juego-pie p{color:#d4d4d8}
 .juego-pie .isla-ctl{min-width:190px;justify-items:end}.juego-pie .isla-fila{justify-content:flex-end}
@@ -858,7 +857,7 @@ nav button.on{background:#9b7bff33;color:var(--ink)}nav button.on .ic{color:var(
 main,.ch-voz,.ch-lista-caja{scrollbar-color:#3a3a46 transparent}
 
 /* Juegos: logo, sala privada y ropa por ganar */
-.juego-hero:not(.menor) img{object-position:50% 0}
+.juego-hero img{object-position:50% 0}
 .juego-hero .juego-logo{inset:20px 24px auto auto;width:clamp(150px,20vw,230px);height:auto;object-fit:contain}
 .sala{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px 24px;padding:18px 24px}
 .sala>div{display:grid;gap:4px}

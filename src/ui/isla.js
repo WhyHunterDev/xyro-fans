@@ -1,6 +1,6 @@
 // Descargar y jugar cada juego. Cada caja .isla-ctl dice cuál es en data-juego.
 "use strict";
-for (const [juego, titulo] of [["royal", "Xyro Royal"], ["expedicion", "Expedición Xyro"]]) (() => {
+for (const [juego, titulo] of [["royal", "Xyro Royal"]]) (() => {
   const cajas = $$(`.isla-ctl[data-juego="${juego}"]`);
   let S = null;
   let error = "";
@@ -48,13 +48,9 @@ for (const [juego, titulo] of [["royal", "Xyro Royal"], ["expedicion", "Expedici
     return [fila];
   }
 
-  // Expedición pasa a ser un modo de Xyro Royal desde la 0.9.0: su tarjeta se va sola.
+  // Entrar a una sala con código funciona desde la 0.9.0.
   const conModos = (v) => !!v && (v.split(".")[0] > 0 || v.split(".")[1] >= 9);
   function pintarModos() {
-    if (juego !== "royal") return;
-    const junto = conModos(S?.publicada) || conModos(S?.version);
-    $("#royal-modos").hidden = !junto;
-    $("#h-expedicion").hidden = junto;
     $("#sala-entrar").hidden = !conModos(S?.version) || !!S.jugando;
   }
 

@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.15.3",
+    "fecha": "2026-12-30",
+    "titulo": "Cinco mapas y una ciudad en ruinas",
+    "cambios": [
+      "Xyro Royal 0.12.0: Expedición recorre cinco mapas, La Plaza, El Puerto, El Viñedo, La Feria y El Castillo.",
+      "Solo, Dúos, Escuadrones y Relámpago se juegan en una ciudad en ruinas. Toca «Actualizar» en Juegos."
+    ]
+  },
+  {
     "version": "0.15.2",
     "fecha": "2026-12-30",
     "titulo": "Nueva imagen de Xyro Royal",
@@ -42,8 +51,8 @@
     "fecha": "2026-12-29",
     "titulo": "Nuevo juego: Expedición Xyro",
     "cambios": [
-      "Expedición Xyro: tres islas llenas de juguetes de cuerda, mejoras para elegir y un jefe, Don Cuerda. Es la primera versión y se juega de a uno.",
-      "Reto de la semana: las mismas islas para todos, hasta el lunes.",
+      "Expedición Xyro: primera versión, con mejoras para elegir y un jefe. Se juega de a uno.",
+      "Reto de la semana: el mismo recorrido para todos, hasta el lunes.",
       "Xyro Royal 0.8.0: mapa con más zonas, partidas privadas con código, armas nuevas con su recarga y rótulos animados."
     ]
   },
