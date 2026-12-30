@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.15.1",
+    "fecha": "2026-12-30",
+    "titulo": "Llegaron los demonios",
+    "cambios": [
+      "Xyro Royal 0.10.0: en Expedición tu equipo defiende un pueblo durante 100 niveles, con cartas de poder y un jefe cada 10. Toca «Actualizar» en Juegos."
+    ]
+  },
+  {
     "version": "0.15.0",
     "fecha": "2026-12-30",
     "titulo": "Tu comunidad es tu clan",
