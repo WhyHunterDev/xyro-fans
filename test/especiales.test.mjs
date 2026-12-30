@@ -44,7 +44,7 @@ test("servidor: /overlay/x/<id>, archivos comunes y nada fuera de la carpeta", a
 });
 
 test("personaje: cada prenda tiene modelo, miniatura, nombre en 3 idiomas y fila en el SQL", () => {
-  const { prendas } = JSON.parse(fs.readFileSync(path.join(dir, "../../herramientas/personaje-catalogo.json"), "utf8"));
+  const { prendas, parecidas } = JSON.parse(fs.readFileSync(path.join(dir, "../../herramientas/personaje-catalogo.json"), "utf8"));
   const editor = fs.readFileSync(path.join(dir, "especiales/personaje-editor.html"), "utf8");
   const rutas = ["fans-personaje", "fans-pro"].map((f) => path.join(dir, `../../../supabase/${f}.sql`));
   const sql = fs.existsSync(rutas[0]) ? rutas.map((r) => fs.readFileSync(r, "utf8")).join("\n") : null; // en xyro-fans solo está la app
@@ -52,6 +52,11 @@ test("personaje: cada prenda tiene modelo, miniatura, nombre en 3 idiomas y fila
     for (const e of ["glb", "webp"]) assert.ok(fs.existsSync(path.join(dir, `especiales/pj_${p.id}.${e}`)), `${p.id}.${e}`);
     assert.ok(editor.split(`${p.id}: "`).length - 1 >= 3, p.id);
     if (sql) assert.ok(sql.includes(`('${p.id}', '${p.ranura}'`), p.id);
+  }
+  // Las que solo existen en Xyro Royal: nombre en 3 idiomas y con qué dibujarlas.
+  for (const [id, otra] of Object.entries(parecidas)) {
+    assert.equal(editor.split(`${id}: "`).length - 1, 3, id);
+    assert.ok(!otra || prendas.some((p) => p.id === otra), otra);
   }
 });
 

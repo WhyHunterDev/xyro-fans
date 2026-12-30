@@ -1,8 +1,8 @@
-// Lo que ve cualquier persona, tenga o no comunidad: su personaje, sus XyroCoins y las comunidades donde está.
+// Lo que ve cualquier persona, tenga o no comunidad: su personaje, sus Puntos Royal, sus XyroCoins y las comunidades donde está.
 // Los nombres de comunidades se ponen con textContent.
 "use strict";
 (() => {
-  let D = null; // { monedas, look, comunidades }
+  let D = null; // { monedas, coins, look, comunidades }
   let cargando = false;
   let ultima = 0;
 
@@ -111,7 +111,7 @@
     caja.replaceChildren(el("h3", "", `Clan ${c.nombre}`), el("p", "muted", c.puesto ? `Puesto ${c.puesto} de ${c.clanes} esta semana` : "Nadie ha jugado esta semana. Empieza tú."), ul);
     if (c.meta) {
       const falta = c.faltan ? `${c.faltan === 1 ? "Falta 1 jugador que sume" : `Faltan ${c.faltan} jugadores que sumen`} ${c.aporte} puntos. ` : "";
-      caja.append(el("p", "muted", `${falta}Al llegar: ${c.meta.monedas} XyroCoins para cada uno que sumó ${c.aporte} puntos y ${c.meta.fragmentos} ${c.meta.fragmentos === 1 ? "fragmento" : "fragmentos"} para la comunidad.`));
+      caja.append(el("p", "muted", `${falta}Al llegar: ${c.meta.monedas} Puntos Royal para cada uno que sumó ${c.aporte} puntos y ${c.meta.fragmentos} ${c.meta.fragmentos === 1 ? "fragmento" : "fragmentos"} para la comunidad.`));
     }
   }
   $("#sala-entrar").onclick = () => X.isla("jugar", "royal", codigo()).catch((e) => toast(errTxt(e)));
@@ -174,7 +174,7 @@
   }
 
   function pintar() {
-    $("#yo-monedas").textContent = D?.monedas == null ? "" : `${fmt(D.monedas)} XyroCoins`;
+    $("#yo-monedas").textContent = D?.monedas == null ? "" : `${fmt(D.monedas)} Puntos Royal${D.coins ? ` · ${fmt(D.coins)} XyroCoins` : ""}`;
     $$(".coms").forEach(lista);
     $("#sala-avisar").hidden = !E?.vinculado;
     pintarHoy();

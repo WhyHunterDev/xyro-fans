@@ -11,6 +11,11 @@ import catalogo from "./personaje-catalogo.json"; // viene con los modelos de Bl
 
 // Lo que oculta cada prenda: partes del cuerpo (para que la piel no la atraviese) o «pelo».
 const TAPA = Object.fromEntries(catalogo.prendas.map((p) => [p.id, p.tapa]));
+// Las prendas que solo existen en Xyro Royal se dibujan con la más parecida de aquí. Una desconocida
+// también: sin esto el personaje saldría sin pelo o sin ropa. "" = sin prenda (el cuerpo ya trae short).
+const DE_RANURA = { pelo: "pelo_puntas", torso: "torso_sudadera", piernas: "piernas_jogger", pies: "pies_zapatillas" };
+const conoce = (id) => Object.hasOwn(TAPA, id);
+const parecida = (id, ranura) => (conoce(id) ? id : (catalogo.parecidas[id] ?? DE_RANURA[ranura] ?? ""));
 // Piezas de three que usa el escenario del juego (juego-isla.js), para no cargar la librería dos veces.
 const PIEZAS = {
   Group: THREE.Group, Mesh: THREE.Mesh, InstancedMesh: THREE.InstancedMesh, Object3D: THREE.Object3D, Color: THREE.Color,
@@ -92,8 +97,8 @@ async function crear(lienzo, { fps = 30, girar = false, nitidez = 1.5, mundo = n
   let turno = 0, puestas = [];
   async function vestir(look) {
     const yo = ++turno;
-    const lista = Object.entries(look.puesto || {}).filter(([, x]) => /^[a-z0-9_]+$/.test(x?.id || ""));
-    // Una prenda que esta versión no conoce no rompe el personaje: queda sin ella.
+    const lista = Object.entries(look.puesto || {}).map(([ran, x]) => [ran, { ...x, id: parecida(x?.id || "", ran) }]).filter(([, x]) => x.id);
+    // Una prenda que no baja no rompe el personaje: queda sin ella.
     const cargadas = await Promise.all(lista.map(([ran, x]) => prenda(x.id).then((m) => [ran, x, m]).catch(() => null)));
     if (yo !== turno) return;
     puestas.forEach((m) => (m.visible = false));
@@ -181,4 +186,4 @@ async function crear(lienzo, { fps = 30, girar = false, nitidez = 1.5, mundo = n
   return { vestir, clip };
 }
 
-window.PERSONAJE = { crear };
+window.PERSONAJE = { crear, conoce, parecida };

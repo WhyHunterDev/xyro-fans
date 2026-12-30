@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.16.0",
+    "fecha": "2026-12-30",
+    "titulo": "Puntos Royal y tu personaje a tu gusto",
+    "cambios": [
+      "Jugando ganas Puntos Royal, que son gratis. Las XyroCoins vienen con VIP y MVP y abren lo exclusivo. Tu saldo de antes se conserva en las dos.",
+      "Xyro Royal 0.13.0: cambia el pelo, la ropa y los colores de tu personaje cuando quieras. Toca «Actualizar» en Juegos."
+    ]
+  },
+  {
     "version": "0.15.3",
     "fecha": "2026-12-30",
     "titulo": "Cinco mapas y una ciudad en ruinas",

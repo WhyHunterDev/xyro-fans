@@ -11,6 +11,11 @@
   "dormir",
   "senalar"
  ],
+ "parecidas": {
+  "pelo_revuelto": "pelo_puntas", "pelo_copete": "pelo_puntas", "pelo_rizos": "pelo_melena", "pelo_bob": "pelo_melena", "pelo_largo": "pelo_melena",
+  "pelo_monos": "pelo_coleta", "pelo_trenza": "pelo_coleta", "torso_poncho": "torso_sudadera", "manos_deporte": "manos_guantes",
+  "piernas_short": "", "pies_botines": "pies_botas", "cabeza_gorra": "cabeza_gorro", "cara_lentes": "cara_gafas"
+ },
  "prendas": [
   {
    "id": "torso_sudadera",
@@ -270,4 +275,4 @@
    ]
   }
  ]
-}
+}

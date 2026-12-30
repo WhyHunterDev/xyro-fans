@@ -39,14 +39,14 @@ const q = new URLSearchParams(location.search), $ = (i) => document.getElementBy
 const lang = ["es", "en", "pt"].includes(q.get("l")) ? q.get("l") : "es", com = q.get("de") === "comunidad";
 document.documentElement.lang = lang;
 const T = {
-  es: { cargando: "Cargando el personaje…", error: "No se pudo cargar el personaje. Vuelve a intentarlo.", cuerpo: "Cuerpo", pelo: "Pelo", torso: "Arriba", piernas: "Abajo", pies: "Calzado", cabeza: "Accesorio", cara: "Cara", manos: "Manos", espalda: "Espalda", mano_objeto: "Objeto", nada: { pelo: "Sin pelo", torso: "Básica", piernas: "Short", pies: "Descalzo", _: "Ninguno" }, piel: "Piel", ojos: "Ojos", color: "Color", guardar: "Guardar", guardado: "¡Guardado! Ya se ve así.", tuya: com ? "La tienen" : "La tienes", pts: "# pts", mis: "misiones #1/#2", abrir: "Desbloquear por # pts", seguro: "Sí, usar # pts", falta: "Te faltan # pts", faltaC: "Al fondo le faltan # pts", o: " o ", de: "Puntos de", prueba: "Te lo estás probando. Desbloquéalo para guardarlo.", fondo: "El fondo tiene # pts.", mal: "No se pudo. Vuelve a intentarlo.", nueva: "¡Desbloqueada!" },
-  en: { cargando: "Loading the character…", error: "The character could not load. Try again.", cuerpo: "Body", pelo: "Hair", torso: "Top", piernas: "Bottom", pies: "Shoes", cabeza: "Accessory", cara: "Face", manos: "Hands", espalda: "Back", mano_objeto: "Item", nada: { pelo: "No hair", torso: "Basic", piernas: "Shorts", pies: "Barefoot", _: "None" }, piel: "Skin", ojos: "Eyes", color: "Color", guardar: "Save", guardado: "Saved! This is the new look.", tuya: "Unlocked", pts: "# pts", mis: "missions #1/#2", abrir: "Unlock for # pts", seguro: "Yes, use # pts", falta: "You need # more pts", faltaC: "The fund needs # more pts", o: " or ", de: "Points from", prueba: "You are trying this on. Unlock it to save it.", fondo: "The fund has # pts.", mal: "Something went wrong. Try again.", nueva: "Unlocked!" },
-  pt: { cargando: "Carregando o personagem…", error: "Não foi possível carregar o personagem. Tente de novo.", cuerpo: "Corpo", pelo: "Cabelo", torso: "Em cima", piernas: "Embaixo", pies: "Calçado", cabeza: "Acessório", cara: "Rosto", manos: "Mãos", espalda: "Costas", mano_objeto: "Objeto", nada: { pelo: "Sem cabelo", torso: "Básica", piernas: "Short", pies: "Descalço", _: "Nenhum" }, piel: "Pele", ojos: "Olhos", color: "Cor", guardar: "Salvar", guardado: "Salvo! Já aparece assim.", tuya: "Desbloqueada", pts: "# pts", mis: "missões #1/#2", abrir: "Desbloquear por # pts", seguro: "Sim, usar # pts", falta: "Faltam # pts", faltaC: "Faltam # pts no fundo", o: " ou ", de: "Pontos de", prueba: "Você está provando. Desbloqueie para salvar.", fondo: "O fundo tem # pts.", mal: "Não deu certo. Tente de novo.", nueva: "Desbloqueada!" },
+  es: { cargando: "Cargando el personaje…", error: "No se pudo cargar el personaje. Vuelve a intentarlo.", cuerpo: "Cuerpo", pelo: "Pelo", torso: "Arriba", piernas: "Abajo", pies: "Calzado", cabeza: "Accesorio", cara: "Cara", manos: "Manos", espalda: "Espalda", mano_objeto: "Objeto", nada: { pelo: "Sin pelo", torso: "Básica", piernas: "Short", pies: "Descalzo", _: "Ninguno" }, piel: "Piel", ojos: "Ojos", color: "Color", guardar: "Guardar", guardado: "¡Guardado! Ya se ve así.", tuya: com ? "La tienen" : "La tienes", royal: "De Xyro Royal", pts: "# pts", mis: "misiones #1/#2", abrir: "Desbloquear por # pts", seguro: "Sí, usar # pts", falta: "Te faltan # pts", faltaC: "Al fondo le faltan # pts", o: " o ", de: "Puntos de", prueba: "Te lo estás probando. Desbloquéalo para guardarlo.", fondo: "El fondo tiene # pts.", mal: "No se pudo. Vuelve a intentarlo.", nueva: "¡Desbloqueada!" },
+  en: { cargando: "Loading the character…", error: "The character could not load. Try again.", cuerpo: "Body", pelo: "Hair", torso: "Top", piernas: "Bottom", pies: "Shoes", cabeza: "Accessory", cara: "Face", manos: "Hands", espalda: "Back", mano_objeto: "Item", nada: { pelo: "No hair", torso: "Basic", piernas: "Shorts", pies: "Barefoot", _: "None" }, piel: "Skin", ojos: "Eyes", color: "Color", guardar: "Save", guardado: "Saved! This is the new look.", tuya: "Unlocked", royal: "From Xyro Royal", pts: "# pts", mis: "missions #1/#2", abrir: "Unlock for # pts", seguro: "Yes, use # pts", falta: "You need # more pts", faltaC: "The fund needs # more pts", o: " or ", de: "Points from", prueba: "You are trying this on. Unlock it to save it.", fondo: "The fund has # pts.", mal: "Something went wrong. Try again.", nueva: "Unlocked!" },
+  pt: { cargando: "Carregando o personagem…", error: "Não foi possível carregar o personagem. Tente de novo.", cuerpo: "Corpo", pelo: "Cabelo", torso: "Em cima", piernas: "Embaixo", pies: "Calçado", cabeza: "Acessório", cara: "Rosto", manos: "Mãos", espalda: "Costas", mano_objeto: "Objeto", nada: { pelo: "Sem cabelo", torso: "Básica", piernas: "Short", pies: "Descalço", _: "Nenhum" }, piel: "Pele", ojos: "Olhos", color: "Cor", guardar: "Salvar", guardado: "Salvo! Já aparece assim.", tuya: "Desbloqueada", royal: "Do Xyro Royal", pts: "# pts", mis: "missões #1/#2", abrir: "Desbloquear por # pts", seguro: "Sim, usar # pts", falta: "Faltam # pts", faltaC: "Faltam # pts no fundo", o: " ou ", de: "Pontos de", prueba: "Você está provando. Desbloqueie para salvar.", fondo: "O fundo tem # pts.", mal: "Não deu certo. Tente de novo.", nueva: "Desbloqueada!" },
 }[lang];
 const NOM = {
-  es: { pelo_puntas: "Puntas", pelo_coleta: "Coleta", torso_sudadera: "Sudadera", torso_chaqueta: "Chaqueta", piernas_jogger: "Jogger", pies_zapatillas: "Zapatillas", pies_botas: "Botas", cabeza_audifonos: "Audífonos", pelo_melena: "Melena", torso_camiseta: "Camiseta", piernas_cargo: "Cargo", cabeza_gorro: "Gorro", cabeza_corona: "Corona", cara_gafas: "Gafas", manos_guantes: "Guantes", espalda_mochila: "Mochila", espalda_alas: "Alas", mano_objeto_microfono: "Micrófono", cabeza_halo: "Halo", torso_armadura: "Armadura", espalda_cristal: "Alas de cristal" },
-  en: { pelo_puntas: "Spikes", pelo_coleta: "Ponytail", torso_sudadera: "Hoodie", torso_chaqueta: "Jacket", piernas_jogger: "Joggers", pies_zapatillas: "Sneakers", pies_botas: "Boots", cabeza_audifonos: "Headphones", pelo_melena: "Long hair", torso_camiseta: "T-shirt", piernas_cargo: "Cargo pants", cabeza_gorro: "Beanie", cabeza_corona: "Crown", cara_gafas: "Glasses", manos_guantes: "Gloves", espalda_mochila: "Backpack", espalda_alas: "Wings", mano_objeto_microfono: "Microphone", cabeza_halo: "Halo", torso_armadura: "Armor", espalda_cristal: "Crystal wings" },
-  pt: { pelo_puntas: "Espetado", pelo_coleta: "Rabo de cavalo", torso_sudadera: "Moletom", torso_chaqueta: "Jaqueta", piernas_jogger: "Jogger", pies_zapatillas: "Tênis", pies_botas: "Botas", cabeza_audifonos: "Fones", pelo_melena: "Cabelo longo", torso_camiseta: "Camiseta", piernas_cargo: "Calça cargo", cabeza_gorro: "Gorro", cabeza_corona: "Coroa", cara_gafas: "Óculos", manos_guantes: "Luvas", espalda_mochila: "Mochila", espalda_alas: "Asas", mano_objeto_microfono: "Microfone", cabeza_halo: "Halo", torso_armadura: "Armadura", espalda_cristal: "Asas de cristal" },
+  es: { pelo_puntas: "Puntas", pelo_coleta: "Coleta", torso_sudadera: "Sudadera", torso_chaqueta: "Chaqueta", piernas_jogger: "Jogger", pies_zapatillas: "Zapatillas", pies_botas: "Botas", cabeza_audifonos: "Audífonos", pelo_melena: "Melena", torso_camiseta: "Camiseta", piernas_cargo: "Cargo", cabeza_gorro: "Gorro", cabeza_corona: "Corona", cara_gafas: "Gafas", manos_guantes: "Guantes", espalda_mochila: "Mochila", espalda_alas: "Alas", mano_objeto_microfono: "Micrófono", cabeza_halo: "Halo", torso_armadura: "Armadura", espalda_cristal: "Alas de cristal", pelo_revuelto: "Revuelto", pelo_copete: "Copete", pelo_rizos: "Rizos", pelo_bob: "Bob", pelo_largo: "Largo", pelo_monos: "Moños", pelo_trenza: "Trenza", torso_poncho: "Poncho", manos_deporte: "Guantes deportivos", piernas_short: "Short", pies_botines: "Botines", cabeza_gorra: "Gorra", cara_lentes: "Lentes" },
+  en: { pelo_puntas: "Spikes", pelo_coleta: "Ponytail", torso_sudadera: "Hoodie", torso_chaqueta: "Jacket", piernas_jogger: "Joggers", pies_zapatillas: "Sneakers", pies_botas: "Boots", cabeza_audifonos: "Headphones", pelo_melena: "Long hair", torso_camiseta: "T-shirt", piernas_cargo: "Cargo pants", cabeza_gorro: "Beanie", cabeza_corona: "Crown", cara_gafas: "Glasses", manos_guantes: "Gloves", espalda_mochila: "Backpack", espalda_alas: "Wings", mano_objeto_microfono: "Microphone", cabeza_halo: "Halo", torso_armadura: "Armor", espalda_cristal: "Crystal wings", pelo_revuelto: "Messy", pelo_copete: "Quiff", pelo_rizos: "Curls", pelo_bob: "Bob", pelo_largo: "Long", pelo_monos: "Buns", pelo_trenza: "Braid", torso_poncho: "Poncho", manos_deporte: "Sport gloves", piernas_short: "Shorts", pies_botines: "Ankle boots", cabeza_gorra: "Cap", cara_lentes: "Eyeglasses" },
+  pt: { pelo_puntas: "Espetado", pelo_coleta: "Rabo de cavalo", torso_sudadera: "Moletom", torso_chaqueta: "Jaqueta", piernas_jogger: "Jogger", pies_zapatillas: "Tênis", pies_botas: "Botas", cabeza_audifonos: "Fones", pelo_melena: "Cabelo longo", torso_camiseta: "Camiseta", piernas_cargo: "Calça cargo", cabeza_gorro: "Gorro", cabeza_corona: "Coroa", cara_gafas: "Óculos", manos_guantes: "Luvas", espalda_mochila: "Mochila", espalda_alas: "Asas", mano_objeto_microfono: "Microfone", cabeza_halo: "Halo", torso_armadura: "Armadura", espalda_cristal: "Asas de cristal", pelo_revuelto: "Bagunçado", pelo_copete: "Topete", pelo_rizos: "Cachos", pelo_bob: "Chanel", pelo_largo: "Longo", pelo_monos: "Coques", pelo_trenza: "Trança", torso_poncho: "Poncho", manos_deporte: "Luvas esportivas", piernas_short: "Short", pies_botines: "Botinas", cabeza_gorra: "Boné", cara_lentes: "Óculos de grau" },
 }[lang];
 const TELA = ["#12a9c4", "#7a45e6", "#e5484d", "#ff8a1f", "#2f9e5b", "#f3f1ec", "#2a2d42", "#f06fa8", "#e9b52e"];
 const PELO = ["#4a2c1c", "#16131a", "#c8743a", "#e9c46a", "#b23a48", "#f3f1ec", "#2a8fd8", "#f06fa8"];
@@ -75,6 +75,8 @@ const pedir = (accion, datos = {}) => new Promise((ok, no) => {
 let E = null, look = null, ran = "torso", pagar = "", confirma = false, ocupado = false, aviso = "", mal = false, P3 = null;
 const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
 const boton = (c, on, f) => { const b = el("button", c); b.type = "button"; b.setAttribute("aria-pressed", !!on); b.onclick = f; return b; };
+// Solo se ofrece lo que aquí se puede dibujar. Lo que alguien trae puesto de Xyro Royal se conserva.
+const llega = (e) => ({ ...e, prendas: e.prendas.filter((p) => PERSONAJE.conoce(p.id)) });
 const info = (id) => E.prendas.find((p) => p.id === id);
 const ajena = () => ORDEN.map((r) => info(look.puesto[r]?.id)).filter((p) => p && !p.tiene);
 
@@ -98,7 +100,7 @@ function colores(titulo, lista, val, pon) {
 function pintar() {
   P3?.vestir(look);
   $("esc").style.setProperty("--t", look.puesto.torso?.c1 || "#7a45e6");
-  const ranuras = ORDEN.filter((r) => E.prendas.some((p) => p.ranura === r));
+  const ranuras = ORDEN.filter((r) => E.look.puesto[r] || E.prendas.some((p) => p.ranura === r));
   $("ran").replaceChildren(...["cuerpo", ...ranuras].map((r) => { const b = boton("", r === ran, () => cambia(() => (ran = r))); b.textContent = T[r]; return b; }));
   const o = $("ops");
   if (ran === "cuerpo") o.replaceChildren(colores(T.piel, PIEL, look.piel, (c) => (look.piel = c)), colores(T.ojos, OJOS, look.ojos, (c) => (look.ojos = c)));
@@ -112,6 +114,14 @@ function pintar() {
       const como = p.pro ? (com ? { es: "Nivel 3 de la comunidad", en: "Community level 3", pt: "Nível 3 da comunidade" } : { es: "Con Xyro MVP", en: "With Xyro MVP", pt: "Com Xyro MVP" })[lang] : [p.puntos && con(T.pts, p.puntos), p.misiones && T.mis.replace("#1", num(Math.min(E.misiones, p.misiones))).replace("#2", num(p.misiones))].filter(Boolean).join(T.o);
       b.append(i, el("span", "", NOM[p.id] || p.id), el("small", "", p.tiene ? T.tuya : "🔒 " + como));
       g.append(b);
+    }
+    const suya = E.look.puesto[ran];
+    if (suya && !info(suya.id)) {
+      const b = boton("pr", puesta?.id === suya.id, () => cambia(() => (look.puesto[ran] = { ...suya })));
+      const img = PERSONAJE.parecida(suya.id, ran), i = img ? el("img") : el("span", "x", "∅");
+      if (img) { i.src = `pj_${img}.webp`; i.alt = ""; }
+      b.append(i, el("span", "", NOM[suya.id] || T[ran]), el("small", "", T.royal));
+      g.prepend(b);
     }
     const n = boton("pr", !puesta, () => cambia(() => delete look.puesto[ran]));
     n.append(el("span", "x", "∅"), el("span", "", T.nada[ran] || T.nada._));
@@ -156,7 +166,7 @@ async function hacer(accion, datos, bien) {
   pie();
   try {
     const n = await pedir(accion, datos);
-    E = n;
+    E = llega(n);
     if (accion === "guardar") look = structuredClone(n.look);
     aviso = bien;
     mal = false;
@@ -170,7 +180,7 @@ async function hacer(accion, datos, bien) {
 }
 $("car").textContent = T.cargando;
 Promise.all([pedir("leer"), PERSONAJE.crear($("c"), { girar: true, nitidez: 2 })]).then(async ([e, p]) => {
-  E = e;
+  E = llega(e);
   look = structuredClone(e.look);
   P3 = p;
   pintar();
